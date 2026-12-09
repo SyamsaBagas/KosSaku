@@ -14,6 +14,10 @@
     <color name="ks_green_400">#4CBB6E</color>
     <color name="ks_lime_400">#A8E063</color>
     <color name="ks_lime_200">#D3F2A8</color>
+    <!-- Aksen kuning (kontras dengan hijau) -->
+    <color name="ks_sun">#FFC93C</color>
+    <color name="ks_sun_200">#FFE08A</color>
+    <color name="ks_sun_soft">#FFF4D1</color>
     <color name="ks_green_100">#CFEFD9</color>
     <color name="ks_green_50">#EAF8EE</color>
     <color name="ks_green_25">#F3FBF5</color>
@@ -48,8 +52,8 @@
     <color name="wondr_orange_wave">@color/ks_lime_400</color>
     <color name="wondr_orange_tint">@color/ks_green_50</color>
 
-    <color name="wondr_lime">@color/ks_lime_400</color>
-    <color name="wondr_lime_soft">@color/ks_green_50</color>
+    <color name="wondr_lime">@color/ks_sun</color>
+    <color name="wondr_lime_soft">@color/ks_sun_soft</color>
 
     <color name="accent">@color/ks_green_700</color>
     <color name="accent_dark">@color/ks_green_900</color>
@@ -59,7 +63,7 @@
     <color name="wondr_mint_tint">@color/ks_green_50</color>
 
     <color name="tile_mint">@color/ks_green_100</color>
-    <color name="tile_orange">@color/ks_lime_200</color>
+    <color name="tile_orange">@color/ks_sun_200</color>
     <color name="tile_blue">#C8EBD6</color>
     <color name="tile_purple">#BFE8CB</color>
     <color name="tile_lime">@color/ks_lime_200</color>
@@ -93,7 +97,7 @@
     <color name="surface_tint_blue">@color/ks_green_50</color>
     <color name="surface_tint_orange">@color/ks_green_50</color>
     <color name="surface_tint_green">@color/ks_green_50</color>
-    <color name="nav_indicator">@color/ks_green_100</color>
+    <color name="nav_indicator">@color/ks_sun_200</color>
     <color name="border_soft">@color/ks_border</color>
     <color name="border_blue_accent">@color/ks_green_100</color>
     <color name="border_orange_accent">@color/ks_green_100</color>
