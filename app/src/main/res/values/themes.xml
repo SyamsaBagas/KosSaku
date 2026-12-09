@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.KosSaku" parent="Theme.Material3.Light.NoActionBar">
+        <!-- Tipografi: Nunito (bulat, ramah) -->
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">@font/nunito</item>
         <!-- Core Palette -->
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
         <item name="colorPrimaryDark">@color/primary_dark</item>
-        <item name="colorPrimaryContainer">@color/wondr_lime</item>
+        <item name="colorPrimaryContainer">@color/ks_green_100</item>
         <item name="colorOnPrimaryContainer">@color/on_surface</item>
 
         <item name="colorSecondary">@color/accent</item>
@@ -25,7 +28,7 @@
 
         <!-- System Bars -->
         <item name="android:statusBarColor">@color/header_bg</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">@color/surface</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
         <item name="android:windowBackground">@color/background</item>
@@ -41,7 +44,7 @@
         <item name="elevation">0dp</item>
         <item name="android:stateListAnimator">@null</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/nunito_semibold</item>
         <item name="cornerRadius">999dp</item>
     </style>
 
@@ -62,7 +65,7 @@
         <item name="chipMinHeight">36dp</item>
         <item name="chipStartPadding">14dp</item>
         <item name="chipEndPadding">14dp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/nunito_semibold</item>
         <item name="android:textSize">12.5sp</item>
     </style>
 
@@ -72,7 +75,7 @@
         <item name="chipStrokeWidth">1dp</item>
         <item name="android:textColor">@color/on_surface</item>
         <item name="chipCornerRadius">999dp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/nunito_semibold</item>
         <item name="android:textSize">12sp</item>
     </style>
 

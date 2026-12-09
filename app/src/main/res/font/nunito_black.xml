@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<font-family xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <font
+        android:font="@font/nunito_vf"
+        android:fontStyle="normal"
+        android:fontWeight="900"
+        android:fontVariationSettings="'wght' 900"
+        app:font="@font/nunito_vf"
+        app:fontStyle="normal"
+        app:fontWeight="900"
+        app:fontVariationSettings="'wght' 900" />
+</font-family>

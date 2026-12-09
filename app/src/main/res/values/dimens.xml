@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- KosSaku design tokens: bentuk & ruang -->
+    <dimen name="ks_radius_card">24dp</dimen>
+    <dimen name="ks_radius_card_small">20dp</dimen>
+    <dimen name="ks_radius_sheet">28dp</dimen>
+    <dimen name="ks_radius_pill">999dp</dimen>
+    <dimen name="ks_pad_card">18dp</dimen>
+    <dimen name="ks_pad_screen">20dp</dimen>
+    <dimen name="ks_touch_min">44dp</dimen>
+    <dimen name="ks_elevation_card">2dp</dimen>
+</resources>

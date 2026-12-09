@@ -6,14 +6,14 @@
     android:viewportHeight="210">
     <!-- Vibrant coral rose -->
     <path
-        android:fillColor="#FF887E"
+        android:fillColor="@color/status_darurat"
         android:pathData="M0,0h360v210h-360z" />
     <!-- Soft curved peach-coral wave on right side -->
     <path
-        android:fillColor="#FFABA3"
+        android:fillColor="@color/status_darurat_end"
         android:pathData="M210,0 L360,0 L360,210 L268,210 C228,150 202,75 210,0 Z" />
     <path
-        android:fillColor="#FFC8C2"
+        android:fillColor="@color/ks_danger_soft"
         android:fillAlpha="0.38"
         android:pathData="M290,0 L360,0 L360,150 C318,118 292,62 290,0 Z" />
 </vector>
