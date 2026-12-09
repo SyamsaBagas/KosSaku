@@ -49,6 +49,14 @@
     <color name="ks_hero_red_wave">#D3453A</color>
     <color name="ks_shadow">#1A0B4F29</color>
 
+    <!-- Palet grafik Insight -->
+    <color name="ks_chart_1">@color/ks_green_700</color>
+    <color name="ks_chart_2">@color/ks_sun</color>
+    <color name="ks_chart_3">#2B9EB3</color>
+    <color name="ks_chart_4">#F26B4F</color>
+    <color name="ks_chart_5">@color/ks_lime_400</color>
+    <color name="ks_chart_6">#8A6FD1</color>
+
     <!-- ============ Alias lama -> token baru ============ -->
     <color name="primary">@color/ks_green_700</color>
     <color name="primary_dark">@color/ks_green_900</color>

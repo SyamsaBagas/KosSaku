@@ -10,7 +10,7 @@
     <string name="sisa_uang">Sisa Uang</string>
     <string name="jatah_harian">Jatah Harian</string>
     <string name="sisa_hari">Cukup Untuk</string>
-    <string name="hari_kiriman">Ke Kiriman</string>
+    <string name="hari_kiriman">Pemasukan selanjutnya</string>
     <string name="total_pengeluaran">Pengeluaran Siklus Ini</string>
     <string name="pengeluaran_hari_ini">Hari Ini</string>
     <string name="tambah_pengeluaran">Catat Pengeluaran</string>

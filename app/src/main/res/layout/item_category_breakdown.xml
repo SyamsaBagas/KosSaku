@@ -12,6 +12,13 @@
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
+        <View
+            android:id="@+id/viewCategoryColorDot"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_wondr_circle_icon" />
+
         <TextView
             android:id="@+id/tvBreakdownCategory"
             android:layout_width="0dp"

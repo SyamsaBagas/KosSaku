@@ -503,7 +503,7 @@
                                     <LinearLayout
                                         android:layout_width="0dp"
                                         android:layout_height="wrap_content"
-                                        android:layout_weight="1"
+                                        android:layout_weight="1.15"
                                         android:orientation="vertical"
                                         android:background="@drawable/bg_ks_stat_glass"
                                         android:padding="12dp">
@@ -513,7 +513,9 @@
                                             android:layout_height="wrap_content"
                                             android:text="@string/hari_kiriman"
                                             android:fontFamily="@font/nunito_semibold"
-                                            android:textSize="11.5sp"
+                                            android:textSize="11sp"
+                                            android:maxLines="1"
+                                            android:ellipsize="end"
                                             android:textColor="@color/white" />
 
                                         <TextView
@@ -1235,7 +1237,7 @@
                 </LinearLayout>
 
                 <!-- ==================================================== -->
-                <!-- SUB-VIEW 2: INSIGHT (Category Breakdown & Analytics)  -->
+                <!-- SUB-VIEW 2: INSIGHT (Grafik Tren & Kategori)         -->
                 <!-- ==================================================== -->
                 <LinearLayout
                     android:id="@+id/layoutModeInsight"
@@ -1245,13 +1247,139 @@
                     android:paddingHorizontal="20dp"
                     android:visibility="gone">
 
+                    <!-- Kartu 1: Grafik Batang Tren Pengeluaran 7 Hari Terakhir -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardDailyTrend"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+                        app:cardCornerRadius="24dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="@color/surface"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="@color/border_soft"
+                        android:layout_marginBottom="14dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="18dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical">
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Tren pengeluaran 7 hari"
+                                        android:fontFamily="@font/nunito_semibold"
+                                        android:textStyle="bold"
+                                        android:textSize="16sp"
+                                        android:textColor="@color/on_surface" />
+
+                                    <TextView
+                                        android:id="@+id/tvDailyTrendSubtitle"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Garis putus-putus = batas jatah harian"
+                                        android:textSize="12sp"
+                                        android:textColor="@color/text_secondary"
+                                        android:layout_marginTop="2dp" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/tvDailyTrendAvgPill"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Rata-rata Rp 0"
+                                    android:fontFamily="@font/nunito_semibold"
+                                    android:textStyle="bold"
+                                    android:textSize="11sp"
+                                    android:textColor="@color/on_surface"
+                                    android:background="@drawable/bg_wondr_promo_lime_pill"
+                                    android:paddingHorizontal="10dp"
+                                    android:paddingVertical="5dp" />
+                            </LinearLayout>
+
+                            <com.bumbuhabang.kossaku.ui.dashboard.DailyExpenseBarChartView
+                                android:id="@+id/barChartDailyExpense"
+                                android:layout_width="match_parent"
+                                android:layout_height="176dp"
+                                android:layout_marginTop="12dp" />
+
+                            <!-- Legenda warna batang -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:layout_marginTop="8dp">
+
+                                <View
+                                    android:layout_width="9dp"
+                                    android:layout_height="9dp"
+                                    android:background="@drawable/bg_wondr_circle_icon"
+                                    android:backgroundTint="@color/ks_green_500" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Aman"
+                                    android:textSize="11.5sp"
+                                    android:textColor="@color/text_secondary"
+                                    android:layout_marginStart="5dp"
+                                    android:layout_marginEnd="14dp" />
+
+                                <View
+                                    android:layout_width="9dp"
+                                    android:layout_height="9dp"
+                                    android:background="@drawable/bg_wondr_circle_icon"
+                                    android:backgroundTint="@color/ks_sun" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Hari ini"
+                                    android:textSize="11.5sp"
+                                    android:textColor="@color/text_secondary"
+                                    android:layout_marginStart="5dp"
+                                    android:layout_marginEnd="14dp" />
+
+                                <View
+                                    android:layout_width="9dp"
+                                    android:layout_height="9dp"
+                                    android:background="@drawable/bg_wondr_circle_icon"
+                                    android:backgroundTint="@color/ks_danger_pill" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Lewat jatah"
+                                    android:textSize="11.5sp"
+                                    android:textColor="@color/text_secondary"
+                                    android:layout_marginStart="5dp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Kartu 2: Grafik Donut + Pengeluaran per Kategori -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardCategoryBreakdown"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:visibility="gone"
-                        app:cardCornerRadius="20dp"
-                        app:cardElevation="0dp"
+                        app:cardCornerRadius="24dp"
+                        app:cardElevation="2dp"
                         app:cardBackgroundColor="@color/surface"
                         app:strokeWidth="1dp"
                         app:strokeColor="@color/border_soft"
@@ -1266,12 +1394,62 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Pengeluaran per kategori"
+                                android:text="Komposisi per kategori"
                                 android:fontFamily="@font/nunito_semibold"
                                 android:textStyle="bold"
                                 android:textSize="16sp"
-                                android:textColor="@color/on_surface"
-                                android:layout_marginBottom="10dp" />
+                                android:textColor="@color/on_surface" />
+
+                            <TextView
+                                android:id="@+id/tvTopCategorySummary"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Pengeluaran siklus ini"
+                                android:textSize="12sp"
+                                android:textColor="@color/text_secondary"
+                                android:layout_marginTop="2dp" />
+
+                            <!-- Grafik Donut dengan total pengeluaran di tengah -->
+                            <FrameLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="196dp"
+                                android:layout_marginVertical="12dp">
+
+                                <com.bumbuhabang.kossaku.ui.dashboard.DonutChartView
+                                    android:id="@+id/donutCategoryChart"
+                                    android:layout_width="188dp"
+                                    android:layout_height="188dp"
+                                    android:layout_gravity="center" />
+
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:gravity="center"
+                                    android:orientation="vertical"
+                                    android:paddingHorizontal="20dp">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Total keluar"
+                                        android:fontFamily="@font/nunito_semibold"
+                                        android:textSize="11.5sp"
+                                        android:textColor="@color/text_secondary" />
+
+                                    <TextView
+                                        android:id="@+id/tvDonutTotalValue"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Rp 0"
+                                        android:fontFamily="@font/nunito_black"
+                                        android:textStyle="bold"
+                                        android:textSize="17sp"
+                                        android:maxLines="1"
+                                        android:textColor="@color/on_surface"
+                                        android:layout_marginTop="2dp" />
+                                </LinearLayout>
+                            </FrameLayout>
 
                             <LinearLayout
                                 android:id="@+id/layoutCategoryBreakdownList"

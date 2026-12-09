@@ -389,23 +389,116 @@ class DashboardFragment : Fragment() {
         val container = binding.layoutCategoryBreakdownList
         container.removeAllViews()
 
+        val paletteRes = listOf(
+            R.color.ks_chart_1,
+            R.color.ks_chart_2,
+            R.color.ks_chart_3,
+            R.color.ks_chart_4,
+            R.color.ks_chart_5,
+            R.color.ks_chart_6
+        )
+
         val total = items.sumOf { it.total }
         if (items.isEmpty() || total <= 0.0) {
             binding.cardCategoryBreakdown.visibility = View.GONE
-            binding.tvInsightEmpty.visibility = View.VISIBLE
+            binding.donutCategoryChart.setSlices(emptyList())
+            updateInsightEmptyVisibility()
             return
         }
 
         binding.cardCategoryBreakdown.visibility = View.VISIBLE
-        binding.tvInsightEmpty.visibility = View.GONE
-        items.take(5).forEach { cat ->
+        binding.tvDonutTotalValue.text = CurrencyFormatter.format(total)
+
+        val topItems = items.take(6)
+        val topFirst = topItems.first()
+        val topPct = ((topFirst.total / total) * 100).toInt().coerceIn(0, 100)
+        binding.tvTopCategorySummary.text =
+            "Terbesar: ${TransactionAdapter.getCategoryLabel(topFirst.category)} ($topPct%)"
+
+        val slices = topItems.mapIndexed { idx, cat ->
+            val color = ContextCompat.getColor(requireContext(), paletteRes[idx % paletteRes.size])
+            DonutChartView.Slice(cat.total, color)
+        }
+        binding.donutCategoryChart.setSlices(slices)
+
+        topItems.forEachIndexed { idx, cat ->
             val rowBinding = ItemCategoryBreakdownBinding.inflate(layoutInflater, container, false)
             val pct = ((cat.total / total) * 100).toInt().coerceIn(0, 100)
+            val dotColor = ContextCompat.getColor(requireContext(), paletteRes[idx % paletteRes.size])
+            rowBinding.viewCategoryColorDot.backgroundTintList = ColorStateList.valueOf(dotColor)
             rowBinding.tvBreakdownCategory.text = TransactionAdapter.getCategoryLabel(cat.category)
             rowBinding.tvBreakdownValue.text = "${CurrencyFormatter.format(cat.total)} · $pct%"
             rowBinding.progressBreakdown.progress = pct
             container.addView(rowBinding.root)
         }
+        updateInsightEmptyVisibility()
+    }
+
+    private fun renderDailyTrendChart() {
+        val expenses = allTransactionsCache.filter { it.isExpense }
+        val todayStart = DateUtils.getStartOfDay()
+        val dayMillis = 24L * 60L * 60L * 1000L
+        val windowStart = todayStart - 6L * dayMillis
+
+        val hasAnyIn7Days = expenses.any { it.date >= windowStart }
+        val hasAnyCycle = (viewModel.categoryBreakdown.value?.sumOf { it.total } ?: 0.0) > 0.0
+        if (!hasAnyIn7Days && !hasAnyCycle) {
+            binding.cardDailyTrend.visibility = View.GONE
+            updateInsightEmptyVisibility()
+            return
+        }
+
+        val dayNames = arrayOf("Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab")
+        val points = (6 downTo 0).map { offset ->
+            val start = todayStart - offset * dayMillis
+            val end = start + dayMillis - 1L
+            val sum = expenses
+                .asSequence()
+                .filter { it.date in start..end }
+                .sumOf { it.amount }
+            val cal = Calendar.getInstance().apply { timeInMillis = start }
+            val label = if (offset == 0) "Ini" else dayNames[cal.get(Calendar.DAY_OF_WEEK) - 1]
+            DailyExpenseBarChartView.DayPoint(
+                label = label,
+                shortAmount = formatCompactAmount(sum),
+                amount = sum,
+                isToday = offset == 0
+            )
+        }
+
+        val total7Days = points.sumOf { it.amount }
+        val avgDaily = total7Days / 7.0
+        val allowance = viewModel.jatahHarian.value ?: 0.0
+
+        binding.cardDailyTrend.visibility = View.VISIBLE
+        binding.tvDailyTrendAvgPill.text = "Rata-rata ${formatCompactRupiah(avgDaily)}/hr"
+        binding.tvDailyTrendSubtitle.text = if (allowance > 0.0) {
+            "Garis putus-putus = jatah ${CurrencyFormatter.format(allowance)}"
+        } else {
+            "Total 7 hari: ${CurrencyFormatter.format(total7Days)}"
+        }
+        binding.barChartDailyExpense.setData(points, allowance)
+        updateInsightEmptyVisibility()
+    }
+
+    private fun updateInsightEmptyVisibility() {
+        val showEmpty = binding.cardCategoryBreakdown.visibility != View.VISIBLE &&
+            binding.cardDailyTrend.visibility != View.VISIBLE
+        binding.tvInsightEmpty.visibility = if (showEmpty) View.VISIBLE else View.GONE
+    }
+
+    private fun formatCompactAmount(amount: Double): String {
+        return when {
+            amount >= 1_000_000.0 -> String.format(java.util.Locale("id", "ID"), "%.1fjt", amount / 1_000_000.0)
+            amount >= 1_000.0 -> "${(amount / 1_000.0).toInt()}rb"
+            amount > 0.0 -> amount.toInt().toString()
+            else -> ""
+        }
+    }
+
+    private fun formatCompactRupiah(amount: Double): String {
+        val compact = formatCompactAmount(amount)
+        return if (compact.isEmpty()) "Rp 0" else "Rp $compact"
     }
 
     private fun setupRecyclerView() {
@@ -501,6 +594,7 @@ class DashboardFragment : Fragment() {
             if (viewModel.latestBudget.value != null) {
                 binding.tvJatahHarian.text = CurrencyFormatter.format(it)
             }
+            renderDailyTrendChart()
         }
 
         viewModel.sisaHariKiriman.observe(viewLifecycleOwner) {
@@ -555,6 +649,7 @@ class DashboardFragment : Fragment() {
         viewModel.allTransactions.observe(viewLifecycleOwner) { transactions ->
             allTransactionsCache = transactions
             renderFilteredTransactions()
+            renderDailyTrendChart()
             viewModel.latestBudget.value?.let { viewModel.calculateFinancials(it) }
         }
     }
