@@ -40,6 +40,13 @@
     <color name="ks_danger_soft">#FFEDEA</color>
     <color name="ks_danger_pill">#F26B4F</color>
     <color name="ks_border">#DDEFE3</color>
+    <color name="ks_glass">#33FFFFFF</color>
+    <color name="ks_hero_green">#12803F</color>
+    <color name="ks_hero_green_wave">#16914A</color>
+    <color name="ks_hero_amber">#B45F00</color>
+    <color name="ks_hero_amber_wave">#C26D07</color>
+    <color name="ks_hero_red">#C9372D</color>
+    <color name="ks_hero_red_wave">#D3453A</color>
     <color name="ks_shadow">#1A0B4F29</color>
 
     <!-- ============ Alias lama -> token baru ============ -->
