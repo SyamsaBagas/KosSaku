@@ -478,6 +478,7 @@ class DashboardFragment : Fragment() {
                 binding.tvJatahHarian.text = "Rp 0"
                 binding.tvHariKiriman.text = "- hari"
                 binding.tvRemainingToday.text = "Rp 0"
+                binding.tvHeroSurplus.text = "Rp 0"
                 binding.tvRemainingToday.setTextColor(
                     ContextCompat.getColor(requireContext(), R.color.primary_dark)
                 )
@@ -561,12 +562,14 @@ class DashboardFragment : Fragment() {
     private fun updateTodayAllowanceCard(remaining: Double, spentToday: Double) {
         if (viewModel.latestBudget.value == null) {
             binding.tvRemainingToday.text = "Rp 0"
+            binding.tvHeroSurplus.text = "Rp 0"
             binding.tvTodayAllowanceCaption.text = "Belum diatur"
             binding.progressTodayAllowance.progress = 0
             return
         }
 
         binding.tvRemainingToday.text = CurrencyFormatter.format(remaining)
+        binding.tvHeroSurplus.text = CurrencyFormatter.format(remaining)
         val todayTotal = remaining + spentToday
         val percentRemaining = if (todayTotal > 0.0) {
             ((remaining / todayTotal) * 100).toInt().coerceIn(0, 100)

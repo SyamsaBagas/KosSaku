@@ -15,9 +15,9 @@
     <color name="ks_lime_400">#A8E063</color>
     <color name="ks_lime_200">#D3F2A8</color>
     <!-- Aksen kuning (kontras dengan hijau) -->
-    <color name="ks_sun">#FFC93C</color>
-    <color name="ks_sun_200">#FFE08A</color>
-    <color name="ks_sun_soft">#FFF4D1</color>
+    <color name="ks_sun">#FFD60A</color>
+    <color name="ks_sun_200">#FFE34D</color>
+    <color name="ks_sun_soft">#FFF3A3</color>
     <color name="ks_green_100">#CFEFD9</color>
     <color name="ks_green_50">#EAF8EE</color>
     <color name="ks_green_25">#F3FBF5</color>

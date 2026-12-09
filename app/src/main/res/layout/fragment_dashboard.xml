@@ -318,102 +318,40 @@
                             android:paddingVertical="2dp" />
                     </LinearLayout>
 
-                    <!-- Side-by-Side Horizontal Wallet Cards (Mint Portfolio + Orange Main + Dashed Peek) -->
+                    <!-- DOMPET SAKU: kartu hero tunggal (sisa uang + surplus jatah hari ini) -->
                     <HorizontalScrollView
                         android:id="@+id/scrollWalletCards"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:fillViewport="true"
                         android:scrollbars="none"
-                        android:clipToPadding="false"
-                        android:paddingHorizontal="20dp">
+                        android:overScrollMode="never">
 
                         <LinearLayout
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal">
+                            android:orientation="vertical"
+                            android:paddingHorizontal="20dp">
 
-                            <!-- Narrow Left Mint Card (mirrors "Lihat Portfolio") -->
-                            <com.google.android.material.card.MaterialCardView
-                                android:id="@+id/cardPortfolioBrankas"
-                                android:layout_width="82dp"
-                                android:layout_height="172dp"
-                                android:layout_marginEnd="10dp"
-                                android:clickable="true"
-                                android:focusable="true"
-                                app:cardCornerRadius="16dp"
-                                app:cardElevation="0dp"
-                                app:strokeWidth="0dp">
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:orientation="vertical"
-                                    android:background="@drawable/bg_brankas_card"
-                                    android:padding="12dp">
-
-                                    <FrameLayout
-                                        android:layout_width="34dp"
-                                        android:layout_height="34dp"
-                                        android:background="@drawable/bg_wondr_pill_white">
-
-                                        <ImageView
-                                            android:layout_width="18dp"
-                                            android:layout_height="18dp"
-                                            android:layout_gravity="center"
-                                            android:src="@drawable/ic_pie_chart"
-                                            android:importantForAccessibility="no" />
-                                    </FrameLayout>
-
-                                    <View
-                                        android:layout_width="1dp"
-                                        android:layout_height="0dp"
-                                        android:layout_weight="1" />
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="Lihat\nBrankas"
-                                        android:fontFamily="@font/nunito_semibold"
-                                        android:textStyle="bold"
-                                        android:textSize="12sp"
-                                        android:lineSpacingExtra="1dp"
-                                        android:textColor="@color/on_surface" />
-
-                                    <TextView
-                                        android:id="@+id/tvBrankasInfo"
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="Rp 0"
-                                        android:textSize="10.5sp"
-                                        android:maxLines="1"
-                                        android:ellipsize="end"
-                                        android:textColor="@color/ks_ink_80"
-                                        android:layout_marginTop="2dp" />
-                                </LinearLayout>
-                            </com.google.android.material.card.MaterialCardView>
-
-                            <!-- Main Orange Curved-Wave Card (mirrors "TAPLUS DIGITAL") -->
                             <com.google.android.material.card.MaterialCardView
                                 android:id="@+id/cardStatusHero"
-                                android:layout_width="258dp"
-                                android:layout_height="172dp"
-                                android:layout_marginEnd="10dp"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
                                 android:clickable="true"
                                 android:focusable="true"
                                 app:rippleColor="@color/ks_shadow"
-                                app:cardCornerRadius="16dp"
-                                app:cardElevation="0dp"
+                                app:cardCornerRadius="28dp"
+                                app:cardElevation="4dp"
                                 app:strokeWidth="0dp">
 
                                 <LinearLayout
                                     android:id="@+id/layoutStatusCard"
                                     android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
+                                    android:layout_height="wrap_content"
                                     android:orientation="vertical"
                                     android:background="@drawable/bg_status_card"
-                                    android:padding="16dp">
+                                    android:padding="20dp">
 
-                                    <!-- Top Row: SAKU DIGITAL + White "Utama" Status Pill -->
                                     <LinearLayout
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
@@ -431,20 +369,20 @@
                                                 android:layout_width="wrap_content"
                                                 android:layout_height="wrap_content"
                                                 android:text="SAKU UTAMA"
-                                                android:fontFamily="@font/nunito"
-                                                android:textSize="13sp"
-                                                android:letterSpacing="0.02"
+                                                android:fontFamily="@font/nunito_semibold"
+                                                android:textSize="12sp"
+                                                android:letterSpacing="0.12"
                                                 android:textColor="@color/on_surface" />
 
                                             <TextView
                                                 android:id="@+id/tvCycleInfoBadge"
                                                 android:layout_width="wrap_content"
                                                 android:layout_height="wrap_content"
-                                                android:text="Ketuk untuk atur â€º"
-                                                android:textSize="11.5sp"
+                                                android:text="Ketuk untuk atur ›"
+                                                android:textSize="12sp"
                                                 android:maxLines="1"
                                                 android:ellipsize="end"
-                                                android:textColor="@color/ks_ink_75"
+                                                android:textColor="@color/ks_ink_90"
                                                 android:layout_marginTop="2dp" />
                                         </LinearLayout>
 
@@ -462,179 +400,279 @@
                                             android:paddingVertical="5dp" />
                                     </LinearLayout>
 
-                                    <View
-                                        android:layout_width="1dp"
-                                        android:layout_height="0dp"
-                                        android:layout_weight="1" />
-
-                                    <!-- Bottom Balance Area: "Saldo efektif" + Amount + Eye Toggle -->
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="Sisa uang efektif"
-                                        android:textSize="12sp"
-                                        android:textColor="@color/on_surface" />
+                                        android:text="Sisa uang"
+                                        android:fontFamily="@font/nunito_semibold"
+                                        android:textSize="14sp"
+                                        android:textColor="@color/ks_ink_90"
+                                        android:layout_marginTop="18dp" />
 
                                     <LinearLayout
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
                                         android:orientation="horizontal"
-                                        android:gravity="center_vertical"
-                                        android:layout_marginTop="2dp">
+                                        android:gravity="center_vertical">
 
                                         <TextView
                                             android:id="@+id/tvSisaUang"
-                                            android:layout_width="wrap_content"
+                                            android:layout_width="0dp"
                                             android:layout_height="wrap_content"
+                                            android:layout_weight="1"
                                             android:text="Rp 0"
                                             android:fontFamily="@font/nunito_black"
                                             android:textStyle="bold"
-                                            android:textSize="22sp"
+                                            android:textSize="34sp"
                                             android:letterSpacing="-0.02"
+                                            android:maxLines="1"
+                                            android:autoSizeTextType="uniform"
+                                            android:autoSizeMinTextSize="20sp"
+                                            android:autoSizeMaxTextSize="34sp"
                                             android:textColor="@color/on_surface" />
 
                                         <ImageButton
                                             android:id="@+id/btnToggleBalanceVisibility"
-                                            android:layout_width="30dp"
-                                            android:layout_height="30dp"
-                                            android:layout_marginStart="6dp"
+                                            android:layout_width="44dp"
+                                            android:layout_height="44dp"
                                             android:background="?attr/selectableItemBackgroundBorderless"
                                             android:src="@drawable/ic_eye_open"
-                                            android:padding="4dp"
+                                            android:padding="10dp"
                                             android:contentDescription="Sembunyikan saldo" />
+                                    </LinearLayout>
+
+                                    <!-- Baris statistik: surplus jatah hari ini (kuning) + jatah harian + hari ke kiriman -->
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:orientation="horizontal"
+                                        android:baselineAligned="false"
+                                        android:layout_marginTop="14dp">
+
+                                        <LinearLayout
+                                            android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_weight="1.35"
+                                            android:orientation="vertical"
+                                            android:background="@drawable/bg_ks_stat_sun"
+                                            android:padding="12dp"
+                                            android:layout_marginEnd="8dp">
+
+                                            <TextView
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="Surplus jatah hari ini"
+                                                android:fontFamily="@font/nunito_semibold"
+                                                android:textSize="11sp"
+                                                android:textColor="@color/on_surface" />
+
+                                            <TextView
+                                                android:id="@+id/tvHeroSurplus"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="Rp 0"
+                                                android:fontFamily="@font/nunito_black"
+                                                android:textStyle="bold"
+                                                android:textSize="17sp"
+                                                android:maxLines="1"
+                                                android:textColor="@color/on_surface"
+                                                android:layout_marginTop="2dp" />
+                                        </LinearLayout>
+
+                                        <LinearLayout
+                                            android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_weight="1"
+                                            android:orientation="vertical"
+                                            android:background="@drawable/bg_ks_stat_white"
+                                            android:padding="12dp"
+                                            android:layout_marginEnd="8dp">
+
+                                            <TextView
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="@string/jatah_harian"
+                                                android:fontFamily="@font/nunito_semibold"
+                                                android:textSize="11sp"
+                                                android:textColor="@color/text_secondary" />
+
+                                            <TextView
+                                                android:id="@+id/tvJatahHarian"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="Rp 0"
+                                                android:fontFamily="@font/nunito_semibold"
+                                                android:textStyle="bold"
+                                                android:textSize="13.5sp"
+                                                android:maxLines="1"
+                                                android:textColor="@color/on_surface"
+                                                android:layout_marginTop="2dp" />
+                                        </LinearLayout>
+
+                                        <LinearLayout
+                                            android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_weight="0.8"
+                                            android:orientation="vertical"
+                                            android:background="@drawable/bg_ks_stat_white"
+                                            android:padding="12dp">
+
+                                            <TextView
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="@string/hari_kiriman"
+                                                android:fontFamily="@font/nunito_semibold"
+                                                android:textSize="11sp"
+                                                android:textColor="@color/text_secondary" />
+
+                                            <TextView
+                                                android:id="@+id/tvHariKiriman"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="- hari"
+                                                android:fontFamily="@font/nunito_semibold"
+                                                android:textStyle="bold"
+                                                android:textSize="13.5sp"
+                                                android:maxLines="1"
+                                                android:textColor="@color/on_surface"
+                                                android:layout_marginTop="2dp" />
+                                        </LinearLayout>
                                     </LinearLayout>
                                 </LinearLayout>
                             </com.google.android.material.card.MaterialCardView>
 
-                            <!-- Right Peeking Dashed-Orange Card (mirrors dashed card on right of Screenshot 1) -->
+                            <!-- Baris kartu: Brankas (kuning) + Jatah & Siklus (putih) -->
                             <LinearLayout
-                                android:id="@+id/cardDashedCycleInfo"
-                                android:layout_width="224dp"
-                                android:layout_height="172dp"
-                                android:orientation="vertical"
-                                android:background="@drawable/bg_wondr_dashed_card"
-                                android:padding="16dp"
-                                android:clickable="true"
-                                android:focusable="true">
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:baselineAligned="false"
+                                android:layout_marginTop="12dp">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="JATAH &amp; SIKLUS"
-                                    android:fontFamily="@font/nunito_semibold"
-                                    android:textStyle="bold"
-                                    android:textSize="11.5sp"
-                                    android:textColor="@color/wondr_orange" />
-
-                                <TextView
-                                    android:id="@+id/tvEstimasiBertahan"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Belum diatur"
-                                    android:fontFamily="@font/nunito_semibold"
-                                    android:textStyle="bold"
-                                    android:textSize="14.5sp"
-                                    android:maxLines="2"
-                                    android:ellipsize="end"
-                                    android:textColor="@color/on_surface"
-                                    android:layout_marginTop="6dp" />
-
-                                <View
-                                    android:layout_width="1dp"
-                                    android:layout_height="0dp"
-                                    android:layout_weight="1" />
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:orientation="horizontal"
-                                    android:baselineAligned="false">
+                                <com.google.android.material.card.MaterialCardView
+                                    android:id="@+id/cardPortfolioBrankas"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:layout_marginEnd="12dp"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    app:cardCornerRadius="24dp"
+                                    app:cardElevation="2dp"
+                                    app:strokeWidth="0dp">
 
                                     <LinearLayout
-                                        android:layout_width="0dp"
-                                        android:layout_height="wrap_content"
-                                        android:layout_weight="1"
-                                        android:orientation="vertical">
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:orientation="vertical"
+                                        android:background="@drawable/bg_brankas_card"
+                                        android:padding="16dp">
+
+                                        <FrameLayout
+                                            android:layout_width="40dp"
+                                            android:layout_height="40dp"
+                                            android:background="@drawable/bg_wondr_pill_white">
+
+                                            <ImageView
+                                                android:layout_width="20dp"
+                                                android:layout_height="20dp"
+                                                android:layout_gravity="center"
+                                                android:src="@drawable/ic_pie_chart"
+                                                android:importantForAccessibility="no" />
+                                        </FrameLayout>
 
                                         <TextView
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
-                                            android:text="@string/jatah_harian"
-                                            android:textSize="11sp"
-                                            android:textColor="@color/text_secondary" />
+                                            android:text="Lihat Brankas"
+                                            android:fontFamily="@font/nunito_semibold"
+                                            android:textStyle="bold"
+                                            android:textSize="13sp"
+                                            android:textColor="@color/on_surface"
+                                            android:layout_marginTop="12dp" />
 
                                         <TextView
-                                            android:id="@+id/tvJatahHarian"
+                                            android:id="@+id/tvBrankasInfo"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:text="Rp 0"
-                                            android:fontFamily="@font/nunito_semibold"
-                                            android:textStyle="bold"
-                                            android:textSize="13.5sp"
+                                            android:fontFamily="@font/nunito_black"
+                                            android:textSize="15sp"
+                                            android:maxLines="1"
+                                            android:ellipsize="end"
                                             android:textColor="@color/on_surface"
                                             android:layout_marginTop="2dp" />
                                     </LinearLayout>
+                                </com.google.android.material.card.MaterialCardView>
 
-                                    <LinearLayout
+                                <LinearLayout
+                                    android:id="@+id/cardDashedCycleInfo"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical"
+                                    android:background="@drawable/bg_ks_stat_white"
+                                    android:padding="16dp"
+                                    android:clickable="true"
+                                    android:focusable="true">
+
+                                    <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:orientation="vertical"
-                                        android:gravity="end">
+                                        android:text="JATAH &amp; SIKLUS"
+                                        android:fontFamily="@font/nunito_semibold"
+                                        android:textStyle="bold"
+                                        android:textSize="11.5sp"
+                                        android:letterSpacing="0.08"
+                                        android:textColor="@color/wondr_orange" />
 
-                                        <TextView
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:text="@string/hari_kiriman"
-                                            android:textSize="11sp"
-                                            android:textColor="@color/text_secondary" />
-
-                                        <TextView
-                                            android:id="@+id/tvHariKiriman"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:text="- hari"
-                                            android:fontFamily="@font/nunito_semibold"
-                                            android:textStyle="bold"
-                                            android:textSize="13.5sp"
-                                            android:textColor="@color/on_surface"
-                                            android:layout_marginTop="2dp" />
-                                    </LinearLayout>
+                                    <TextView
+                                        android:id="@+id/tvEstimasiBertahan"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Belum diatur"
+                                        android:fontFamily="@font/nunito_semibold"
+                                        android:textStyle="bold"
+                                        android:textSize="14sp"
+                                        android:maxLines="3"
+                                        android:ellipsize="end"
+                                        android:textColor="@color/on_surface"
+                                        android:layout_marginTop="10dp" />
                                 </LinearLayout>
                             </LinearLayout>
                         </LinearLayout>
                     </HorizontalScrollView>
 
-                    <!-- Centered 3 Pager Indicator Dots (â€¢ â€¢ â€¢) -->
+                    <!-- Indikator halaman lama dipertahankan (tidak dipakai lagi, disembunyikan) -->
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_horizontal"
                         android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginBottom="18dp">
+                        android:visibility="gone">
 
                         <View
                             android:id="@+id/dotWallet1"
                             android:layout_width="7dp"
                             android:layout_height="7dp"
-                            android:background="@drawable/bg_dot_active"
-                            android:layout_marginHorizontal="4dp" />
+                            android:background="@drawable/bg_dot_active" />
 
                         <View
                             android:id="@+id/dotWallet2"
                             android:layout_width="7dp"
                             android:layout_height="7dp"
-                            android:background="@drawable/bg_dot_inactive"
-                            android:layout_marginHorizontal="4dp" />
+                            android:background="@drawable/bg_dot_inactive" />
 
                         <View
                             android:id="@+id/dotWallet3"
                             android:layout_width="7dp"
                             android:layout_height="7dp"
-                            android:background="@drawable/bg_dot_inactive"
-                            android:layout_marginHorizontal="4dp" />
+                            android:background="@drawable/bg_dot_inactive" />
                     </LinearLayout>
+
+                    <Space
+                        android:layout_width="match_parent"
+                        android:layout_height="18dp" />
 
                     <!-- Warning Banner (only shown on Waspada / Darurat) -->
                     <LinearLayout
