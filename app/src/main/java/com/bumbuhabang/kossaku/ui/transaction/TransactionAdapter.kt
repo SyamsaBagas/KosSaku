@@ -108,7 +108,7 @@ class TransactionAdapter(
 
             if (transaction.isExpense) {
                 binding.tvTransactionAmount.text = "-${CurrencyFormatter.format(transaction.amount)}"
-                binding.tvTransactionAmount.setTextColor(ContextCompat.getColor(context, R.color.on_surface))
+                binding.tvTransactionAmount.setTextColor(ContextCompat.getColor(context, R.color.expense_red))
                 binding.tvTransactionStatus.text = "Tercatat • $timeStr"
             } else {
                 binding.tvTransactionAmount.text = "+${CurrencyFormatter.format(transaction.amount)}"

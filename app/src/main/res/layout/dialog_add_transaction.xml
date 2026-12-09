@@ -42,7 +42,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Catat transaksi"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/nunito_semibold"
                     android:textStyle="bold"
                     android:textSize="18sp"
                     android:textColor="@color/on_surface" />
@@ -114,19 +114,19 @@
                 android:layout_marginBottom="12dp"
                 android:hint="@string/hint_jumlah"
                 app:prefixText="Rp "
-                app:prefixTextColor="@color/text_secondary"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusBottomEnd="12dp">
+                app:prefixTextColor="@color/primary"
+                app:boxCornerRadiusTopStart="20dp"
+                app:boxCornerRadiusTopEnd="20dp"
+                app:boxCornerRadiusBottomStart="20dp"
+                app:boxCornerRadiusBottomEnd="20dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etAmount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:fontFamily="sans-serif-medium"
-                    android:textSize="18sp"
+                    android:fontFamily="@font/nunito_semibold"
+                    android:textSize="26sp"
                     android:textColor="@color/on_surface" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -137,10 +137,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:hint="@string/hint_deskripsi"
-                app:boxCornerRadiusTopStart="12dp"
-                app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusBottomStart="12dp"
-                app:boxCornerRadiusBottomEnd="12dp">
+                app:boxCornerRadiusTopStart="20dp"
+                app:boxCornerRadiusTopEnd="20dp"
+                app:boxCornerRadiusBottomStart="20dp"
+                app:boxCornerRadiusBottomEnd="20dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etDescription"
@@ -154,7 +154,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Kategori"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/nunito_semibold"
                 android:textSize="12.5sp"
                 android:textColor="@color/text_secondary"
                 android:layout_marginBottom="8dp" />
@@ -268,7 +268,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Lampiran foto (opsional)"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/nunito_semibold"
                 android:textSize="12.5sp"
                 android:textColor="@color/text_secondary"
                 android:layout_marginBottom="8dp" />
@@ -279,6 +279,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
+                android:background="@drawable/bg_ks_scan_area"
+                android:paddingHorizontal="28dp"
+                android:paddingVertical="30dp"
                 android:layout_marginBottom="20dp">
 
                 <com.google.android.material.button.MaterialButton
@@ -294,7 +297,7 @@
                     app:icon="@drawable/ic_camera"
                     app:iconTint="@color/on_surface"
                     app:iconGravity="textStart"
-                    app:strokeColor="@color/border_soft"
+                    app:strokeWidth="0dp"
                     app:backgroundTint="@color/surface"
                     app:cornerRadius="999dp" />
 
@@ -311,7 +314,7 @@
                     app:icon="@drawable/ic_image"
                     app:iconTint="@color/on_surface"
                     app:iconGravity="textStart"
-                    app:strokeColor="@color/border_soft"
+                    app:strokeWidth="0dp"
                     app:backgroundTint="@color/surface"
                     app:cornerRadius="999dp" />
             </LinearLayout>
@@ -322,7 +325,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:visibility="gone"
-                app:cardCornerRadius="14dp"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
                 app:cardBackgroundColor="@color/surface"
                 app:strokeWidth="1dp"

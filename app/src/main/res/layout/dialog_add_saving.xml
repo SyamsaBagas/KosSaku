@@ -12,7 +12,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Tambah Tabungan"
-        android:fontFamily="sans-serif-medium"
+        android:fontFamily="@font/nunito_semibold"
         android:textSize="18sp"
         android:textColor="@color/on_surface"
         android:layout_marginBottom="16dp" />
@@ -34,7 +34,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="number"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/nunito_semibold"
             android:textColor="@color/on_surface" />
     </com.google.android.material.textfield.TextInputLayout>
 

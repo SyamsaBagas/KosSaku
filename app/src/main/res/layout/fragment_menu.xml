@@ -22,7 +22,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/rekomendasi_menu"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/nunito_semibold"
             android:textStyle="bold"
             android:textSize="20sp"
             android:letterSpacing="-0.01"
@@ -54,7 +54,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="+ Menu"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/nunito_semibold"
                 android:textStyle="bold"
                 android:textSize="12sp"
                 android:textColor="@color/on_surface" />
@@ -204,14 +204,14 @@
                         android:layout_height="wrap_content"
                         android:text="Jatah harian tersisa"
                         android:textSize="11.5sp"
-                        android:textColor="#CC0B0720" />
+                        android:textColor="@color/ks_ink_80" />
 
                     <TextView
                         android:id="@+id/tvMenuBudget"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Rp 0"
-                        android:fontFamily="sans-serif-black"
+                        android:fontFamily="@font/nunito_black"
                         android:textStyle="bold"
                         android:textSize="18sp"
                         android:textColor="@color/on_surface"
@@ -222,7 +222,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Mode hemat aktif Â· Menu Rp 5rbâ€“8rb"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/nunito_semibold"
                         android:textStyle="bold"
                         android:textSize="11sp"
                         android:textColor="@color/on_surface"
@@ -239,7 +239,7 @@
                     android:layout_height="wrap_content"
                     android:checked="true"
                     android:text="Sesuai jatah"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/nunito_semibold"
                     android:textSize="12sp"
                     android:textColor="@color/on_surface"
                     app:thumbTint="@color/switch_thumb_selector"

@@ -25,7 +25,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/brankas_title"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/nunito_semibold"
                 android:textStyle="bold"
                 android:textSize="20sp"
                 android:letterSpacing="-0.01"
@@ -50,7 +50,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Rekening brankas kamu"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/nunito_semibold"
             android:textStyle="bold"
             android:textSize="17sp"
             android:textColor="@color/on_surface"
@@ -107,7 +107,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Brankas terkunci"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/nunito_semibold"
                         android:textStyle="bold"
                         android:textSize="11.5sp"
                         android:lineSpacingExtra="1dp"
@@ -149,7 +149,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Aman"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/nunito_semibold"
                             android:textStyle="bold"
                             android:textSize="11sp"
                             android:textColor="@color/on_surface"
@@ -164,7 +164,7 @@
                         android:layout_height="wrap_content"
                         android:text="Biaya Tetap: Rp 0"
                         android:textSize="11.5sp"
-                        android:textColor="#CC0B0720"
+                        android:textColor="@color/ks_ink_80"
                         android:layout_marginTop="4dp" />
 
                     <View
@@ -187,7 +187,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Rp 0"
-                        android:fontFamily="sans-serif-black"
+                        android:fontFamily="@font/nunito_black"
                         android:textStyle="bold"
                         android:textSize="23sp"
                         android:letterSpacing="-0.02"
@@ -202,7 +202,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Aksi pilihan brankas"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/nunito_semibold"
             android:textStyle="bold"
             android:textSize="17sp"
             android:textColor="@color/on_surface"
@@ -251,7 +251,7 @@
                     android:layout_height="wrap_content"
                     android:text="Buka Kunci"
                     android:textAlignment="center"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/nunito_semibold"
                     android:textSize="12sp"
                     android:textColor="@color/on_surface"
                     android:layout_marginTop="8dp" />
@@ -290,7 +290,7 @@
                     android:layout_height="wrap_content"
                     android:text="Atur Brankas"
                     android:textAlignment="center"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/nunito_semibold"
                     android:textSize="12sp"
                     android:textColor="@color/on_surface"
                     android:layout_marginTop="8dp" />
@@ -329,7 +329,7 @@
                     android:layout_height="wrap_content"
                     android:text="Ke Target"
                     android:textAlignment="center"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/nunito_semibold"
                     android:textSize="12sp"
                     android:textColor="@color/on_surface"
                     android:layout_marginTop="8dp" />
@@ -341,7 +341,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Tips jaga dana aman"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/nunito_semibold"
             android:textStyle="bold"
             android:textSize="17sp"
             android:textColor="@color/on_surface"
@@ -360,7 +360,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Panduan Anak Kos"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/nunito_semibold"
                 android:textStyle="bold"
                 android:textSize="11sp"
                 android:textColor="@color/on_surface"
@@ -375,7 +375,7 @@
                 android:text="â€¢ Sisihkan 10â€“20% kiriman ke brankas agar tidak ikut terpakai belanja harian.\nâ€¢ Pisahkan biaya kos, listrik, dan kuota sejak awal siklus.\nâ€¢ Saat siklus berakhir dan brankas masih utuh, pindahkan saldonya ke Target Tabungan."
                 android:textSize="12.5sp"
                 android:lineSpacingExtra="4dp"
-                android:textColor="#D90B0720" />
+                android:textColor="@color/ks_ink_90" />
         </LinearLayout>
 
     </LinearLayout>

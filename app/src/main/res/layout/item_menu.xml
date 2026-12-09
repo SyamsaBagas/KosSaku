@@ -32,7 +32,7 @@
                     android:layout_height="22dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_menu_food"
-                    app:tint="#6B6585"
+                    app:tint="@color/text_secondary"
                     android:importantForAccessibility="no" />
 
                 <ImageView
@@ -57,7 +57,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Nasi Goreng"
-                android:fontFamily="sans-serif"
+                android:fontFamily="@font/nunito"
                 android:textSize="15sp"
                 android:maxLines="1"
                 android:ellipsize="end"
@@ -83,7 +83,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Hemat"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/nunito_semibold"
                     android:textStyle="bold"
                     android:textSize="10.5sp"
                     android:textColor="@color/on_surface"
@@ -106,7 +106,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Rp 10.000"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/nunito_semibold"
                 android:textStyle="bold"
                 android:textSize="13.5sp"
                 android:textColor="@color/on_surface" />
@@ -135,7 +135,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="+ Catat"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/nunito_semibold"
                     android:textStyle="bold"
                     android:textSize="12.5sp"
                     android:textColor="@color/income_green"

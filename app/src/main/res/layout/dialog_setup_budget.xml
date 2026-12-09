@@ -998,9 +998,9 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="Estimasi jatah harian"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/nunito_semibold"
                             android:textSize="12sp"
-                            android:textColor="#CC0B0720" />
+                            android:textColor="@color/ks_ink_80" />
 
                         <TextView
                             android:id="@+id/tvPreviewBadge"
@@ -1031,7 +1031,7 @@
                         android:layout_height="wrap_content"
                         android:text="Pilih kategori di atas untuk mengatur uang saku"
                         android:textSize="12sp"
-                        android:textColor="#CC0B0720"
+                        android:textColor="@color/ks_ink_80"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

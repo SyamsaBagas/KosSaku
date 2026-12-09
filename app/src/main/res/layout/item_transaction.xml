@@ -5,9 +5,11 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:paddingVertical="14dp"
+    android:paddingVertical="12dp"
+    android:paddingHorizontal="14dp"
+    android:layout_marginTop="6dp"
     android:gravity="center_vertical"
-    android:background="?attr/selectableItemBackground"
+    android:background="@drawable/bg_ks_item_card"
     android:clickable="true"
     android:focusable="true">
 
@@ -27,10 +29,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/nunito_semibold"
                 android:textStyle="bold"
                 android:textSize="12sp"
-                android:textColor="#6B6585"
+                android:textColor="@color/text_secondary"
                 android:text="MK" />
         </FrameLayout>
 
@@ -73,7 +75,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Makan"
-                android:fontFamily="sans-serif"
+                android:fontFamily="@font/nunito"
                 android:textSize="15sp"
                 android:textColor="@color/on_surface" />
 
@@ -82,7 +84,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Foto"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/nunito_semibold"
                 android:textSize="10.5sp"
                 android:textColor="@color/accent_dark"
                 android:background="@drawable/bg_category_chip"
@@ -116,7 +118,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="-Rp 15.000"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/nunito_semibold"
             android:textStyle="bold"
             android:textSize="13.5sp"
             android:textColor="@color/on_surface" />
@@ -126,7 +128,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Berhasil"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/nunito_semibold"
             android:textStyle="bold"
             android:textSize="12.5sp"
             android:textColor="@color/income_green"

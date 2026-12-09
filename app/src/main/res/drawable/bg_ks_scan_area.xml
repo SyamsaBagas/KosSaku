@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Area lampiran bergaya bingkai kamera: latar hijau + empat sudut siku putih (hanya gaya) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="315" android:startColor="@color/ks_green_700" android:endColor="@color/ks_green_400" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ks_corner_tl" android:gravity="top|start" android:width="26dp" android:height="26dp" android:top="8dp" android:left="8dp" />
+    <item android:drawable="@drawable/ks_corner_tr" android:gravity="top|end" android:width="26dp" android:height="26dp" android:top="8dp" android:right="8dp" />
+    <item android:drawable="@drawable/ks_corner_bl" android:gravity="bottom|start" android:width="26dp" android:height="26dp" android:bottom="8dp" android:left="8dp" />
+    <item android:drawable="@drawable/ks_corner_br" android:gravity="bottom|end" android:width="26dp" android:height="26dp" android:bottom="8dp" android:right="8dp" />
+</layer-list>
