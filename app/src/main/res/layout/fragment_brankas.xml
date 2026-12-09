@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="28dp">
+
+        <!-- Screenshot 2 Style Top App Bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/brankas_title"
+                android:fontFamily="sans-serif-medium"
+                android:textStyle="bold"
+                android:textSize="20sp"
+                android:letterSpacing="-0.01"
+                android:textColor="@color/on_surface" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/brankas_desc"
+                android:textSize="12.5sp"
+                android:textColor="@color/text_secondary"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_soft" />
+
+        <!-- Section 1: Side-by-Side Split Cards (Screenshot 1 Layout) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Rekening brankas kamu"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            android:textSize="17sp"
+            android:textColor="@color/on_surface"
+            android:paddingHorizontal="20dp"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="12dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="172dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:baselineAligned="false"
+            android:layout_marginBottom="22dp">
+
+            <!-- Narrow Left Mint Lock Card (mirrors "Lihat Portfolio") -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="88dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="10dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_brankas_card"
+                    android:padding="12dp">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_wondr_pill_white">
+
+                        <ImageView
+                            android:id="@+id/ivLockIcon"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_brankas"
+                            app:tint="@color/on_surface"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/tvBrankasLockTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Brankas terkunci"
+                        android:fontFamily="sans-serif-medium"
+                        android:textStyle="bold"
+                        android:textSize="11.5sp"
+                        android:lineSpacingExtra="1dp"
+                        android:textColor="@color/on_surface" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Wide Right Orange Curved-Wave Card (mirrors "TAPLUS DIGITAL") -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_status_card"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="DANA CADANGAN"
+                            android:textSize="12.5sp"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Aman"
+                            android:fontFamily="sans-serif-medium"
+                            android:textStyle="bold"
+                            android:textSize="11sp"
+                            android:textColor="@color/on_surface"
+                            android:background="@drawable/bg_wondr_pill_white"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvFixedCostAmount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Biaya Tetap: Rp 0"
+                        android:textSize="11.5sp"
+                        android:textColor="#CC0B0720"
+                        android:layout_marginTop="4dp" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/tvBrankasStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Belum ada dana diamankan"
+                        android:textSize="11.5sp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:textColor="@color/on_surface" />
+
+                    <TextView
+                        android:id="@+id/tvBrankasAmount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Rp 0"
+                        android:fontFamily="sans-serif-black"
+                        android:textStyle="bold"
+                        android:textSize="23sp"
+                        android:letterSpacing="-0.02"
+                        android:textColor="@color/on_surface"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <!-- Section 2: Fitur kelola brankas (Screenshot 1 Squircle Grid Style) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Aksi pilihan brankas"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            android:textSize="17sp"
+            android:textColor="@color/on_surface"
+            android:paddingHorizontal="20dp"
+            android:layout_marginBottom="14dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:weightSum="3"
+            android:paddingHorizontal="16dp"
+            android:baselineAligned="false"
+            android:layout_marginBottom="24dp">
+
+            <!-- Action 1: Buka / Kunci Brankas -->
+            <LinearLayout
+                android:id="@+id/tileBrankasToggle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true">
+
+                <FrameLayout
+                    android:layout_width="58dp"
+                    android:layout_height="58dp"
+                    android:background="@drawable/bg_wondr_squircle"
+                    android:backgroundTint="@color/tile_mint">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_lock_open"
+                        app:tint="@color/on_surface"
+                        android:importantForAccessibility="no" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/btnToggleLock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Buka Kunci"
+                    android:textAlignment="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textSize="12sp"
+                    android:textColor="@color/on_surface"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+
+            <!-- Action 2: Atur Nominal Brankas & Biaya Tetap -->
+            <LinearLayout
+                android:id="@+id/tileBrankasEdit"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true">
+
+                <FrameLayout
+                    android:layout_width="58dp"
+                    android:layout_height="58dp"
+                    android:background="@drawable/bg_wondr_squircle"
+                    android:backgroundTint="@color/tile_orange">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_edit"
+                        app:tint="@color/on_surface"
+                        android:importantForAccessibility="no" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/btnEditBrankas"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Atur Brankas"
+                    android:textAlignment="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textSize="12sp"
+                    android:textColor="@color/on_surface"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+
+            <!-- Action 3: Pindahkan ke Target -->
+            <LinearLayout
+                android:id="@+id/tileBrankasMove"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true">
+
+                <FrameLayout
+                    android:layout_width="58dp"
+                    android:layout_height="58dp"
+                    android:background="@drawable/bg_wondr_squircle"
+                    android:backgroundTint="@color/tile_purple">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_target"
+                        app:tint="@color/on_surface"
+                        android:importantForAccessibility="no" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/btnMoveToTarget"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ke Target"
+                    android:textAlignment="center"
+                    android:fontFamily="sans-serif-medium"
+                    android:textSize="12sp"
+                    android:textColor="@color/on_surface"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Section 3: Promo-Banner Tips Card (Lime Card Style) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tips jaga dana aman"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            android:textSize="17sp"
+            android:textColor="@color/on_surface"
+            android:paddingHorizontal="20dp"
+            android:layout_marginBottom="12dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_wondr_promo_lime"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Panduan Anak Kos"
+                android:fontFamily="sans-serif-medium"
+                android:textStyle="bold"
+                android:textSize="11sp"
+                android:textColor="@color/on_surface"
+                android:background="@drawable/bg_wondr_promo_lime_pill"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:layout_marginBottom="10dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="â€¢ Sisihkan 10â€“20% kiriman ke brankas agar tidak ikut terpakai belanja harian.\nâ€¢ Pisahkan biaya kos, listrik, dan kuota sejak awal siklus.\nâ€¢ Saat siklus berakhir dan brankas masih utuh, pindahkan saldonya ke Target Tabungan."
+                android:textSize="12.5sp"
+                android:lineSpacingExtra="4dp"
+                android:textColor="#D90B0720" />
+        </LinearLayout>
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
+

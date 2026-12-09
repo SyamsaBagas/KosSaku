@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Screenshot 2 Style Top App Bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/target_title"
+                android:fontFamily="sans-serif-medium"
+                android:textStyle="bold"
+                android:textSize="20sp"
+                android:letterSpacing="-0.01"
+                android:textColor="@color/on_surface" />
+
+            <TextView
+                android:id="@+id/tvSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Kumpulkan sisa jatah harian untuk barang kebutuhanmu"
+                android:textSize="12.5sp"
+                android:textColor="@color/text_secondary"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_soft" />
+
+        <!-- Screenshot 1 Promo-Banner Style Daily Save Card -->
+        <LinearLayout
+            android:id="@+id/cardSaveDaily"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_wondr_promo_lime"
+            android:padding="18dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_marginEnd="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sisa jatah hari ini"
+                    android:fontFamily="sans-serif-medium"
+                    android:textStyle="bold"
+                    android:textSize="11sp"
+                    android:textColor="@color/on_surface"
+                    android:background="@drawable/bg_wondr_promo_lime_pill"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3.5dp" />
+
+                <TextView
+                    android:id="@+id/tvDailyRemainingForTarget"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Rp 0"
+                    android:fontFamily="sans-serif-black"
+                    android:textStyle="bold"
+                    android:textSize="23sp"
+                    android:letterSpacing="-0.02"
+                    android:textColor="@color/on_surface"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaveDailyToTarget"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="Simpan Sisa"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                app:backgroundTint="@color/primary"
+                app:cornerRadius="999dp" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvTargets"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="16dp"
+            android:paddingHorizontal="20dp"
+            android:clipToPadding="false"
+            android:paddingBottom="90dp" />
+
+        <TextView
+            android:id="@+id/tvEmptyTargets"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Belum ada target tabungan.\nKetuk tombol Target Baru di bawah."
+            android:textAlignment="center"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:lineSpacingExtra="3dp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Floating Center Pitch-Black Capsule Button (Screenshot 1 Style) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/fabAddTarget"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="16dp"
+        android:text="Target Baru"
+        android:fontFamily="sans-serif-medium"
+        android:textStyle="bold"
+        android:textSize="13.5sp"
+        android:textColor="@color/white"
+        android:paddingHorizontal="22dp"
+        app:icon="@drawable/ic_add"
+        app:iconTint="@color/wondr_lime"
+        app:iconSize="20dp"
+        app:iconPadding="6dp"
+        app:backgroundTint="@color/primary"
+        app:cornerRadius="999dp"
+        app:elevation="8dp" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

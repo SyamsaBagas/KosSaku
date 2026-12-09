@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="210dp"
+    android:viewportWidth="360"
+    android:viewportHeight="210">
+    <!-- Signature wondr mint-aqua card -->
+    <path
+        android:fillColor="#D1B8FF"
+        android:pathData="M0,0h360v210h-360z" />
+    <!-- Soft curved ice-mint wave on right side -->
+    <path
+        android:fillColor="#E6D8FF"
+        android:pathData="M210,0 L360,0 L360,210 L268,210 C228,150 202,75 210,0 Z" />
+    <path
+        android:fillColor="#F2E9FF"
+        android:fillAlpha="0.45"
+        android:pathData="M290,0 L360,0 L360,150 C318,118 292,62 290,0 Z" />
+</vector>
+

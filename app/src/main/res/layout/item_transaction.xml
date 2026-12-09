@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingVertical="14dp"
+    android:gravity="center_vertical"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+
+    <!-- wondr Screenshot 2 Soft Gray Circular Icon -->
+    <FrameLayout
+        android:layout_width="46dp"
+        android:layout_height="46dp">
+
+        <FrameLayout
+            android:id="@+id/layoutCircleBadge"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_wondr_circle_icon">
+
+            <TextView
+                android:id="@+id/tvCategoryBadge"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:fontFamily="sans-serif-medium"
+                android:textStyle="bold"
+                android:textSize="12sp"
+                android:textColor="#6B6585"
+                android:text="MK" />
+        </FrameLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardThumb"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            app:cardCornerRadius="23dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="@color/border_soft">
+
+            <ImageView
+                android:id="@+id/ivTransactionThumb"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:importantForAccessibility="no" />
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+
+    <!-- Middle 2-Line Block: Top = Category (like "QRIS"), Bottom = Description (like merchant name) -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="10dp">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/tvTransactionMeta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Makan"
+                android:fontFamily="sans-serif"
+                android:textSize="15sp"
+                android:textColor="@color/on_surface" />
+
+            <TextView
+                android:id="@+id/tvPhotoBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Foto"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="10.5sp"
+                android:textColor="@color/accent_dark"
+                android:background="@drawable/bg_category_chip"
+                android:paddingHorizontal="7dp"
+                android:paddingVertical="1.5dp"
+                android:layout_marginStart="7dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvTransactionDesc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="NASI PADANG"
+            android:textSize="13sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/text_secondary"
+            android:layout_marginTop="3dp" />
+    </LinearLayout>
+
+    <!-- Right Column: Amount + Teal Status ("Berhasil"-style) -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="end">
+
+        <TextView
+            android:id="@+id/tvTransactionAmount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="-Rp 15.000"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            android:textSize="13.5sp"
+            android:textColor="@color/on_surface" />
+
+        <TextView
+            android:id="@+id/tvTransactionStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Berhasil"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            android:textSize="12.5sp"
+            android:textColor="@color/income_green"
+            android:layout_marginTop="3dp" />
+    </LinearLayout>
+
+</LinearLayout>
+

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/nav_dashboard">
+
+    <fragment
+        android:id="@+id/nav_dashboard"
+        android:name="com.bumbuhabang.kossaku.ui.dashboard.DashboardFragment"
+        android:label="@string/nav_dashboard"
+        tools:layout="@layout/fragment_dashboard" />
+
+    <fragment
+        android:id="@+id/nav_menu"
+        android:name="com.bumbuhabang.kossaku.ui.menu.MenuFragment"
+        android:label="@string/nav_menu"
+        tools:layout="@layout/fragment_menu" />
+
+    <fragment
+        android:id="@+id/nav_target"
+        android:name="com.bumbuhabang.kossaku.ui.target.TargetFragment"
+        android:label="@string/nav_target"
+        tools:layout="@layout/fragment_target" />
+
+    <fragment
+        android:id="@+id/nav_brankas"
+        android:name="com.bumbuhabang.kossaku.ui.brankas.BrankasFragment"
+        android:label="@string/nav_brankas"
+        tools:layout="@layout/fragment_brankas" />
+
+</navigation>

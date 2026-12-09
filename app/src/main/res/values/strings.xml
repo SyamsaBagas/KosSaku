@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KosSaku</string>
+    <string name="tagline">Kelola uang saku dengan tenang setiap hari</string>
+    <string name="nav_dashboard">Ringkasan</string>
+    <string name="nav_menu">Menu Hemat</string>
+    <string name="nav_target">Target</string>
+    <string name="nav_brankas">Brankas</string>
+
+    <string name="sisa_uang">Sisa Uang</string>
+    <string name="jatah_harian">Jatah Harian</string>
+    <string name="sisa_hari">Cukup Untuk</string>
+    <string name="hari_kiriman">Ke Kiriman</string>
+    <string name="total_pengeluaran">Pengeluaran Siklus Ini</string>
+    <string name="pengeluaran_hari_ini">Hari Ini</string>
+    <string name="tambah_pengeluaran">Catat Pengeluaran</string>
+    <string name="tambah_target">Target Baru</string>
+    <string name="atur_budget">Atur Uang &amp; Siklus</string>
+    <string name="edit_budget">Atur Uang</string>
+    <string name="simpan">Simpan</string>
+    <string name="batal">Batal</string>
+    <string name="hapus">Hapus</string>
+
+    <string name="hint_jumlah">Nominal pengeluaran</string>
+    <string name="hint_deskripsi">Catatan singkat (cth: Makan siang)</string>
+    <string name="hint_budget">Jumlah uang tiap kiriman</string>
+    <string name="hint_uang_sekarang">Uang yang ada sekarang</string>
+    <string name="hint_brankas">Brankas dana darurat</string>
+    <string name="hint_biaya_tetap">Biaya tetap belum dibayar (kos/listrik)</string>
+    <string name="hint_nama_target">Nama target (cth: Laptop, Sepatu)</string>
+    <string name="hint_target_amount">Target nominal</string>
+    <string name="hint_tabung">Nominal tabungan</string>
+
+    <string name="rekomendasi_menu">Menu Hemat</string>
+    <string name="menu_sesuai_budget">Rekomendasi makan sesuai jatah harian tersisa</string>
+    <string name="brankas_title">Brankas Dana</string>
+    <string name="brankas_desc">Pisahkan dana darurat dan biaya tetap dari uang harian</string>
+    <string name="target_title">Target Tabungan</string>
+    <string name="belum_ada_data">Belum ada catatan pengeluaran.\nKetuk tombol + untuk mulai mencatat.</string>
+    <string name="belum_atur_budget">Atur nominal uang dan jadwal kiriman untuk melihat jatah harian.</string>
+</resources>

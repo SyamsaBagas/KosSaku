@@ -1,0 +1,26 @@
+package com.bumbuhabang.kossaku.data.model
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "custom_menu_items")
+data class CustomMenuItem(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val name: String,
+    val price: Double,
+    val category: String,       // "sarapan", "makan_siang", "makan_malam", "snack"
+    val isTanggalTua: Boolean = false,
+    val imageUrl: String = "",
+    val createdAt: Long = System.currentTimeMillis()
+) {
+    fun toMenuItem(): MenuItem = MenuItem(
+        name = name,
+        price = price,
+        category = category,
+        emoji = "",
+        isTanggalTua = isTanggalTua,
+        imageUrl = imageUrl,
+        customId = id
+    )
+}

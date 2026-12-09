@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.KosSaku" parent="Theme.Material3.Light.NoActionBar">
+        <!-- Core Palette -->
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorPrimaryContainer">@color/wondr_lime</item>
+        <item name="colorOnPrimaryContainer">@color/on_surface</item>
+
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/wondr_mint_tint</item>
+        <item name="colorOnSecondaryContainer">@color/accent_dark</item>
+
+        <!-- Clean Digital Bank Surfaces -->
+        <item name="android:colorBackground">@color/background</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceVariant">@color/surface_subtle</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/border_soft</item>
+        <item name="colorOutlineVariant">@color/border_soft</item>
+        <item name="colorError">@color/expense_red</item>
+
+        <!-- System Bars -->
+        <item name="android:statusBarColor">@color/header_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:windowBackground">@color/background</item>
+
+        <!-- Component Defaults -->
+        <item name="materialButtonStyle">@style/Widget.KosSaku.FlatButton</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.KosSaku.BottomSheetDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.KosSaku.AlertDialog</item>
+        <item name="textInputStyle">@style/Widget.KosSaku.TextInputLayout</item>
+    </style>
+
+    <style name="Widget.KosSaku.FlatButton" parent="Widget.Material3.Button">
+        <item name="elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="cornerRadius">999dp</item>
+    </style>
+
+    <style name="Widget.KosSaku.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/wondr_orange</item>
+        <item name="hintTextColor">@color/text_secondary</item>
+        <item name="boxBackgroundColor">@color/surface</item>
+    </style>
+
+    <!-- wondr-style Pill Filter Chip: gray pill unselected, vibrant lime pill selected -->
+    <style name="Widget.KosSaku.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_bg_selector</item>
+        <item name="chipStrokeColor">@color/chip_stroke_selector</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="android:textColor">@color/chip_text_selector</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipCornerRadius">999dp</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="chipStartPadding">14dp</item>
+        <item name="chipEndPadding">14dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">12.5sp</item>
+    </style>
+
+    <style name="Widget.KosSaku.Chip.Assist" parent="Widget.Material3.Chip.Assist">
+        <item name="chipBackgroundColor">@color/surface_subtle</item>
+        <item name="chipStrokeColor">@color/border_soft</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="chipCornerRadius">999dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="Widget.KosSaku.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/nav_indicator</item>
+        <item name="android:width">60dp</item>
+        <item name="android:height">32dp</item>
+    </style>
+
+    <style name="ThemeOverlay.KosSaku.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorPrimary">@color/primary</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.KosSaku.Dialog</item>
+    </style>
+
+    <style name="ShapeAppearance.KosSaku.Dialog" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <style name="ThemeOverlay.KosSaku.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.KosSaku.BottomSheet</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+
+    <style name="Widget.KosSaku.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <style name="Theme.KosSaku.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/wondr_orange</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.KosSaku</item>
+    </style>
+</resources>
