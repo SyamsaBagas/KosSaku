@@ -38,7 +38,7 @@
                 android:layout_height="wrap_content"
                 android:text="Kumpulkan sisa jatah harian untuk barang kebutuhanmu"
                 android:textSize="12.5sp"
-                android:textColor="@color/ks_lime_200"
+                android:textColor="@color/white"
                 android:layout_marginTop="2dp" />
         </LinearLayout>
 

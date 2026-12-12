@@ -1000,7 +1000,7 @@
                             android:text="Estimasi jatah harian"
                             android:fontFamily="@font/nunito_semibold"
                             android:textSize="12sp"
-                            android:textColor="@color/ks_ink_80" />
+                            android:textColor="@color/white" />
 
                         <TextView
                             android:id="@+id/tvPreviewBadge"
@@ -1022,7 +1022,7 @@
                         android:text="Rp 0 / hari"
                         android:textSize="21sp"
                         android:textStyle="bold"
-                        android:textColor="@color/on_surface"
+                        android:textColor="@color/white"
                         android:layout_marginTop="4dp" />
 
                     <TextView
@@ -1031,7 +1031,7 @@
                         android:layout_height="wrap_content"
                         android:text="Pilih kategori di atas untuk mengatur uang saku"
                         android:textSize="12sp"
-                        android:textColor="@color/ks_ink_80"
+                        android:textColor="@color/white"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -1062,6 +1062,7 @@
                     android:layout_marginStart="10dp"
                     android:text="Simpan"
                     android:textStyle="bold"
+                    android:textColor="@color/white"
                     app:backgroundTint="@color/primary"
                     app:cornerRadius="999dp" />
             </LinearLayout>

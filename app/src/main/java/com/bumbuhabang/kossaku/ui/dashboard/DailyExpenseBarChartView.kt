@@ -2,7 +2,6 @@ package com.bumbuhabang.kossaku.ui.dashboard
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -36,7 +35,6 @@ class DailyExpenseBarChartView @JvmOverloads constructor(
     private val colorToday = ContextCompat.getColor(context, R.color.ks_sun)
     private val colorOver = ContextCompat.getColor(context, R.color.ks_danger_pill)
     private val colorTrack = ContextCompat.getColor(context, R.color.surface_subtle)
-    private val colorLimit = ContextCompat.getColor(context, R.color.ks_green_700)
     private val colorText = ContextCompat.getColor(context, R.color.on_surface)
     private val colorSubText = ContextCompat.getColor(context, R.color.text_secondary)
 
@@ -46,12 +44,6 @@ class DailyExpenseBarChartView @JvmOverloads constructor(
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = colorTrack
-    }
-    private val limitLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = colorLimit
-        style = Paint.Style.STROKE
-        strokeWidth = 1.5f * density
-        pathEffect = DashPathEffect(floatArrayOf(6f * density, 4f * density), 0f)
     }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
@@ -87,19 +79,12 @@ class DailyExpenseBarChartView @JvmOverloads constructor(
         val chartHeight = (chartBottom - chartTop).coerceAtLeast(10f)
 
         val maxSpent = points.maxOfOrNull { it.amount } ?: 0.0
-        val maxVal = max(max(maxSpent, dailyAllowance), 10_000.0) * 1.12
+        val maxVal = max(maxSpent, 10_000.0) * 1.12
 
         val count = points.size
         val slotWidth = w / count
         val barWidth = (slotWidth * 0.52f).coerceAtMost(28f * density)
         val corner = barWidth / 2f
-
-        // Garis batas jatah harian jika sudah diatur
-        if (dailyAllowance > 0.0 && dailyAllowance <= maxVal) {
-            val ratio = (dailyAllowance / maxVal).toFloat().coerceIn(0f, 1f)
-            val limitY = chartBottom - ratio * chartHeight
-            canvas.drawLine(8f * density, limitY, w - 8f * density, limitY, limitLinePaint)
-        }
 
         points.forEachIndexed { index, pt ->
             val cx = slotWidth * index + slotWidth / 2f

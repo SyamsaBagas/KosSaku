@@ -407,6 +407,7 @@
                     android:layout_marginStart="10dp"
                     android:text="@string/simpan"
                     android:textStyle="bold"
+                    android:textColor="@color/white"
                     app:backgroundTint="@color/primary"
                     app:cornerRadius="999dp" />
             </LinearLayout>

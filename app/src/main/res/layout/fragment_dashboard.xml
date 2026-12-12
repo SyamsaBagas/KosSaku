@@ -38,42 +38,23 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical">
 
-                    <LinearLayout
+                    <FrameLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:layout_weight="1">
 
-                        <TextView
+                        <ImageView
+                            android:id="@+id/ivHeaderLogo"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="KosSaku"
-                            android:fontFamily="@font/nunito_black"
-                            android:textSize="26sp"
-                            android:letterSpacing="-0.03"
-                            android:textColor="@color/white" />
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical">
-
-                            <View
-                                android:layout_width="26dp"
-                                android:layout_height="4dp"
-                                android:background="@drawable/bg_wondr_logo_bar" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="saku kos"
-                                android:fontFamily="@font/nunito_semibold"
-                                android:textSize="9.5sp"
-                                android:textColor="@color/ks_lime_200"
-                                android:layout_marginStart="6dp" />
-                        </LinearLayout>
-                    </LinearLayout>
+                            android:layout_height="48dp"
+                            android:adjustViewBounds="true"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/img_logo_kossaku"
+                            android:background="@drawable/bg_ks_logo_badge"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="5dp"
+                            android:contentDescription="@string/app_name" />
+                    </FrameLayout>
 
                     <!-- Outlined Orange Pill (mirrors "Poin" pill in Screenshot 1) -->
                     <LinearLayout
@@ -1291,7 +1272,7 @@
                                         android:id="@+id/tvDailyTrendSubtitle"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="Garis putus-putus = batas jatah harian"
+                                        android:text="Pengeluaran 7 hari terakhir"
                                         android:textSize="12sp"
                                         android:textColor="@color/text_secondary"
                                         android:layout_marginTop="2dp" />
@@ -1471,244 +1452,231 @@
                         android:paddingVertical="36dp" />
                 </LinearLayout>
 
+                <!-- ==================================================== -->
+                <!-- SUB-VIEW 3: RIWAYAT (Daftar Transaksi & Filter)      -->
+                <!-- ==================================================== -->
+                <LinearLayout
+                    android:id="@+id/layoutWondrHistory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <!-- Header Section: Riwayat transaksi + Search & Export -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="20dp"
+                        android:layout_marginBottom="10dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Riwayat transaksi"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="17sp"
+                            android:letterSpacing="-0.01"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:id="@+id/tvToggleShowAll"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Semua"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:textColor="@color/wondr_orange"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="4dp"
+                            android:visibility="gone" />
+
+                        <ImageButton
+                            android:id="@+id/btnToggleSearchHistory"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@drawable/ic_search"
+                            app:tint="@color/on_surface"
+                            android:padding="8dp"
+                            android:contentDescription="Cari transaksi" />
+
+                        <ImageButton
+                            android:id="@+id/btnFilterExportHistory"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@drawable/ic_filter_funnel"
+                            app:tint="@color/on_surface"
+                            android:padding="8dp"
+                            android:contentDescription="Export laporan" />
+                    </LinearLayout>
+
+                    <!-- Collapsible Search Bar & Filter Pills -->
+                    <LinearLayout
+                        android:id="@+id/layoutTransactionControls"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:id="@+id/layoutHistorySearchBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_wondr_search_pill"
+                            android:paddingHorizontal="14dp"
+                            android:layout_marginHorizontal="20dp"
+                            android:layout_marginBottom="10dp"
+                            android:visibility="gone">
+
+                            <ImageView
+                                android:layout_width="17dp"
+                                android:layout_height="17dp"
+                                android:src="@drawable/ic_search"
+                                app:tint="@color/text_secondary"
+                                android:importantForAccessibility="no" />
+
+                            <EditText
+                                android:id="@+id/etSearchTransactions"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:background="@android:color/transparent"
+                                android:hint="Cari nama atau kategori..."
+                                android:textSize="13.5sp"
+                                android:textColor="@color/on_surface"
+                                android:textColorHint="@color/text_tertiary"
+                                android:inputType="text"
+                                android:maxLines="1"
+                                android:imeOptions="actionSearch"
+                                android:importantForAutofill="no"
+                                android:paddingHorizontal="10dp" />
+                        </LinearLayout>
+
+                        <HorizontalScrollView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:scrollbars="none"
+                            android:clipToPadding="false"
+                            android:paddingHorizontal="20dp"
+                            android:paddingBottom="10dp">
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/chipGroupTxFilter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:singleLine="true"
+                                app:singleSelection="true"
+                                app:selectionRequired="true"
+                                app:chipSpacingHorizontal="8dp">
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterAll"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checked="true"
+                                    android:text="Semua" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterMakan"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Makan" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterJajan"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Jajan" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterTransport"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Transport" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterLaundry"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Laundry" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterPulsa"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Pulsa" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterTabungan"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Tabungan" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterIncome"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Pemasukan" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterLainnya"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Lainnya" />
+                            </com.google.android.material.chip.ChipGroup>
+                        </HorizontalScrollView>
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="20dp"
+                        android:layout_marginBottom="4dp"
+                        android:background="@color/border_soft" />
+
+                    <!-- Date-Grouped Transaction List -->
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvRecentTransactions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false"
+                        android:paddingHorizontal="20dp"
+                        android:clipToPadding="false" />
+
+                    <TextView
+                        android:id="@+id/tvEmptyState"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="@string/belum_ada_data"
+                        android:textAlignment="center"
+                        android:textSize="13.5sp"
+                        android:lineSpacingExtra="3dp"
+                        android:textColor="@color/text_secondary"
+                        android:paddingHorizontal="32dp"
+                        android:paddingVertical="36dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <!-- ================================================================ -->
-    <!-- MODE B: SCREENSHOT 2 "BUKTI TRANSAKSI" FULL HISTORY LAYOUT       -->
-    <!-- ================================================================ -->
-    <LinearLayout
-        android:id="@+id/layoutWondrHistory"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:background="@color/background"
-        android:visibility="gone">
-
-        <!-- Screenshot 2 Top App Bar: <- Bukti transaksi       [Search] [Filter/Export] -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="16dp"
-            android:paddingBottom="12dp">
-
-            <ImageButton
-                android:id="@+id/btnBackFromHistory"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_arrow_back"
-                android:padding="7dp"
-                android:contentDescription="Kembali" />
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Bukti transaksi"
-                android:fontFamily="@font/nunito_semibold"
-                android:textStyle="bold"
-                android:textSize="19sp"
-                android:letterSpacing="-0.01"
-                android:textColor="@color/on_surface"
-                android:layout_marginStart="6dp" />
-
-            <TextView
-                android:id="@+id/tvToggleShowAll"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Semua"
-                android:fontFamily="@font/nunito_semibold"
-                android:textStyle="bold"
-                android:textSize="12sp"
-                android:textColor="@color/wondr_orange"
-                android:paddingHorizontal="6dp"
-                android:paddingVertical="4dp"
-                android:visibility="gone" />
-
-            <ImageButton
-                android:id="@+id/btnToggleSearchHistory"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_search"
-                app:tint="@color/on_surface"
-                android:padding="8dp"
-                android:contentDescription="Cari transaksi" />
-
-            <ImageButton
-                android:id="@+id/btnFilterExportHistory"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_filter_funnel"
-                app:tint="@color/on_surface"
-                android:padding="8dp"
-                android:contentDescription="Export laporan" />
-        </LinearLayout>
-
-        <!-- Collapsible Search Bar -->
-        <LinearLayout
-            android:id="@+id/layoutTransactionControls"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:id="@+id/layoutHistorySearchBox"
-                android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="@drawable/bg_wondr_search_pill"
-                android:paddingHorizontal="14dp"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginBottom="10dp"
-                android:visibility="gone">
-
-                <ImageView
-                    android:layout_width="17dp"
-                    android:layout_height="17dp"
-                    android:src="@drawable/ic_search"
-                    app:tint="@color/text_secondary"
-                    android:importantForAccessibility="no" />
-
-                <EditText
-                    android:id="@+id/etSearchTransactions"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:background="@android:color/transparent"
-                    android:hint="Cari nama atau kategori..."
-                    android:textSize="13.5sp"
-                    android:textColor="@color/on_surface"
-                    android:textColorHint="@color/text_tertiary"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:imeOptions="actionSearch"
-                    android:importantForAutofill="no"
-                    android:paddingHorizontal="10dp" />
-            </LinearLayout>
-
-            <!-- Screenshot 2 Pill Filter Row (Jul | Agu | Sep | Okt | Nov | [Des] style) -->
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:scrollbars="none"
-                android:clipToPadding="false"
-                android:paddingHorizontal="16dp"
-                android:paddingBottom="10dp">
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipGroupTxFilter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:singleLine="true"
-                    app:singleSelection="true"
-                    app:selectionRequired="true"
-                    app:chipSpacingHorizontal="8dp">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipFilterAll"
-                        style="@style/Widget.KosSaku.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true"
-                        android:text="Semua" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipFilterMakan"
-                        style="@style/Widget.KosSaku.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Makan" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipFilterJajan"
-                        style="@style/Widget.KosSaku.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Jajan" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipFilterTransport"
-                        style="@style/Widget.KosSaku.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Transport" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipFilterLaundry"
-                        style="@style/Widget.KosSaku.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Laundry" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipFilterPulsa"
-                        style="@style/Widget.KosSaku.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Pulsa" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipFilterTabungan"
-                        style="@style/Widget.KosSaku.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Tabungan" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipFilterIncome"
-                        style="@style/Widget.KosSaku.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Pemasukan" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipFilterLainnya"
-                        style="@style/Widget.KosSaku.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Lainnya" />
-                </com.google.android.material.chip.ChipGroup>
-            </HorizontalScrollView>
-        </LinearLayout>
-
-        <!-- Full-Width Hairline Divider below Pills (Screenshot 2) -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/border_soft" />
-
-        <!-- Date-Grouped Transaction List -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvRecentTransactions"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="88dp"
-            android:clipToPadding="false" />
-
-        <TextView
-            android:id="@+id/tvEmptyState"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="@string/belum_ada_data"
-            android:textAlignment="center"
-            android:textSize="13.5sp"
-            android:lineSpacingExtra="3dp"
-            android:textColor="@color/text_secondary"
-            android:paddingHorizontal="32dp"
-            android:visibility="gone" />
-    </LinearLayout>
 
     <!-- ================================================================ -->
     <!-- FLOATING CENTER BLACK PILL BUTTON (Screenshot 1 Bottom QRIS Pill) -->

@@ -1,18 +1,39 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# File konfigurasi lokal & sensitif
 local.properties
+/local.properties
+keystore.properties
+*.jks
+*.keystore
+.env
+.env.*
 
+# Direktori Gradle & hasil build lokal
+.gradle/
+build/
+/build
 /app/build
+**/build/
+captures/
+/captures
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
 
+# Konfigurasi IDE (Android Studio / IntelliJ)
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# File sistem operasi & file sementara Office
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*
+
+# Dokumen laporan & aset referensi di luar source code aplikasi
+Progress/
+Referensi/

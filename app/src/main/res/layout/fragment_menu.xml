@@ -58,7 +58,7 @@
                 android:fontFamily="@font/nunito_semibold"
                 android:textStyle="bold"
                 android:textSize="12sp"
-                android:textColor="@color/white" />
+                android:textColor="@color/on_surface" />
         </LinearLayout>
     </LinearLayout>
 

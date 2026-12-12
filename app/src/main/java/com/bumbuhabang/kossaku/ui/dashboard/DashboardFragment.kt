@@ -212,18 +212,13 @@ class DashboardFragment : Fragment() {
         currentDashboardTab = tab
         backFromSubViewCallback.isEnabled = tab != DashboardTab.TRANSAKSI
 
-        if (tab == DashboardTab.RIWAYAT) {
-            binding.scrollWondrHome.visibility = View.GONE
-            binding.layoutWondrHistory.visibility = View.VISIBLE
-            return
-        }
-
-        binding.layoutWondrHistory.visibility = View.GONE
         binding.scrollWondrHome.visibility = View.VISIBLE
         binding.layoutModeTransaksi.visibility =
             if (tab == DashboardTab.TRANSAKSI) View.VISIBLE else View.GONE
         binding.layoutModeInsight.visibility =
             if (tab == DashboardTab.INSIGHT) View.VISIBLE else View.GONE
+        binding.layoutWondrHistory.visibility =
+            if (tab == DashboardTab.RIWAYAT) View.VISIBLE else View.GONE
 
         binding.tabSegInsight.setBackgroundResource(
             if (tab == DashboardTab.INSIGHT) R.drawable.bg_wondr_segment_active else android.R.color.transparent
@@ -241,8 +236,13 @@ class DashboardFragment : Fragment() {
             if (tab == DashboardTab.TRANSAKSI) Typeface.BOLD else Typeface.NORMAL
         )
 
-        binding.tabSegRiwayat.setBackgroundResource(android.R.color.transparent)
-        binding.tabSegRiwayat.setTypeface(null, Typeface.NORMAL)
+        binding.tabSegRiwayat.setBackgroundResource(
+            if (tab == DashboardTab.RIWAYAT) R.drawable.bg_wondr_segment_active else android.R.color.transparent
+        )
+        binding.tabSegRiwayat.setTypeface(
+            null,
+            if (tab == DashboardTab.RIWAYAT) Typeface.BOLD else Typeface.NORMAL
+        )
     }
 
     private fun setupWalletScrollDots() {
@@ -335,7 +335,7 @@ class DashboardFragment : Fragment() {
         val enabled = ReminderScheduler.isEnabled(requireContext())
         val tintColor = ContextCompat.getColor(
             requireContext(),
-            if (enabled) R.color.on_surface else R.color.text_secondary
+            if (enabled) R.color.ks_sun else R.color.white
         )
         ImageViewCompat.setImageTintList(binding.btnDailyReminder, ColorStateList.valueOf(tintColor))
         binding.viewReminderDot.visibility = if (enabled) View.VISIBLE else View.GONE
@@ -473,7 +473,7 @@ class DashboardFragment : Fragment() {
         binding.cardDailyTrend.visibility = View.VISIBLE
         binding.tvDailyTrendAvgPill.text = "Rata-rata ${formatCompactRupiah(avgDaily)}/hr"
         binding.tvDailyTrendSubtitle.text = if (allowance > 0.0) {
-            "Garis putus-putus = jatah ${CurrencyFormatter.format(allowance)}"
+            "Jatah harian ${CurrencyFormatter.format(allowance)}"
         } else {
             "Total 7 hari: ${CurrencyFormatter.format(total7Days)}"
         }
@@ -509,6 +509,7 @@ class DashboardFragment : Fragment() {
         binding.rvRecentTransactions.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = transactionAdapter
+            isNestedScrollingEnabled = false
         }
     }
 
@@ -740,7 +741,6 @@ class DashboardFragment : Fragment() {
         binding.tabSegInsight.setOnClickListener { switchDashboardTab(DashboardTab.INSIGHT) }
         binding.tabSegTransaksi.setOnClickListener { switchDashboardTab(DashboardTab.TRANSAKSI) }
         binding.tabSegRiwayat.setOnClickListener { switchDashboardTab(DashboardTab.RIWAYAT) }
-        binding.btnBackFromHistory.setOnClickListener { switchDashboardTab(DashboardTab.TRANSAKSI) }
 
         binding.btnToggleSearchHistory.setOnClickListener {
             val isShown = binding.layoutHistorySearchBox.visibility == View.VISIBLE
@@ -765,8 +765,14 @@ class DashboardFragment : Fragment() {
         binding.tileTarget.setOnClickListener { findNavController().navigate(R.id.nav_target) }
         binding.tileBrankas.setOnClickListener { findNavController().navigate(R.id.nav_brankas) }
         binding.tileReminder.setOnClickListener { showDailyReminderDialog() }
-        binding.tileAllHistory.setOnClickListener { switchDashboardTab(DashboardTab.RIWAYAT) }
-        binding.tvGoAllHistoryLink.setOnClickListener { switchDashboardTab(DashboardTab.RIWAYAT) }
+        binding.tileAllHistory.setOnClickListener {
+            switchDashboardTab(DashboardTab.RIWAYAT)
+            binding.scrollWondrHome.smoothScrollTo(0, 0)
+        }
+        binding.tvGoAllHistoryLink.setOnClickListener {
+            switchDashboardTab(DashboardTab.RIWAYAT)
+            binding.scrollWondrHome.smoothScrollTo(0, 0)
+        }
 
         binding.btnGoMenuHemat.setOnClickListener {
             findNavController().navigate(R.id.nav_menu)

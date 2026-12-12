@@ -252,6 +252,7 @@
                     android:layout_marginStart="10dp"
                     android:text="Tutup"
                     android:textStyle="bold"
+                    android:textColor="@color/white"
                     app:backgroundTint="@color/primary"
                     app:cornerRadius="999dp" />
             </LinearLayout>
