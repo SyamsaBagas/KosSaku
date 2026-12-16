@@ -7,12 +7,18 @@ import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import com.bumbuhabang.kossaku.data.local.KosSakuDatabase
 import com.bumbuhabang.kossaku.data.repository.KosSakuRepository
+import com.bumbuhabang.kossaku.util.AppPreferences
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 
 class KosSakuApp : Application(), ImageLoaderFactory {
     val database by lazy { KosSakuDatabase.getDatabase(this) }
     val repository by lazy { KosSakuRepository(database.kosSakuDao()) }
+
+    override fun onCreate() {
+        super.onCreate()
+        AppPreferences.applyTheme(this)
+    }
 
     override fun newImageLoader(): ImageLoader {
         val dispatcher = Dispatcher().apply {

@@ -24,6 +24,14 @@ object DateUtils {
         }.timeInMillis
     }
 
+    /** Awal hari sebelum [dayStart] (aman terhadap pergantian DST). */
+    fun getStartOfPreviousDay(dayStart: Long = getStartOfDay()): Long {
+        return Calendar.getInstance().apply {
+            timeInMillis = getStartOfDayFor(dayStart)
+            add(Calendar.DAY_OF_YEAR, -1)
+        }.timeInMillis
+    }
+
     fun getStartOfMonth(): Long {
         return Calendar.getInstance().apply {
             set(Calendar.DAY_OF_MONTH, 1)

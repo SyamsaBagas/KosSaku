@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ================================================================ -->
+    <!-- KosSaku DARK MODE DESIGN TOKENS (Mode Gelap hijau-emerald)       -->
+    <!-- ================================================================ -->
+
+    <!-- Brand green (gelap tapi tetap segar & kontras tinggi) -->
+    <color name="ks_green_900">#072E17</color>
+    <color name="ks_green_800">#0A4522</color>
+    <color name="ks_green_700">#0E5A2E</color>
+    <color name="ks_green_500">#22B964</color>
+    <color name="ks_green_400">#197A42</color>
+    <color name="ks_lime_400">#5CD67D</color>
+    <color name="ks_lime_200">#254A33</color>
+
+    <!-- Aksen kuning (tetap cerah untuk pil/tombol; gunakan ks_on_sun di atasnya) -->
+    <color name="ks_sun">#FFD60A</color>
+    <color name="ks_sun_200">#3D3414</color>
+    <color name="ks_sun_soft">#292310</color>
+
+    <color name="ks_green_100">#1F382A</color>
+    <color name="ks_green_50">#16261E</color>
+    <color name="ks_green_25">#0B120E</color>
+
+    <!-- Ink / teks -->
+    <color name="ks_ink">#ECF5EF</color>
+    <color name="ks_ink_secondary">#9FB7A8</color>
+    <color name="ks_ink_tertiary">#769080</color>
+    <color name="ks_ink_90">#E6ECF5EF</color>
+    <color name="ks_ink_80">#CCECF5EF</color>
+    <color name="ks_ink_75">#BFECF5EF</color>
+    <color name="ks_ink_70">#B3ECF5EF</color>
+    <color name="ks_on_sun">#11291B</color>
+    <color name="ks_card_sheen">#1AFFFFFF</color>
+    <color name="ks_splash_bg">#0B120E</color>
+
+    <!-- Semantik -->
+    <color name="ks_safe">#34D399</color>
+    <color name="ks_warn">#F5B72D</color>
+    <color name="ks_warn_soft">#33260F</color>
+    <color name="ks_warn_text">#FCD34D</color>
+    <color name="ks_danger">#F87171</color>
+    <color name="ks_danger_soft">#361717</color>
+    <color name="ks_danger_pill">#F87171</color>
+    <color name="ks_border">#24382D</color>
+    <color name="ks_glass">#2BFFFFFF</color>
+    <color name="ks_hero_green">#0E6332</color>
+    <color name="ks_hero_green_wave">#147A3F</color>
+    <color name="ks_hero_amber">#924D00</color>
+    <color name="ks_hero_amber_wave">#A85B06</color>
+    <color name="ks_hero_red">#9E2A22</color>
+    <color name="ks_hero_red_wave">#B5352C</color>
+    <color name="ks_shadow">#33000000</color>
+
+    <!-- Palet grafik Insight -->
+    <color name="ks_chart_1">#34D399</color>
+    <color name="ks_chart_2">#FFD60A</color>
+    <color name="ks_chart_3">#38BDF8</color>
+    <color name="ks_chart_4">#FB7185</color>
+    <color name="ks_chart_5">#A3E635</color>
+    <color name="ks_chart_6">#A78BFA</color>
+
+    <!-- Alias utama dark mode -->
+    <color name="wondr_orange">#4ADE80</color>
+    <color name="accent_dark">#6EE7B7</color>
+
+    <color name="tile_orange">#3D3414</color>
+    <color name="tile_blue">#1B352D</color>
+    <color name="tile_purple">#23332C</color>
+
+    <color name="background">#0B120E</color>
+    <color name="header_bg">#0E5A2E</color>
+    <color name="surface">#131E18</color>
+    <color name="surface_subtle">#18271F</color>
+
+    <color name="warning_border">#5C4318</color>
+    <color name="income_green">#4ADE80</color>
+    <color name="nav_indicator">#1C3A29</color>
+    <color name="nav_active">#4ADE80</color>
+
+    <!-- Liquid Glass Nav -->
+    <color name="ks_glass_nav_fill">#9416281F</color>
+    <color name="ks_glass_nav_fallback">#DC16261E</color>
+    <color name="ks_glass_nav_stroke">#47FFFFFF</color>
+    <color name="ks_glass_nav_pill">#3D4ADE80</color>
+    <color name="ks_glass_nav_pill_drag">#594ADE80</color>
+    <color name="ks_glass_nav_pill_stroke">#66FFFFFF</color>
+    <color name="ks_glass_nav_shadow">#80000000</color>
+    <color name="ks_glass_nav_inactive">#92ACA0</color>
+
+    <!-- Liquid Glass Segmented Control -->
+    <color name="ks_glass_seg_track">#3808160E</color>
+    <color name="ks_glass_seg_track_stroke">#47FFFFFF</color>
+    <color name="ks_glass_seg_pill">#524ADE80</color>
+    <color name="ks_glass_seg_pill_drag">#704ADE80</color>
+    <color name="ks_glass_seg_pill_stroke">#78FFFFFF</color>
+    <color name="ks_glass_seg_text_active">#FFFFFF</color>
+    <color name="ks_glass_seg_text_inactive">#CCE6F4EC</color>
+
+    <!-- Liquid Glass Floating & Header Controls -->
+    <color name="ks_glass_header_pill">#2BFFFFFF</color>
+    <color name="ks_glass_header_pill_stroke">#4DFFFFFF</color>
+    <color name="ks_glass_top_btn_bg">#33FFFFFF</color>
+    <color name="ks_glass_top_btn_stroke">#59FFFFFF</color>
+    <color name="ks_glass_fab_bg">#E6198A49</color>
+    <color name="ks_glass_fab_stroke">#66FFFFFF</color>
+    <color name="ks_glass_chip_unselected">#BF182A20</color>
+    <color name="ks_glass_chip_stroke">#3D6EE7B7</color>
+    <color name="ks_glass_chip_stroke_checked">#66FFFFFF</color>
+</resources>

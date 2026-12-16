@@ -96,7 +96,8 @@ class KosSakuLogicTest {
         )
         assertEquals(380_000.0, summary.sisaUang, 0.01)
         assertEquals(38_000.0, summary.jatahHarian, 0.01)
-        assertEquals(FinancialStatus.SULTAN, summary.status)
+        assertEquals(20_000.0, summary.remainingToday, 0.01)
+        assertEquals(FinancialStatus.WASPADA, summary.status)
     }
 
     @Test
@@ -234,5 +235,131 @@ class KosSakuLogicTest {
         assertEquals(0.0, transferred.brankasAmount, 0.01)
         assertEquals(before.sisaUang, after.sisaUang, 0.01)
         assertEquals(300_000.0, after.sisaUang, 0.01)
+    }
+
+    // === Sisa jatah harian ===
+
+    @Test
+    fun dayLeftover_isAllowanceMinusSpent() {
+        // 1.000.000 untuk 10 hari => jatah 100.000, belanja 60.000 => sisa 40.000
+        val leftover = BudgetCalculator.dayLeftover(1_000_000.0, 10, 0.0, 60_000.0)
+        assertEquals(40_000.0, leftover, 0.01)
+        assertEquals(0.0, BudgetCalculator.dayLeftover(1_000_000.0, 10, 0.0, 150_000.0), 0.01)
+    }
+
+    @Test
+    fun carryToNextDay_addsWholeLeftoverToTodayOnly() {
+        // Awal hari ini sisa 940.000 untuk 9 hari, 40.000 di antaranya sisa kemarin.
+        val budget = sampleBudget(total = 940_000.0, brankas = 0.0)
+        val today = DateUtils.getStartOfDay()
+        val carried = BudgetCalculator.applyLeftoverCarryToNextDay(budget, 40_000.0, today)
+        val summary = BudgetCalculator.calculate(
+            budget = carried,
+            totalExpensesMonth = 0.0,
+            todayExpenses = 0.0,
+            daysUntilPayday = 9,
+            elapsedDays = 2,
+            todayCarryOver = carried.carryOverAmount
+        )
+        // Hari ini: 900.000/9 + 40.000 = 140.000 ; hari lain tetap 100.000
+        assertEquals(140_000.0, summary.remainingToday, 0.01)
+        assertEquals(100_000.0, summary.jatahHarian, 0.01)
+        assertEquals(today, carried.leftoverCheckedDay)
+    }
+
+    @Test
+    fun spreadEvenly_keepsDefaultEvenDistribution() {
+        val budget = sampleBudget(total = 940_000.0, brankas = 0.0)
+        val spread = BudgetCalculator.applyLeftoverSpread(budget, DateUtils.getStartOfDay())
+        val summary = BudgetCalculator.calculate(
+            budget = spread,
+            totalExpensesMonth = 0.0,
+            todayExpenses = 0.0,
+            daysUntilPayday = 9,
+            elapsedDays = 2
+        )
+        assertEquals(940_000.0 / 9, summary.remainingToday, 0.01)
+        assertEquals(940_000.0 / 9, summary.jatahHarian, 0.01)
+    }
+
+    @Test
+    fun leftoverToBrankasOrTarget_removesItFromDailyMoney() {
+        val budget = sampleBudget(total = 940_000.0, brankas = 0.0)
+        val today = DateUtils.getStartOfDay()
+        val toBrankas = BudgetCalculator.applyLeftoverToBrankas(budget, 40_000.0, today)
+        val toTarget = BudgetCalculator.applyLeftoverToTarget(budget, 40_000.0, today)
+        assertEquals(40_000.0, toBrankas.brankasAmount, 0.01)
+        assertEquals(900_000.0, toTarget.currentBalance, 0.01)
+        listOf(toBrankas, toTarget).forEach { b ->
+            val summary = BudgetCalculator.calculate(
+                budget = b,
+                totalExpensesMonth = 0.0,
+                todayExpenses = 0.0,
+                daysUntilPayday = 9,
+                elapsedDays = 2
+            )
+            assertEquals(100_000.0, summary.jatahHarian, 0.01)
+        }
+    }
+
+    @Test
+    fun status_followsRemainingTodayAndRecoversFromOrangeToGreen() {
+        val budget = sampleBudget(total = 1_500_000.0, current = 1_500_000.0, brankas = 0.0)
+
+        // Awal hari: sisa jatah hari ini Rp 50.000 -> Hijau (SULTAN / AMAN)
+        val initial = BudgetCalculator.calculate(
+            budget = budget,
+            totalExpensesMonth = 0.0,
+            todayExpenses = 0.0,
+            daysUntilPayday = 30,
+            elapsedDays = 1
+        )
+        assertEquals(50_000.0, initial.remainingToday, 0.01)
+        assertEquals(FinancialStatus.SULTAN, initial.status)
+
+        // Belanja Rp 25.000 hari ini: sisa jatah hari ini Rp 25.000 -> Oranye (WASPADA)
+        val afterSpend = BudgetCalculator.calculate(
+            budget = budget,
+            totalExpensesMonth = 25_000.0,
+            todayExpenses = 25_000.0,
+            daysUntilPayday = 30,
+            elapsedDays = 1,
+            expensesSinceBalanceSet = 25_000.0
+        )
+        assertEquals(25_000.0, afterSpend.remainingToday, 0.01)
+        assertEquals(FinancialStatus.WASPADA, afterSpend.status)
+
+        // Walaupun pengeluaran siklus ini tinggi (misal Rp 200.000 di hari ke-1),
+        // begitu saldo ditambah / pemasukan masuk sehingga sisa jatah hari ini >= Rp 35.000,
+        // status wajib kembali Hijau (SULTAN / AMAN), tidak nyangkut di Oranye (WASPADA).
+        val recoveredViaIncome = BudgetCalculator.calculate(
+            budget = budget,
+            totalExpensesMonth = 200_000.0,
+            todayExpenses = 25_000.0,
+            daysUntilPayday = 30,
+            elapsedDays = 1,
+            expensesSinceBalanceSet = 200_000.0,
+            incomesSinceBalanceSet = 600_000.0
+        )
+        assertTrue(recoveredViaIncome.remainingToday >= BudgetCalculator.WASPADA_THRESHOLD)
+        assertEquals(FinancialStatus.SULTAN, recoveredViaIncome.status)
+
+        // Begitu pula ketika carry-over sisa kemarin membuat sisa jatah hari ini >= Rp 35.000
+        // meski jatah harian dasar di bawah Rp 35.000.
+        val lowBaseBudget = sampleBudget(total = 750_000.0, current = 750_000.0, brankas = 0.0)
+        val today = DateUtils.getStartOfDay()
+        val withCarry = BudgetCalculator.applyLeftoverCarryToNextDay(lowBaseBudget, 15_000.0, today)
+        val recoveredViaCarry = BudgetCalculator.calculate(
+            budget = withCarry,
+            totalExpensesMonth = 100_000.0,
+            todayExpenses = 0.0,
+            daysUntilPayday = 30,
+            elapsedDays = 1,
+            expensesSinceBalanceSet = 0.0,
+            todayCarryOver = withCarry.carryOverAmount
+        )
+        // Base (750k - 15k)/30 + 15k = 24.500 + 15.000 = 39.500 (>= 35.000 -> Hijau)
+        assertEquals(39_500.0, recoveredViaCarry.remainingToday, 0.01)
+        assertEquals(FinancialStatus.SULTAN, recoveredViaCarry.status)
     }
 }

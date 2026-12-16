@@ -13,7 +13,7 @@ import com.bumbuhabang.kossaku.data.model.Transaction
 
 @Database(
     entities = [Transaction::class, MonthlyBudget::class, SavingsTarget::class, CustomMenuItem::class],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class KosSakuDatabase : RoomDatabase() {
@@ -61,6 +61,14 @@ abstract class KosSakuDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE monthly_budget ADD COLUMN carryOverAmount REAL NOT NULL DEFAULT 0.0")
+                db.execSQL("ALTER TABLE monthly_budget ADD COLUMN carryOverDate INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE monthly_budget ADD COLUMN leftoverCheckedDay INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         fun getDatabase(context: Context): KosSakuDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -68,7 +76,7 @@ abstract class KosSakuDatabase : RoomDatabase() {
                     KosSakuDatabase::class.java,
                     "kossaku_database"
                 )
-                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance

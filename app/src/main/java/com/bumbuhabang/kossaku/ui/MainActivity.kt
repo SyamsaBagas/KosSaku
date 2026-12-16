@@ -9,7 +9,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.setupWithNavController
 import com.bumbuhabang.kossaku.R
 import com.bumbuhabang.kossaku.databinding.ActivityMainBinding
 import com.bumbuhabang.kossaku.util.NotificationHelper
@@ -35,6 +34,7 @@ class MainActivity : AppCompatActivity() {
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         val navController = navHostFragment.navController
 
+        binding.bottomNav.attachBackdrop(binding.navHostFragment)
         binding.bottomNav.setupWithNavController(navController)
     }
 

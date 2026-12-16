@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Compact Landscape Top App Bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
+            android:background="@drawable/bg_ks_header">
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/target_title"
+                android:fontFamily="@font/nunito_semibold"
+                android:textStyle="bold"
+                android:textSize="18sp"
+                android:letterSpacing="-0.01"
+                android:textColor="@color/white" />
+
+            <TextView
+                android:id="@+id/tvSubtitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Kumpulkan sisa jatah harian untuk barang kebutuhanmu"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="@color/white"
+                android:layout_marginStart="12dp" />
+        </LinearLayout>
+
+        <!-- 2-Column Landscape Content -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:baselineAligned="false">
+
+            <!-- Left Column: Daily Save Card -->
+            <LinearLayout
+                android:id="@+id/cardSaveDaily"
+                android:layout_width="230dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="6dp"
+                android:orientation="vertical"
+                android:background="@drawable/bg_wondr_promo_lime"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sisa jatah hari ini"
+                    android:fontFamily="@font/nunito_semibold"
+                    android:textStyle="bold"
+                    android:textSize="11sp"
+                    android:textColor="@color/on_surface"
+                    android:background="@drawable/bg_wondr_promo_lime_pill"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3.5dp" />
+
+                <TextView
+                    android:id="@+id/tvDailyRemainingForTarget"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Rp 0"
+                    android:fontFamily="@font/nunito_black"
+                    android:textStyle="bold"
+                    android:textSize="22sp"
+                    android:letterSpacing="-0.02"
+                    android:textColor="@color/on_surface"
+                    android:layout_marginTop="10dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSaveDailyToTarget"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="12dp"
+                    android:text="Simpan Sisa"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/white"
+                    app:backgroundTint="@color/primary"
+                    app:cornerRadius="999dp" />
+            </LinearLayout>
+
+            <!-- Right Column: Target List -->
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvTargets"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:paddingHorizontal="12dp"
+                    android:paddingTop="12dp"
+                    android:clipToPadding="false"
+                    android:paddingBottom="@dimen/ks_nav_clearance_with_fab" />
+
+                <TextView
+                    android:id="@+id/tvEmptyTargets"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="Belum ada target tabungan.\nKetuk tombol + di kanan bawah untuk menambahkan."
+                    android:textAlignment="center"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    android:lineSpacingExtra="3dp"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabAddTarget"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:minHeight="44dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="@dimen/ks_nav_fab_margin_bottom"
+        android:text="Tambah target"
+        android:contentDescription="Tambah target"
+        android:fontFamily="@font/nunito_semibold"
+        android:textStyle="bold"
+        android:textSize="12.5sp"
+        android:textColor="@color/white"
+        android:textAllCaps="false"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:paddingTop="0dp"
+        android:paddingBottom="0dp"
+        app:collapsedSize="44dp"
+        app:icon="@drawable/ic_add"
+        app:iconTint="@color/wondr_lime"
+        app:iconSize="20dp"
+        app:iconPadding="6dp"
+        app:backgroundTint="@color/ks_glass_fab_bg"
+        app:strokeColor="@color/ks_glass_fab_stroke"
+        app:strokeWidth="1dp"
+        app:rippleColor="#40FFFFFF"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.KosSaku.Pill"
+        app:elevation="6dp" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

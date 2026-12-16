@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.bumbuhabang.kossaku.R
 import com.bumbuhabang.kossaku.databinding.FragmentBrankasBinding
+import com.bumbuhabang.kossaku.ui.UiDraftViewModel
 import com.bumbuhabang.kossaku.ui.dashboard.DashboardViewModel
 import com.bumbuhabang.kossaku.ui.target.TargetViewModel
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
@@ -22,6 +23,10 @@ class BrankasFragment : Fragment() {
     private val binding get() = _binding!!
     private val dashboardViewModel: DashboardViewModel by activityViewModels()
     private val targetViewModel: TargetViewModel by activityViewModels()
+    private val uiDraftViewModel: UiDraftViewModel by activityViewModels()
+    private var activeDialog: android.app.Dialog? = null
+    private var captureActiveDialogDraft: (() -> Unit)? = null
+    private var isDismissingForConfigChange: Boolean = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -72,6 +77,11 @@ class BrankasFragment : Fragment() {
                 binding.btnMoveToTarget.isEnabled = canMove
                 binding.tileBrankasMove.alpha = if (canMove) 1.0f else 0.45f
                 dashboardViewModel.calculateFinancials(budget)
+
+                val draft = uiDraftViewModel.activeEditBrankasDraft
+                if (isAdded && _binding != null && activeDialog?.isShowing != true && draft != null) {
+                    showEditBrankasDialog(draft)
+                }
             } else {
                 binding.ivLockIcon.setImageResource(R.drawable.ic_brankas)
                 binding.tvBrankasLockTitle.text = "Brankas dana"
@@ -115,7 +125,9 @@ class BrankasFragment : Fragment() {
         }
     }
 
-    private fun showEditBrankasDialog() {
+    private fun showEditBrankasDialog(
+        restoringDraft: UiDraftViewModel.EditBrankasDraft? = null
+    ) {
         val budget = dashboardViewModel.latestBudget.value
         if (budget == null) {
             Toast.makeText(requireContext(), "Atur uang & siklus terlebih dahulu di Ringkasan", Toast.LENGTH_SHORT).show()
@@ -137,13 +149,29 @@ class BrankasFragment : Fragment() {
         val etBrankas = dialogView.findViewById<EditText>(R.id.etBrankasAmount)
         val etFixedCost = dialogView.findViewById<EditText>(R.id.etFixedCostAmount)
 
-        CurrencyFormatter.attachThousandSeparator(etBrankas)
-        CurrencyFormatter.attachThousandSeparator(etFixedCost)
+        val draft = restoringDraft ?: UiDraftViewModel.EditBrankasDraft(
+            brankasText = CurrencyFormatter.formatPlainNumber(budget.brankasAmount),
+            fixedCostText = CurrencyFormatter.formatPlainNumber(budget.fixedCostAmount)
+        )
+        uiDraftViewModel.activeEditBrankasDraft = draft
 
-        etBrankas.setText(CurrencyFormatter.formatPlainNumber(budget.brankasAmount))
-        etFixedCost.setText(CurrencyFormatter.formatPlainNumber(budget.fixedCostAmount))
+        if (draft.brankasText.isNotEmpty()) {
+            etBrankas.setText(draft.brankasText)
+            etBrankas.setSelection(draft.brankasText.length)
+        }
+        if (draft.fixedCostText.isNotEmpty()) {
+            etFixedCost.setText(draft.fixedCostText)
+            etFixedCost.setSelection(draft.fixedCostText.length)
+        }
 
-        MaterialAlertDialogBuilder(requireContext())
+        CurrencyFormatter.attachThousandSeparator(etBrankas) {
+            draft.brankasText = etBrankas.text?.toString().orEmpty()
+        }
+        CurrencyFormatter.attachThousandSeparator(etFixedCost) {
+            draft.fixedCostText = etFixedCost.text?.toString().orEmpty()
+        }
+
+        val dialog = MaterialAlertDialogBuilder(requireContext())
             .setView(dialogView)
             .setPositiveButton(R.string.simpan) { _, _ ->
                 val brankas = CurrencyFormatter.parsePlainNumber(etBrankas.text?.toString()) ?: 0.0
@@ -164,7 +192,24 @@ class BrankasFragment : Fragment() {
                 }
             }
             .setNegativeButton(R.string.batal, null)
-            .show()
+            .create()
+
+        captureActiveDialogDraft = {
+            draft.brankasText = etBrankas.text?.toString().orEmpty()
+            draft.fixedCostText = etFixedCost.text?.toString().orEmpty()
+        }
+        activeDialog = dialog
+
+        dialog.setOnDismissListener {
+            if (activeDialog === dialog) {
+                activeDialog = null
+                captureActiveDialogDraft = null
+            }
+            if (!isDismissingForConfigChange) {
+                uiDraftViewModel.activeEditBrankasDraft = null
+            }
+        }
+        dialog.show()
     }
 
     private fun handleMoveToTarget() {
@@ -207,6 +252,14 @@ class BrankasFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        if (activeDialog?.isShowing == true) {
+            captureActiveDialogDraft?.invoke()
+            isDismissingForConfigChange = true
+            activeDialog?.dismiss()
+            isDismissingForConfigChange = false
+        }
+        activeDialog = null
+        captureActiveDialogDraft = null
         _binding = null
     }
 }

@@ -58,7 +58,7 @@
                 android:fontFamily="@font/nunito_semibold"
                 android:textStyle="bold"
                 android:textSize="12sp"
-                android:textColor="@color/on_surface" />
+                android:textColor="@color/ks_on_sun" />
         </LinearLayout>
     </LinearLayout>
 
@@ -174,7 +174,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingBottom="24dp">
+        android:paddingBottom="@dimen/ks_nav_clearance">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -222,7 +222,7 @@
                         android:id="@+id/tvMenuModeBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Mode hemat aktif Â· Menu Rp 5rbâ€“8rb"
+                        android:text="Mode hemat aktif · Menu Rp 5rb–8rb"
                         android:fontFamily="@font/nunito_semibold"
                         android:textStyle="bold"
                         android:textSize="11sp"

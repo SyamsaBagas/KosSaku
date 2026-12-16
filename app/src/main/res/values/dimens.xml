@@ -9,4 +9,11 @@
     <dimen name="ks_pad_screen">20dp</dimen>
     <dimen name="ks_touch_min">44dp</dimen>
     <dimen name="ks_elevation_card">2dp</dimen>
+
+    <!-- Floating Liquid Glass Bubble Nav -->
+    <dimen name="ks_nav_bubble_height">56dp</dimen>
+    <dimen name="ks_nav_bubble_margin_bottom">14dp</dimen>
+    <dimen name="ks_nav_clearance">92dp</dimen>
+    <dimen name="ks_nav_fab_margin_bottom">82dp</dimen>
+    <dimen name="ks_nav_clearance_with_fab">148dp</dimen>
 </resources>

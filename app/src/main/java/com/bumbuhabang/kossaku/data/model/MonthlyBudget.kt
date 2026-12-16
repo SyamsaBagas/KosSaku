@@ -41,5 +41,23 @@ data class MonthlyBudget(
     val month: Int,
     val year: Int,
     val nextPayday: Long,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    /** Tambahan jatah (sisa hari sebelumnya) yang hanya berlaku untuk hari [carryOverDate]. */
+    val carryOverAmount: Double = 0.0,
+    /** Awal hari (start of day millis) tempat [carryOverAmount] berlaku. */
+    val carryOverDate: Long = 0L,
+    /** Awal hari terakhir di mana sisa jatah hari sebelumnya sudah diputuskan pengguna. */
+    val leftoverCheckedDay: Long = 0L
 )
+
+/** Pilihan pengguna untuk sisa jatah harian kemarin. */
+enum class LeftoverChoice {
+    /** Seluruh sisa ditambahkan ke jatah hari berikutnya (hari ini). */
+    CARRY_TO_NEXT_DAY,
+    /** Sisa dibagi rata ke seluruh hari yang tersisa sampai kiriman berikutnya. */
+    SPREAD_EVENLY,
+    /** Sisa dimasukkan ke brankas (tabungan terkunci). */
+    TO_BRANKAS,
+    /** Sisa ditabung ke target barang impian. */
+    TO_TARGET
+}

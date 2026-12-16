@@ -13,8 +13,7 @@
         android:fillColor="@color/ks_sun_soft"
         android:pathData="M210,0 L360,0 L360,210 L268,210 C228,150 202,75 210,0 Z" />
     <path
-        android:fillColor="@color/white"
-        android:fillAlpha="0.45"
+        android:fillColor="@color/ks_card_sheen"
         android:pathData="M290,0 L360,0 L360,150 C318,118 292,62 290,0 Z" />
 </vector>
 

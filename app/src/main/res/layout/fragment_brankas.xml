@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="28dp">
+        android:paddingBottom="@dimen/ks_nav_clearance">
 
         <!-- Screenshot 2 Style Top App Bar -->
         <LinearLayout
@@ -373,7 +373,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="â€¢ Sisihkan 10â€“20% kiriman ke brankas agar tidak ikut terpakai belanja harian.\nâ€¢ Pisahkan biaya kos, listrik, dan kuota sejak awal siklus.\nâ€¢ Saat siklus berakhir dan brankas masih utuh, pindahkan saldonya ke Target Tabungan."
+                android:text="• Sisihkan 10–20% kiriman ke brankas agar tidak ikut terpakai belanja harian.\n• Pisahkan biaya kos, listrik, dan kuota sejak awal siklus.\n• Saat siklus berakhir dan brankas masih utuh, pindahkan saldonya ke Target Tabungan."
                 android:textSize="12.5sp"
                 android:lineSpacingExtra="4dp"
                 android:textColor="@color/ks_ink_90" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.KosSaku" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.KosSaku" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Tipografi: Nunito (bulat, ramah) -->
         <item name="android:fontFamily">@font/nunito</item>
         <item name="fontFamily">@font/nunito</item>
@@ -29,8 +29,8 @@
         <!-- System Bars -->
         <item name="android:statusBarColor">@color/header_bg</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:navigationBarColor">@color/surface</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:navigationBarColor">@color/background</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/ks_light_nav_bar</item>
         <item name="android:windowBackground">@color/background</item>
 
         <!-- Component Defaults -->
@@ -58,7 +58,7 @@
     <style name="Widget.KosSaku.Chip.Filter" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/chip_bg_selector</item>
         <item name="chipStrokeColor">@color/chip_stroke_selector</item>
-        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipStrokeWidth">1dp</item>
         <item name="android:textColor">@color/chip_text_selector</item>
         <item name="checkedIconVisible">false</item>
         <item name="chipCornerRadius">999dp</item>
@@ -114,7 +114,7 @@
     </style>
 
     <style name="Widget.KosSaku.Dialog.Neutral" parent="Widget.Material3.Button.TextButton">
-        <item name="android:textColor">@color/ks_green_700</item>
+        <item name="android:textColor">@color/wondr_orange</item>
         <item name="cornerRadius">999dp</item>
         <item name="android:minHeight">44dp</item>
         <item name="android:letterSpacing">0</item>
@@ -123,6 +123,11 @@
 
     <style name="ShapeAppearance.KosSaku.Dialog" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
         <item name="cornerSize">24dp</item>
+    </style>
+
+    <style name="ShapeAppearance.KosSaku.Pill" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
     </style>
 
     <style name="ThemeOverlay.KosSaku.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
@@ -137,7 +142,7 @@
     </style>
 
     <style name="Theme.KosSaku.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/white</item>
+        <item name="windowSplashScreenBackground">@color/ks_splash_bg</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.KosSaku</item>
     </style>

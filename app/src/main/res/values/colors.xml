@@ -30,6 +30,9 @@
     <color name="ks_ink_80">#CC11291B</color>
     <color name="ks_ink_75">#BF11291B</color>
     <color name="ks_ink_70">#B311291B</color>
+    <color name="ks_on_sun">#11291B</color>
+    <color name="ks_card_sheen">#73FFFFFF</color>
+    <color name="ks_splash_bg">#FFFFFF</color>
 
     <!-- Semantik -->
     <color name="ks_safe">#12803F</color>
@@ -113,7 +116,38 @@
     <color name="surface_tint_orange">@color/ks_green_50</color>
     <color name="surface_tint_green">@color/ks_green_50</color>
     <color name="nav_indicator">@color/ks_sun_200</color>
+    <color name="nav_active">@color/ks_green_700</color>
     <color name="border_soft">@color/ks_border</color>
+
+    <!-- Liquid Glass Nav -->
+    <color name="ks_glass_nav_fill">#9EFFFFFF</color>
+    <color name="ks_glass_nav_fallback">#E0FFFFFF</color>
+    <color name="ks_glass_nav_stroke">#CCFFFFFF</color>
+    <color name="ks_glass_nav_pill">#301FA55A</color>
+    <color name="ks_glass_nav_pill_drag">#471FA55A</color>
+    <color name="ks_glass_nav_pill_stroke">#B3FFFFFF</color>
+    <color name="ks_glass_nav_shadow">#2E0B4F29</color>
+    <color name="ks_glass_nav_inactive">#536E5E</color>
+
+    <!-- Liquid Glass Segmented Control -->
+    <color name="ks_glass_seg_track">#29FFFFFF</color>
+    <color name="ks_glass_seg_track_stroke">#66FFFFFF</color>
+    <color name="ks_glass_seg_pill">#EBFFFFFF</color>
+    <color name="ks_glass_seg_pill_drag">#FAFFFFFF</color>
+    <color name="ks_glass_seg_pill_stroke">#FFFFFFFF</color>
+    <color name="ks_glass_seg_text_active">#0E6B35</color>
+    <color name="ks_glass_seg_text_inactive">#F2FFFFFF</color>
+
+    <!-- Liquid Glass Floating & Header Controls -->
+    <color name="ks_glass_header_pill">#33FFFFFF</color>
+    <color name="ks_glass_header_pill_stroke">#66FFFFFF</color>
+    <color name="ks_glass_top_btn_bg">#E0FFFFFF</color>
+    <color name="ks_glass_top_btn_stroke">#F2FFFFFF</color>
+    <color name="ks_glass_fab_bg">#E612803F</color>
+    <color name="ks_glass_fab_stroke">#80FFFFFF</color>
+    <color name="ks_glass_chip_unselected">#CCFFFFFF</color>
+    <color name="ks_glass_chip_stroke">#80BFE5CC</color>
+    <color name="ks_glass_chip_stroke_checked">#99FFFFFF</color>
     <color name="border_blue_accent">@color/ks_green_100</color>
     <color name="border_orange_accent">@color/ks_green_100</color>
     <color name="border_green_accent">@color/ks_green_100</color>

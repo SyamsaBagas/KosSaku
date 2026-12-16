@@ -8,6 +8,6 @@
         android:endColor="@color/ks_green_400"
         android:type="linear" />
     <corners
-        android:bottomLeftRadius="28dp"
-        android:bottomRightRadius="28dp" />
+        android:bottomLeftRadius="20dp"
+        android:bottomRightRadius="20dp" />
 </shape>

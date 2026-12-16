@@ -111,7 +111,7 @@
             android:layout_marginTop="16dp"
             android:paddingHorizontal="20dp"
             android:clipToPadding="false"
-            android:paddingBottom="90dp" />
+            android:paddingBottom="@dimen/ks_nav_clearance_with_fab" />
 
         <TextView
             android:id="@+id/tvEmptyTargets"
@@ -119,7 +119,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="Belum ada target tabungan.\nKetuk tombol Target Baru di bawah."
+            android:text="Belum ada target tabungan.\nKetuk tombol + di kanan bawah untuk menambahkan."
             android:textAlignment="center"
             android:textColor="@color/text_secondary"
             android:textSize="13sp"
@@ -128,24 +128,35 @@
     </LinearLayout>
 
     <!-- Floating Center Pitch-Black Capsule Button (Screenshot 1 Style) -->
-    <com.google.android.material.button.MaterialButton
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabAddTarget"
         android:layout_width="wrap_content"
-        android:layout_height="48dp"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="16dp"
-        android:text="Target Baru"
+        android:layout_height="44dp"
+        android:minHeight="44dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="@dimen/ks_nav_fab_margin_bottom"
+        android:text="Tambah target"
+        android:contentDescription="Tambah target"
         android:fontFamily="@font/nunito_semibold"
         android:textStyle="bold"
-        android:textSize="13.5sp"
+        android:textSize="12.5sp"
         android:textColor="@color/white"
-        android:paddingHorizontal="22dp"
+        android:textAllCaps="false"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:paddingTop="0dp"
+        android:paddingBottom="0dp"
+        app:collapsedSize="44dp"
         app:icon="@drawable/ic_add"
         app:iconTint="@color/wondr_lime"
         app:iconSize="20dp"
         app:iconPadding="6dp"
-        app:backgroundTint="@color/primary"
-        app:cornerRadius="999dp"
-        app:elevation="8dp" />
+        app:backgroundTint="@color/ks_glass_fab_bg"
+        app:strokeColor="@color/ks_glass_fab_stroke"
+        app:strokeWidth="1dp"
+        app:rippleColor="#40FFFFFF"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.KosSaku.Pill"
+        app:elevation="6dp" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

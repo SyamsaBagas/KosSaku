@@ -1,5 +1,6 @@
 package com.bumbuhabang.kossaku.ui.menu
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -10,12 +11,14 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumbuhabang.kossaku.R
 import com.bumbuhabang.kossaku.data.model.CustomMenuItem
 import com.bumbuhabang.kossaku.data.model.MenuItem
 import com.bumbuhabang.kossaku.data.model.Transaction
 import com.bumbuhabang.kossaku.databinding.FragmentMenuBinding
+import com.bumbuhabang.kossaku.ui.UiDraftViewModel
 import com.bumbuhabang.kossaku.ui.dashboard.DashboardViewModel
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
 import com.bumbuhabang.kossaku.util.MenuDataProvider
@@ -28,11 +31,15 @@ class MenuFragment : Fragment() {
     private var _binding: FragmentMenuBinding? = null
     private val binding get() = _binding!!
     private val viewModel: DashboardViewModel by activityViewModels()
+    private val uiDraftViewModel: UiDraftViewModel by activityViewModels()
     private lateinit var menuAdapter: MenuAdapter
     private var currentBudget: Double = 0.0
     private var selectedCategory: String = "semua"
     private var searchQuery: String = ""
     private var customMenuItems: List<MenuItem> = emptyList()
+    private var activeDialog: android.app.Dialog? = null
+    private var captureActiveDialogDraft: (() -> Unit)? = null
+    private var isDismissingForConfigChange: Boolean = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -45,10 +52,23 @@ class MenuFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        selectedCategory = uiDraftViewModel.menuSelectedCategory
+        searchQuery = uiDraftViewModel.menuSearchQuery
+        binding.layoutMenuSearchBox.visibility =
+            if (uiDraftViewModel.isMenuSearchVisible) View.VISIBLE else View.GONE
+        binding.switchAffordableOnly.isChecked = uiDraftViewModel.menuAffordableOnly
+
         setupRecyclerView()
         setupTabs()
         setupListeners()
         observeData()
+
+        view.post {
+            val draft = uiDraftViewModel.activeAddCustomMenuDraft
+            if (isAdded && _binding != null && activeDialog?.isShowing != true && draft != null) {
+                showAddCustomMenuDialog(draft)
+            }
+        }
     }
 
     private fun setupRecyclerView() {
@@ -56,13 +76,28 @@ class MenuFragment : Fragment() {
             onLogMenu = { menu -> logMenuExpense(menu) },
             onDeleteCustomMenu = { menu -> confirmDeleteCustomMenu(menu) }
         )
+        val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         binding.rvMenuItems.apply {
-            layoutManager = LinearLayoutManager(requireContext())
+            layoutManager = if (isLandscape) {
+                GridLayoutManager(requireContext(), 2)
+            } else {
+                LinearLayoutManager(requireContext())
+            }
             adapter = menuAdapter
         }
     }
 
     private fun setupTabs() {
+        val initialChipId = when (selectedCategory) {
+            "tanggal_tua" -> R.id.chipMenuTanggalTua
+            "sarapan" -> R.id.chipMenuSarapan
+            "makan_siang" -> R.id.chipMenuSiang
+            "makan_malam" -> R.id.chipMenuMalam
+            "snack" -> R.id.chipMenuSnack
+            else -> R.id.chipMenuAll
+        }
+        binding.chipGroupMenuCategory.check(initialChipId)
+
         binding.chipGroupMenuCategory.setOnCheckedStateChangeListener { _, checkedIds ->
             selectedCategory = when (checkedIds.firstOrNull()) {
                 R.id.chipMenuTanggalTua -> "tanggal_tua"
@@ -72,20 +107,24 @@ class MenuFragment : Fragment() {
                 R.id.chipMenuSnack -> "snack"
                 else -> "semua"
             }
+            uiDraftViewModel.menuSelectedCategory = selectedCategory
             applyFilter()
         }
     }
 
     private fun setupListeners() {
-        binding.switchAffordableOnly.setOnCheckedChangeListener { _, _ ->
+        binding.switchAffordableOnly.setOnCheckedChangeListener { _, isChecked ->
+            uiDraftViewModel.menuAffordableOnly = isChecked
             applyFilter()
         }
 
+        binding.etSearchMenu.setText(searchQuery)
         binding.etSearchMenu.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
                 searchQuery = s?.toString()?.trim().orEmpty()
+                uiDraftViewModel.menuSearchQuery = searchQuery
                 applyFilter()
             }
         })
@@ -93,6 +132,7 @@ class MenuFragment : Fragment() {
         binding.btnToggleMenuSearch.setOnClickListener {
             val isShown = binding.layoutMenuSearchBox.visibility == View.VISIBLE
             binding.layoutMenuSearchBox.visibility = if (isShown) View.GONE else View.VISIBLE
+            uiDraftViewModel.isMenuSearchVisible = !isShown
             if (!isShown) {
                 binding.etSearchMenu.requestFocus()
             } else {
@@ -105,7 +145,9 @@ class MenuFragment : Fragment() {
         }
     }
 
-    private fun showAddCustomMenuDialog() {
+    private fun showAddCustomMenuDialog(
+        restoringDraft: UiDraftViewModel.AddCustomMenuDraft? = null
+    ) {
         val dialogView = LayoutInflater.from(requireContext())
             .inflate(R.layout.dialog_add_custom_menu, null)
 
@@ -114,9 +156,37 @@ class MenuFragment : Fragment() {
         val chipGroup = dialogView.findViewById<ChipGroup>(R.id.chipGroupCustomMenuCat)
         val switchHemat = dialogView.findViewById<SwitchMaterial>(R.id.switchCustomTanggalTua)
 
-        CurrencyFormatter.attachThousandSeparator(etPrice)
+        val draft = restoringDraft ?: UiDraftViewModel.AddCustomMenuDraft()
+        uiDraftViewModel.activeAddCustomMenuDraft = draft
 
-        var chosenCategory = "makan_siang"
+        var chosenCategory = draft.category
+
+        etName.setText(draft.nameText)
+        etName.setSelection(draft.nameText.length)
+        if (draft.priceText.isNotEmpty()) {
+            etPrice.setText(draft.priceText)
+            etPrice.setSelection(draft.priceText.length)
+        }
+        val catChipId = when (chosenCategory) {
+            "sarapan" -> R.id.chipCustomSarapan
+            "makan_malam" -> R.id.chipCustomMalam
+            "snack" -> R.id.chipCustomSnack
+            else -> R.id.chipCustomSiang
+        }
+        chipGroup.check(catChipId)
+        switchHemat.isChecked = draft.isTanggalTua
+
+        CurrencyFormatter.attachThousandSeparator(etPrice) {
+            draft.priceText = etPrice.text?.toString().orEmpty()
+        }
+        etName.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                draft.nameText = s?.toString().orEmpty()
+            }
+        })
+
         chipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
             if (checkedIds.isNotEmpty()) {
                 chosenCategory = when (checkedIds[0]) {
@@ -125,10 +195,14 @@ class MenuFragment : Fragment() {
                     R.id.chipCustomSnack -> "snack"
                     else -> "makan_siang"
                 }
+                draft.category = chosenCategory
             }
         }
+        switchHemat.setOnCheckedChangeListener { _, isChecked ->
+            draft.isTanggalTua = isChecked
+        }
 
-        MaterialAlertDialogBuilder(requireContext())
+        val dialog = MaterialAlertDialogBuilder(requireContext())
             .setView(dialogView)
             .setPositiveButton(R.string.simpan) { _, _ ->
                 val name = etName.text?.toString()?.trim().orEmpty()
@@ -148,7 +222,26 @@ class MenuFragment : Fragment() {
                 Toast.makeText(requireContext(), "Menu \"$name\" ditambahkan", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(R.string.batal, null)
-            .show()
+            .create()
+
+        captureActiveDialogDraft = {
+            draft.nameText = etName.text?.toString().orEmpty()
+            draft.priceText = etPrice.text?.toString().orEmpty()
+            draft.category = chosenCategory
+            draft.isTanggalTua = switchHemat.isChecked
+        }
+        activeDialog = dialog
+
+        dialog.setOnDismissListener {
+            if (activeDialog === dialog) {
+                activeDialog = null
+                captureActiveDialogDraft = null
+            }
+            if (!isDismissingForConfigChange) {
+                uiDraftViewModel.activeAddCustomMenuDraft = null
+            }
+        }
+        dialog.show()
     }
 
     private fun confirmDeleteCustomMenu(menu: MenuItem) {
@@ -232,6 +325,14 @@ class MenuFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        if (activeDialog?.isShowing == true) {
+            captureActiveDialogDraft?.invoke()
+            isDismissingForConfigChange = true
+            activeDialog?.dismiss()
+            isDismissingForConfigChange = false
+        }
+        activeDialog = null
+        captureActiveDialogDraft = null
         _binding = null
     }
 }

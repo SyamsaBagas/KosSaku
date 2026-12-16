@@ -15,15 +15,19 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.IdRes
 import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.transition.TransitionManager
@@ -33,13 +37,19 @@ import com.bumbuhabang.kossaku.R
 import com.bumbuhabang.kossaku.data.local.CategoryTotal
 import com.bumbuhabang.kossaku.data.model.CycleType
 import com.bumbuhabang.kossaku.data.model.FinancialStatus
+import com.bumbuhabang.kossaku.data.model.LeftoverChoice
+import com.bumbuhabang.kossaku.data.model.SavingsTarget
 import com.bumbuhabang.kossaku.data.model.Transaction
 import com.bumbuhabang.kossaku.databinding.DialogAddTransactionBinding
+import com.bumbuhabang.kossaku.databinding.DialogSettingsBinding
 import com.bumbuhabang.kossaku.databinding.DialogSetupBudgetBinding
 import com.bumbuhabang.kossaku.databinding.DialogTransactionDetailBinding
 import com.bumbuhabang.kossaku.databinding.FragmentDashboardBinding
 import com.bumbuhabang.kossaku.databinding.ItemCategoryBreakdownBinding
+import com.bumbuhabang.kossaku.ui.UiDraftViewModel
 import com.bumbuhabang.kossaku.ui.transaction.TransactionAdapter
+import com.bumbuhabang.kossaku.util.AppPreferences
+import com.bumbuhabang.kossaku.util.BudgetCalculator
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
 import com.bumbuhabang.kossaku.util.DateUtils
 import com.bumbuhabang.kossaku.util.ImageStorageHelper
@@ -63,6 +73,7 @@ class DashboardFragment : Fragment() {
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
     private val viewModel: DashboardViewModel by activityViewModels()
+    private val uiDraftViewModel: UiDraftViewModel by activityViewModels()
     private lateinit var transactionAdapter: TransactionAdapter
 
     private var pendingCameraFile: File? = null
@@ -76,6 +87,10 @@ class DashboardFragment : Fragment() {
     private var showAllTransactions: Boolean = true
     private var currentDashboardTab: DashboardTab = DashboardTab.TRANSAKSI
     private var isBalanceMasked: Boolean = false
+    private var leftoverDialog: androidx.appcompat.app.AlertDialog? = null
+    private var activeDialog: android.app.Dialog? = null
+    private var captureActiveDialogDraft: (() -> Unit)? = null
+    private var isDismissingForConfigChange: Boolean = false
 
     private enum class DashboardTab {
         INSIGHT, TRANSAKSI, RIWAYAT
@@ -198,50 +213,91 @@ class DashboardFragment : Fragment() {
         isBalanceMasked = prefs.getBoolean(KEY_BALANCE_MASKED, false)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backFromSubViewCallback)
 
+        currentDashboardTab = DashboardTab.entries.getOrElse(uiDraftViewModel.dashboardTabIndex) {
+            DashboardTab.TRANSAKSI
+        }
+        selectedTxFilter = uiDraftViewModel.txFilter
+        txSearchQuery = uiDraftViewModel.txSearchQuery
+        showAllTransactions = uiDraftViewModel.showAllTransactions
+        binding.layoutHistorySearchBox.visibility =
+            if (uiDraftViewModel.isTxSearchVisible) View.VISIBLE else View.GONE
+
         setupRecyclerView()
         setupTransactionFilters()
         setupWalletScrollDots()
+        renderProfileHeader()
         updateReminderIconState()
         updateBalanceVisibilityIcon()
-        switchDashboardTab(currentDashboardTab)
+        binding.fabAddExpense.isExtended = false
+        switchDashboardTab(currentDashboardTab, animateTransition = false)
         observeData()
         setupClickListeners()
+        view.post { restorePendingDashboardDialog() }
     }
 
-    private fun switchDashboardTab(tab: DashboardTab) {
+    private fun renderProfileHeader() {
+        val ctx = requireContext()
+        val name = AppPreferences.getProfileName(ctx)
+        val note = AppPreferences.getProfileNote(ctx)
+        val photoPath = AppPreferences.getProfilePhotoPath(ctx)
+        binding.tvProfileName.text = name
+        if (note.isNotBlank()) {
+            binding.tvProfileNote.text = note
+            binding.tvProfileNote.visibility = View.VISIBLE
+        } else {
+            binding.tvProfileNote.visibility = View.GONE
+        }
+
+        val photoFile = photoPath?.let { File(it) }?.takeIf { it.exists() }
+        if (photoFile != null) {
+            binding.ivHeaderAvatarPlaceholder.visibility = View.GONE
+            binding.ivHeaderAvatarPhoto.visibility = View.VISIBLE
+            binding.ivHeaderAvatarPhoto.load(photoFile) {
+                crossfade(true)
+            }
+        } else {
+            binding.ivHeaderAvatarPhoto.dispose()
+            binding.ivHeaderAvatarPhoto.visibility = View.GONE
+            binding.ivHeaderAvatarPlaceholder.visibility = View.VISIBLE
+        }
+    }
+
+    private fun switchDashboardTab(tab: DashboardTab, animateTransition: Boolean = true) {
+        val previousIndex = currentDashboardTab.ordinal
         currentDashboardTab = tab
+        uiDraftViewModel.dashboardTabIndex = tab.ordinal
         backFromSubViewCallback.isEnabled = tab != DashboardTab.TRANSAKSI
 
         binding.scrollWondrHome.visibility = View.VISIBLE
-        binding.layoutModeTransaksi.visibility =
-            if (tab == DashboardTab.TRANSAKSI) View.VISIBLE else View.GONE
-        binding.layoutModeInsight.visibility =
-            if (tab == DashboardTab.INSIGHT) View.VISIBLE else View.GONE
-        binding.layoutWondrHistory.visibility =
-            if (tab == DashboardTab.RIWAYAT) View.VISIBLE else View.GONE
+        val subViews = listOf(
+            binding.layoutModeInsight,
+            binding.layoutModeTransaksi,
+            binding.layoutWondrHistory
+        )
+        subViews.forEachIndexed { index, view ->
+            view.animate().cancel()
+            view.translationX = 0f
+            view.alpha = 1f
+            view.visibility = if (index == tab.ordinal) View.VISIBLE else View.GONE
+        }
 
-        binding.tabSegInsight.setBackgroundResource(
-            if (tab == DashboardTab.INSIGHT) R.drawable.bg_wondr_segment_active else android.R.color.transparent
-        )
-        binding.tabSegInsight.setTypeface(
-            null,
-            if (tab == DashboardTab.INSIGHT) Typeface.BOLD else Typeface.NORMAL
-        )
+        if (animateTransition && previousIndex != tab.ordinal && binding.root.isLaidOut) {
+            val activeView = subViews[tab.ordinal]
+            val offsetPx = 28f * resources.displayMetrics.density *
+                if (tab.ordinal > previousIndex) 1f else -1f
+            activeView.translationX = offsetPx
+            activeView.alpha = 0f
+            activeView.animate()
+                .translationX(0f)
+                .alpha(1f)
+                .setDuration(180L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+        }
 
-        binding.tabSegTransaksi.setBackgroundResource(
-            if (tab == DashboardTab.TRANSAKSI) R.drawable.bg_wondr_segment_active else android.R.color.transparent
-        )
-        binding.tabSegTransaksi.setTypeface(
-            null,
-            if (tab == DashboardTab.TRANSAKSI) Typeface.BOLD else Typeface.NORMAL
-        )
-
-        binding.tabSegRiwayat.setBackgroundResource(
-            if (tab == DashboardTab.RIWAYAT) R.drawable.bg_wondr_segment_active else android.R.color.transparent
-        )
-        binding.tabSegRiwayat.setTypeface(
-            null,
-            if (tab == DashboardTab.RIWAYAT) Typeface.BOLD else Typeface.NORMAL
+        binding.segmentedDashboardTabs.setSelectedIndex(
+            tab.ordinal,
+            animate = binding.segmentedDashboardTabs.isLaidOut
         )
     }
 
@@ -292,11 +348,26 @@ class DashboardFragment : Fragment() {
     }
 
     private fun setupTransactionFilters() {
+        binding.etSearchTransactions.setText(txSearchQuery)
+        val initialChipId = when (selectedTxFilter) {
+            "makan" -> R.id.chipFilterMakan
+            "jajan" -> R.id.chipFilterJajan
+            "transport" -> R.id.chipFilterTransport
+            "laundry" -> R.id.chipFilterLaundry
+            "pulsa" -> R.id.chipFilterPulsa
+            "tabungan" -> R.id.chipFilterTabungan
+            "income" -> R.id.chipFilterIncome
+            "lainnya" -> R.id.chipFilterLainnya
+            else -> R.id.chipFilterAll
+        }
+        binding.chipGroupTxFilter.check(initialChipId)
+
         binding.etSearchTransactions.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
                 txSearchQuery = s?.toString()?.trim().orEmpty()
+                uiDraftViewModel.txSearchQuery = txSearchQuery
                 renderFilteredTransactions()
             }
         })
@@ -313,20 +384,18 @@ class DashboardFragment : Fragment() {
                 R.id.chipFilterLainnya -> "lainnya"
                 else -> "all"
             }
+            uiDraftViewModel.txFilter = selectedTxFilter
             renderFilteredTransactions()
         }
 
         binding.tvQuickEditBudget.paintFlags =
             binding.tvQuickEditBudget.paintFlags or Paint.UNDERLINE_TEXT_FLAG
-        binding.tvQuickSetupGrid.paintFlags =
-            binding.tvQuickSetupGrid.paintFlags or Paint.UNDERLINE_TEXT_FLAG
-        binding.tvGoAllHistoryLink.paintFlags =
-            binding.tvGoAllHistoryLink.paintFlags or Paint.UNDERLINE_TEXT_FLAG
         binding.tvToggleShowAll.paintFlags =
             binding.tvToggleShowAll.paintFlags or Paint.UNDERLINE_TEXT_FLAG
 
         binding.tvToggleShowAll.setOnClickListener {
             showAllTransactions = !showAllTransactions
+            uiDraftViewModel.showAllTransactions = showAllTransactions
             renderFilteredTransactions()
         }
     }
@@ -564,20 +633,13 @@ class DashboardFragment : Fragment() {
                 binding.tvStatusLabel.setTextColor(
                     ContextCompat.getColor(requireContext(), R.color.on_surface)
                 )
-                binding.tvTopPillText.text = "Atur Saku"
                 binding.tvCycleInfoBadge.text = "Ketuk untuk atur ›"
                 binding.tvEstimasiBertahan.text = "Ketuk untuk atur uang saku"
                 binding.tvStatusAdvice.text = getString(R.string.belum_atur_budget)
                 renderSisaUangText()
                 binding.tvJatahHarian.text = "Rp 0"
-                binding.tvHariKiriman.text = "- hari"
-                binding.tvRemainingToday.text = "Rp 0"
+                binding.tvHariKiriman.text = "Atur saku"
                 binding.tvHeroSurplus.text = "Rp 0"
-                binding.tvRemainingToday.setTextColor(
-                    ContextCompat.getColor(requireContext(), R.color.primary_dark)
-                )
-                binding.tvTodayAllowanceCaption.text = "Belum diatur"
-                binding.progressTodayAllowance.progress = 0
                 binding.tvBrankasInfo.text = "Rp 0"
                 binding.tvSpentCycleLabel.text = getString(R.string.total_pengeluaran)
             }
@@ -600,8 +662,7 @@ class DashboardFragment : Fragment() {
 
         viewModel.sisaHariKiriman.observe(viewLifecycleOwner) {
             if (viewModel.latestBudget.value != null) {
-                binding.tvHariKiriman.text = "$it hari"
-                binding.tvTopPillText.text = "$it hari lagi"
+                binding.tvHariKiriman.text = "$it hari lagi"
             }
         }
 
@@ -616,12 +677,11 @@ class DashboardFragment : Fragment() {
         }
 
         viewModel.spentToday.observe(viewLifecycleOwner) {
-            binding.tvSpentToday.text = CurrencyFormatter.format(it)
-            updateTodayAllowanceCard(viewModel.remainingToday.value ?: 0.0, it)
+            updateTodayAllowanceCard(viewModel.remainingToday.value ?: 0.0)
         }
 
         viewModel.remainingToday.observe(viewLifecycleOwner) { remaining ->
-            updateTodayAllowanceCard(remaining, viewModel.spentToday.value ?: 0.0)
+            updateTodayAllowanceCard(remaining)
         }
 
         viewModel.spentMonth.observe(viewLifecycleOwner) {
@@ -649,46 +709,105 @@ class DashboardFragment : Fragment() {
 
         viewModel.allTransactions.observe(viewLifecycleOwner) { transactions ->
             allTransactionsCache = transactions
+            updateAddExpenseFabState(transactions.isEmpty())
             renderFilteredTransactions()
             renderDailyTrendChart()
             viewModel.latestBudget.value?.let { viewModel.calculateFinancials(it) }
+            restorePendingDashboardDialog()
+        }
+
+        viewModel.activeTargets.observe(viewLifecycleOwner) { }
+
+        viewModel.pendingLeftover.observe(viewLifecycleOwner) { offer ->
+            if (offer == null) {
+                leftoverDialog?.dismiss()
+                leftoverDialog = null
+            } else if (leftoverDialog?.isShowing != true) {
+                showLeftoverDialog(offer)
+            }
         }
     }
 
-    private fun updateTodayAllowanceCard(remaining: Double, spentToday: Double) {
+    private fun updateAddExpenseFabState(isEmpty: Boolean) {
+        val fab = binding.fabAddExpense
+        if (fab.isLaidOut) {
+            if (isEmpty && !fab.isExtended) fab.extend()
+            else if (!isEmpty && fab.isExtended) fab.shrink()
+        } else {
+            fab.isExtended = isEmpty
+        }
+    }
+
+    private fun showLeftoverDialog(offer: LeftoverOffer) {
+        val amountText = CurrencyFormatter.format(offer.amount)
+        val targets = viewModel.activeTargets.value.orEmpty()
+
+        val choices = mutableListOf(
+            LeftoverChoice.CARRY_TO_NEXT_DAY to "➕ Tambahkan semua ke jatah hari ini (+$amountText)",
+            LeftoverChoice.SPREAD_EVENLY to
+                "➗ Bagi rata ke ${offer.daysRemaining} hari tersisa (+${CurrencyFormatter.format(offer.perDayIfSpread)}/hari)",
+            LeftoverChoice.TO_BRANKAS to "🔒 Simpan ke Brankas (tabungan)"
+        )
+        if (targets.isNotEmpty()) {
+            choices += LeftoverChoice.TO_TARGET to "🎯 Tabung ke barang impian"
+        }
+
+        leftoverDialog?.dismiss()
+        leftoverDialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Jatah kemarin sisa $amountText 🎉\nMau dipakai untuk apa?")
+            .setItems(choices.map { it.second }.toTypedArray()) { _, which ->
+                leftoverDialog = null
+                when (val choice = choices[which].first) {
+                    LeftoverChoice.TO_TARGET -> showLeftoverTargetPicker(offer, targets)
+                    else -> {
+                        viewModel.applyLeftoverChoice(offer, choice)
+                        val msg = when (choice) {
+                            LeftoverChoice.CARRY_TO_NEXT_DAY -> "$amountText ditambahkan ke jatah hari ini"
+                            LeftoverChoice.SPREAD_EVENLY -> "$amountText dibagi rata ke ${offer.daysRemaining} hari"
+                            else -> "$amountText disimpan ke Brankas"
+                        }
+                        Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            .setNeutralButton("Nanti saja") { _, _ ->
+                leftoverDialog = null
+                viewModel.deferLeftover(offer)
+            }
+            .setCancelable(false)
+            .show()
+    }
+
+    private fun showLeftoverTargetPicker(offer: LeftoverOffer, targets: List<SavingsTarget>) {
+        val labels = targets.map { t ->
+            "${t.name} (${CurrencyFormatter.format(t.savedAmount)} / ${CurrencyFormatter.format(t.targetAmount)})"
+        }.toTypedArray()
+        leftoverDialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Tabung ${CurrencyFormatter.format(offer.amount)} ke…")
+            .setItems(labels) { _, which ->
+                leftoverDialog = null
+                val target = targets[which]
+                viewModel.applyLeftoverChoice(offer, LeftoverChoice.TO_TARGET, target)
+                Toast.makeText(
+                    requireContext(),
+                    "${CurrencyFormatter.format(offer.amount)} ditabung ke ${target.name}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .setNegativeButton("Kembali") { _, _ ->
+                leftoverDialog = null
+                showLeftoverDialog(offer)
+            }
+            .setCancelable(false)
+            .show()
+    }
+
+    private fun updateTodayAllowanceCard(remaining: Double) {
         if (viewModel.latestBudget.value == null) {
-            binding.tvRemainingToday.text = "Rp 0"
             binding.tvHeroSurplus.text = "Rp 0"
-            binding.tvTodayAllowanceCaption.text = "Belum diatur"
-            binding.progressTodayAllowance.progress = 0
             return
         }
-
-        binding.tvRemainingToday.text = CurrencyFormatter.format(remaining)
         binding.tvHeroSurplus.text = CurrencyFormatter.format(remaining)
-        val todayTotal = remaining + spentToday
-        val percentRemaining = if (todayTotal > 0.0) {
-            ((remaining / todayTotal) * 100).toInt().coerceIn(0, 100)
-        } else {
-            0
-        }
-        binding.progressTodayAllowance.progress = percentRemaining
-
-        val ctx = requireContext()
-        when {
-            remaining <= 0.0 -> {
-                binding.tvRemainingToday.setTextColor(ContextCompat.getColor(ctx, R.color.expense_red))
-                binding.tvTodayAllowanceCaption.text = "Jatah hari ini habis"
-            }
-            percentRemaining <= 30 -> {
-                binding.tvRemainingToday.setTextColor(ContextCompat.getColor(ctx, R.color.warning_text))
-                binding.tvTodayAllowanceCaption.text = "Tersisa $percentRemaining% hari ini"
-            }
-            else -> {
-                binding.tvRemainingToday.setTextColor(ContextCompat.getColor(ctx, R.color.on_surface))
-                binding.tvTodayAllowanceCaption.text = "Tersisa $percentRemaining% hari ini"
-            }
-        }
     }
 
     private fun updateStatusCard(status: FinancialStatus) {
@@ -729,22 +848,37 @@ class DashboardFragment : Fragment() {
         binding.cardStatusHero.setOnClickListener { showSetupBudgetDialog() }
         binding.cardDashedCycleInfo.setOnClickListener { showSetupBudgetDialog() }
         binding.pillTopAllowance.setOnClickListener { showSetupBudgetDialog() }
-        binding.btnTopSetupBudget.setOnClickListener { showSetupBudgetDialog() }
+        binding.layoutProfileGreeting.setOnClickListener { showSettingsDialog() }
         binding.tvQuickEditBudget.setOnClickListener { showSetupBudgetDialog() }
-        binding.tvQuickSetupGrid.setOnClickListener { showSetupBudgetDialog() }
         binding.btnToggleBalanceVisibility.setOnClickListener { toggleBalanceMasked() }
 
         binding.cardPortfolioBrankas.setOnClickListener {
-            findNavController().navigate(R.id.nav_brankas)
+            navigateToTopLevelTab(R.id.nav_brankas)
         }
 
-        binding.tabSegInsight.setOnClickListener { switchDashboardTab(DashboardTab.INSIGHT) }
-        binding.tabSegTransaksi.setOnClickListener { switchDashboardTab(DashboardTab.TRANSAKSI) }
-        binding.tabSegRiwayat.setOnClickListener { switchDashboardTab(DashboardTab.RIWAYAT) }
+        binding.segmentedDashboardTabs.setOnSegmentSelectedListener { index ->
+            DashboardTab.entries.getOrNull(index)?.let { selectedTab ->
+                if (selectedTab != currentDashboardTab) {
+                    switchDashboardTab(selectedTab, animateTransition = true)
+                }
+            }
+        }
+
+        binding.scrollWondrHome.setHorizontalSwipeHandler(
+            canSwipe = { direction ->
+                (currentDashboardTab.ordinal + direction) in DashboardTab.entries.indices
+            },
+            onSwipe = { direction ->
+                DashboardTab.entries.getOrNull(currentDashboardTab.ordinal + direction)?.let { targetTab ->
+                    switchDashboardTab(targetTab, animateTransition = true)
+                }
+            }
+        )
 
         binding.btnToggleSearchHistory.setOnClickListener {
             val isShown = binding.layoutHistorySearchBox.visibility == View.VISIBLE
             binding.layoutHistorySearchBox.visibility = if (isShown) View.GONE else View.VISIBLE
+            uiDraftViewModel.isTxSearchVisible = !isShown
             if (!isShown) {
                 binding.etSearchTransactions.requestFocus()
             } else {
@@ -753,34 +887,28 @@ class DashboardFragment : Fragment() {
         }
         binding.btnFilterExportHistory.setOnClickListener { showExportReportDialog() }
 
-        // 4x2 Quick-Action Grid (Screenshot 1)
-        binding.tileCatatExpense.setOnClickListener {
-            showAddTransactionDialog(editing = null, defaultIsExpense = true)
-        }
-        binding.tileCatatIncome.setOnClickListener {
-            showAddTransactionDialog(editing = null, defaultIsExpense = false)
-        }
-        binding.tileAturBudget.setOnClickListener { showSetupBudgetDialog() }
-        binding.tileMenuHemat.setOnClickListener { findNavController().navigate(R.id.nav_menu) }
-        binding.tileTarget.setOnClickListener { findNavController().navigate(R.id.nav_target) }
-        binding.tileBrankas.setOnClickListener { findNavController().navigate(R.id.nav_brankas) }
-        binding.tileReminder.setOnClickListener { showDailyReminderDialog() }
-        binding.tileAllHistory.setOnClickListener {
-            switchDashboardTab(DashboardTab.RIWAYAT)
-            binding.scrollWondrHome.smoothScrollTo(0, 0)
-        }
-        binding.tvGoAllHistoryLink.setOnClickListener {
-            switchDashboardTab(DashboardTab.RIWAYAT)
-            binding.scrollWondrHome.smoothScrollTo(0, 0)
-        }
-
         binding.btnGoMenuHemat.setOnClickListener {
-            findNavController().navigate(R.id.nav_menu)
+            navigateToTopLevelTab(R.id.nav_menu)
         }
         binding.btnDailyReminder.setOnClickListener { showDailyReminderDialog() }
         binding.btnHeaderReminderGroup.setOnClickListener { showDailyReminderDialog() }
-        binding.btnExportReport.setOnClickListener { showExportReportDialog() }
-        binding.btnHeaderExportGroup.setOnClickListener { showExportReportDialog() }
+    }
+
+    private fun navigateToTopLevelTab(@IdRes destinationId: Int) {
+        val navController = findNavController()
+        if (navController.currentDestination?.id == destinationId) return
+        val options = NavOptions.Builder()
+            .setLaunchSingleTop(true)
+            .setRestoreState(true)
+            .setPopUpTo(
+                navController.graph.findStartDestination().id,
+                inclusive = false,
+                saveState = true
+            )
+            .build()
+        runCatching {
+            navController.navigate(destinationId, null, options)
+        }
     }
 
     private fun showDailyReminderDialog() {
@@ -896,29 +1024,232 @@ class DashboardFragment : Fragment() {
             .show()
     }
 
+    private fun restorePendingDashboardDialog() {
+        if (!isAdded || _binding == null || activeDialog?.isShowing == true) return
+        when (val draft = uiDraftViewModel.activeDashboardDialog) {
+            is UiDraftViewModel.DashboardDialogDraft.Settings -> showSettingsDialog(draft)
+            is UiDraftViewModel.DashboardDialogDraft.SetupBudget -> showSetupBudgetDialog(draft)
+            is UiDraftViewModel.DashboardDialogDraft.AddTransaction -> {
+                val editingId = draft.editingTxId
+                if (editingId != null) {
+                    val tx = allTransactionsCache.firstOrNull { it.id == editingId }
+                    if (tx != null) {
+                        showAddTransactionDialog(editing = tx, restoringDraft = draft)
+                    }
+                } else {
+                    showAddTransactionDialog(editing = null, restoringDraft = draft)
+                }
+            }
+            is UiDraftViewModel.DashboardDialogDraft.TransactionDetail -> {
+                val tx = allTransactionsCache.firstOrNull { it.id == draft.transactionId }
+                if (tx != null) {
+                    showTransactionDetailSheet(tx)
+                }
+            }
+            null -> Unit
+        }
+    }
+
+    private fun configureBottomSheet(sheet: BottomSheetDialog) {
+        sheet.behavior.peekHeight = resources.displayMetrics.heightPixels
+        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        sheet.behavior.skipCollapsed = true
+    }
+
+    private fun showSettingsDialog(
+        restoringDraft: UiDraftViewModel.DashboardDialogDraft.Settings? = null
+    ) {
+        val ctx = requireContext()
+        val sheetBinding = DialogSettingsBinding.inflate(layoutInflater)
+        val sheet = BottomSheetDialog(ctx)
+        sheet.setContentView(sheetBinding.root)
+        configureBottomSheet(sheet)
+
+        val existingPhotoPath = AppPreferences.getProfilePhotoPath(ctx)
+        val draft = restoringDraft ?: UiDraftViewModel.DashboardDialogDraft.Settings(
+            profileNameText = AppPreferences.getProfileName(ctx),
+            profileNoteText = AppPreferences.getProfileNote(ctx),
+            profilePhotoPath = existingPhotoPath,
+            originalProfilePhotoPath = existingPhotoPath
+        )
+        uiDraftViewModel.activeDashboardDialog = draft
+        var saved = false
+
+        fun updatePreview(nameText: String, noteText: String) {
+            sheetBinding.tvSettingsProfilePreview.text = nameText.trim().ifBlank { "Anak Kos" }
+            sheetBinding.tvSettingsNotePreview.text = noteText.trim().ifBlank {
+                "Profil tampil di beranda Ringkasan"
+            }
+        }
+
+        fun renderSettingsAvatar(path: String?) {
+            val file = path?.let { File(it) }?.takeIf { it.exists() }
+            if (file != null) {
+                sheetBinding.ivSettingsAvatarPlaceholder.visibility = View.GONE
+                sheetBinding.ivSettingsAvatarPhoto.visibility = View.VISIBLE
+                sheetBinding.ivSettingsAvatarPhoto.load(file) {
+                    crossfade(true)
+                }
+                sheetBinding.btnRemoveProfilePhoto.visibility = View.VISIBLE
+            } else {
+                sheetBinding.ivSettingsAvatarPhoto.dispose()
+                sheetBinding.ivSettingsAvatarPhoto.visibility = View.GONE
+                sheetBinding.ivSettingsAvatarPlaceholder.visibility = View.VISIBLE
+                sheetBinding.btnRemoveProfilePhoto.visibility = View.GONE
+            }
+        }
+
+        sheetBinding.etProfileName.setText(draft.profileNameText)
+        sheetBinding.etProfileName.setSelection(draft.profileNameText.length)
+        sheetBinding.etProfileNote.setText(draft.profileNoteText)
+        sheetBinding.etProfileNote.setSelection(draft.profileNoteText.length)
+        updatePreview(draft.profileNameText, draft.profileNoteText)
+        renderSettingsAvatar(draft.profilePhotoPath)
+
+        onPhotoSelectedCallback = { savedPath ->
+            val prevPath = draft.profilePhotoPath
+            if (!prevPath.isNullOrBlank() && prevPath != draft.originalProfilePhotoPath && prevPath != savedPath) {
+                ImageStorageHelper.deleteImageIfExists(prevPath)
+            }
+            draft.profilePhotoPath = savedPath
+            renderSettingsAvatar(savedPath)
+        }
+
+        sheetBinding.cardSettingsAvatar.setOnClickListener { launchGalleryPicker() }
+        sheetBinding.btnPickProfileGallery.setOnClickListener { launchGalleryPicker() }
+        sheetBinding.btnPickProfileCamera.setOnClickListener { launchCameraCapture() }
+        sheetBinding.btnRemoveProfilePhoto.setOnClickListener {
+            val prevPath = draft.profilePhotoPath
+            if (!prevPath.isNullOrBlank() && prevPath != draft.originalProfilePhotoPath) {
+                ImageStorageHelper.deleteImageIfExists(prevPath)
+            }
+            draft.profilePhotoPath = null
+            renderSettingsAvatar(null)
+        }
+
+        sheetBinding.etProfileName.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                draft.profileNameText = s?.toString().orEmpty()
+                updatePreview(draft.profileNameText, draft.profileNoteText)
+            }
+        })
+
+        sheetBinding.etProfileNote.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                draft.profileNoteText = s?.toString().orEmpty()
+                updatePreview(draft.profileNameText, draft.profileNoteText)
+            }
+        })
+
+        val reminderEnabled = ReminderScheduler.isEnabled(ctx)
+        sheetBinding.tvSettingsReminderStatus.text = if (reminderEnabled) {
+            "Aktif pukul ${ReminderScheduler.formatTime(ReminderScheduler.getHour(ctx), ReminderScheduler.getMinute(ctx))}"
+        } else {
+            "Belum aktif"
+        }
+
+        val currentDark = AppPreferences.isDarkMode(ctx)
+        sheetBinding.switchDarkMode.isChecked = currentDark
+        sheetBinding.switchDarkMode.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked != AppPreferences.isDarkMode(ctx)) {
+                captureActiveDialogDraft?.invoke()
+                AppPreferences.setDarkMode(ctx, isChecked)
+            }
+        }
+
+        sheetBinding.btnSaveProfile.setOnClickListener {
+            saved = true
+            AppPreferences.setProfileName(ctx, sheetBinding.etProfileName.text?.toString().orEmpty())
+            AppPreferences.setProfileNote(ctx, sheetBinding.etProfileNote.text?.toString().orEmpty())
+            val oldPhoto = draft.originalProfilePhotoPath
+            val newPhoto = draft.profilePhotoPath
+            AppPreferences.setProfilePhotoPath(ctx, newPhoto)
+            if (!oldPhoto.isNullOrBlank() && oldPhoto != newPhoto) {
+                ImageStorageHelper.deleteImageIfExists(oldPhoto)
+            }
+            renderProfileHeader()
+            Toast.makeText(ctx, "Profil diperbarui", Toast.LENGTH_SHORT).show()
+            sheet.dismiss()
+        }
+
+        sheetBinding.rowSettingsBudget.setOnClickListener {
+            sheet.dismiss()
+            showSetupBudgetDialog()
+        }
+
+        sheetBinding.rowSettingsReminder.setOnClickListener {
+            sheet.dismiss()
+            showDailyReminderDialog()
+        }
+
+        sheetBinding.rowSettingsReport.setOnClickListener {
+            sheet.dismiss()
+            showExportReportDialog()
+        }
+
+        sheetBinding.btnCloseSettings.setOnClickListener { sheet.dismiss() }
+
+        captureActiveDialogDraft = {
+            draft.profileNameText = sheetBinding.etProfileName.text?.toString().orEmpty()
+            draft.profileNoteText = sheetBinding.etProfileNote.text?.toString().orEmpty()
+        }
+        activeDialog = sheet
+
+        sheet.setOnDismissListener {
+            onPhotoSelectedCallback = null
+            if (!saved &&
+                !isDismissingForConfigChange &&
+                !draft.profilePhotoPath.isNullOrBlank() &&
+                draft.profilePhotoPath != draft.originalProfilePhotoPath
+            ) {
+                ImageStorageHelper.deleteImageIfExists(draft.profilePhotoPath)
+            }
+            if (activeDialog === sheet) {
+                activeDialog = null
+                captureActiveDialogDraft = null
+            }
+            if (!isDismissingForConfigChange &&
+                uiDraftViewModel.activeDashboardDialog is UiDraftViewModel.DashboardDialogDraft.Settings
+            ) {
+                uiDraftViewModel.activeDashboardDialog = null
+            }
+        }
+
+        sheet.show()
+    }
+
     private fun showAddTransactionDialog(
         editing: Transaction? = null,
         initialImagePath: String? = null,
-        defaultIsExpense: Boolean = true
+        defaultIsExpense: Boolean = true,
+        restoringDraft: UiDraftViewModel.DashboardDialogDraft.AddTransaction? = null
     ) {
         val sheetBinding = DialogAddTransactionBinding.inflate(layoutInflater)
         val sheet = BottomSheetDialog(requireContext())
         sheet.setContentView(sheetBinding.root)
-        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        sheet.behavior.skipCollapsed = true
+        configureBottomSheet(sheet)
 
-        CurrencyFormatter.attachThousandSeparator(sheetBinding.etAmount) {
-            sheetBinding.tilExpenseAmount.error = null
-        }
+        val draft = restoringDraft ?: UiDraftViewModel.DashboardDialogDraft.AddTransaction(
+            editingTxId = editing?.id,
+            isExpense = editing?.isExpense ?: defaultIsExpense,
+            amountText = editing?.let { CurrencyFormatter.formatPlainNumber(it.amount) }.orEmpty(),
+            descriptionText = editing?.description.orEmpty(),
+            expenseCategory = if (editing != null && editing.isExpense) editing.category else "makan",
+            incomeCategory = if (editing != null && !editing.isExpense) editing.category else "kiriman",
+            imagePath = initialImagePath ?: editing?.imagePath,
+            originalImagePath = editing?.imagePath
+        )
+        uiDraftViewModel.activeDashboardDialog = draft
 
-        var isExpense = editing?.isExpense ?: defaultIsExpense
-        if (editing == null && !defaultIsExpense) {
-            sheetBinding.chipTypeIncome.isChecked = true
-        }
-        var selectedExpenseCategory = if (editing != null && editing.isExpense) editing.category else "makan"
-        var selectedIncomeCategory = if (editing != null && !editing.isExpense) editing.category else "kiriman"
-        val originalImagePath = editing?.imagePath
-        var attachedImagePath: String? = initialImagePath ?: editing?.imagePath
+        var isExpense = draft.isExpense
+        var selectedExpenseCategory = draft.expenseCategory
+        var selectedIncomeCategory = draft.incomeCategory
+        val originalImagePath = draft.originalImagePath
+        var attachedImagePath: String? = draft.imagePath
         var isSaved = false
 
         fun updateTypeUI() {
@@ -940,30 +1271,49 @@ class DashboardFragment : Fragment() {
             sheetBinding.tvExpenseSheetTitle.text = "Edit transaksi"
             sheetBinding.tvExpenseSheetSub.text = "Perbarui nominal, kategori, atau foto bukti"
             sheetBinding.btnSaveExpense.text = "Simpan Perubahan"
-            sheetBinding.etAmount.setText(CurrencyFormatter.formatPlainNumber(editing.amount))
-            sheetBinding.etDescription.setText(editing.description)
-            if (editing.isExpense) {
-                sheetBinding.chipTypeExpense.isChecked = true
-                when (editing.category) {
-                    "makan" -> sheetBinding.chipMakan.isChecked = true
-                    "transport" -> sheetBinding.chipTransport.isChecked = true
-                    "jajan" -> sheetBinding.chipJajan.isChecked = true
-                    "laundry" -> sheetBinding.chipLaundry.isChecked = true
-                    "pulsa" -> sheetBinding.chipPulsa.isChecked = true
-                    "tabungan" -> sheetBinding.chipTabungan.isChecked = true
-                    else -> sheetBinding.chipLainnya.isChecked = true
-                }
-            } else {
-                sheetBinding.chipTypeIncome.isChecked = true
-                when (editing.category) {
-                    "kiriman" -> sheetBinding.chipIncomeKiriman.isChecked = true
-                    "freelance" -> sheetBinding.chipIncomeFreelance.isChecked = true
-                    "bonus" -> sheetBinding.chipIncomeBonus.isChecked = true
-                    else -> sheetBinding.chipIncomeLainnya.isChecked = true
-                }
-            }
+        }
+
+        if (isExpense) {
+            sheetBinding.chipTypeExpense.isChecked = true
+        } else {
+            sheetBinding.chipTypeIncome.isChecked = true
+        }
+        when (selectedExpenseCategory) {
+            "makan" -> sheetBinding.chipMakan.isChecked = true
+            "transport" -> sheetBinding.chipTransport.isChecked = true
+            "jajan" -> sheetBinding.chipJajan.isChecked = true
+            "laundry" -> sheetBinding.chipLaundry.isChecked = true
+            "pulsa" -> sheetBinding.chipPulsa.isChecked = true
+            "tabungan" -> sheetBinding.chipTabungan.isChecked = true
+            else -> sheetBinding.chipLainnya.isChecked = true
+        }
+        when (selectedIncomeCategory) {
+            "kiriman" -> sheetBinding.chipIncomeKiriman.isChecked = true
+            "freelance" -> sheetBinding.chipIncomeFreelance.isChecked = true
+            "bonus" -> sheetBinding.chipIncomeBonus.isChecked = true
+            else -> sheetBinding.chipIncomeLainnya.isChecked = true
+        }
+        if (draft.amountText.isNotEmpty()) {
+            sheetBinding.etAmount.setText(draft.amountText)
+            sheetBinding.etAmount.setSelection(draft.amountText.length)
+        }
+        if (draft.descriptionText.isNotEmpty()) {
+            sheetBinding.etDescription.setText(draft.descriptionText)
+            sheetBinding.etDescription.setSelection(draft.descriptionText.length)
         }
         updateTypeUI()
+
+        CurrencyFormatter.attachThousandSeparator(sheetBinding.etAmount) {
+            sheetBinding.tilExpenseAmount.error = null
+            draft.amountText = sheetBinding.etAmount.text?.toString().orEmpty()
+        }
+        sheetBinding.etDescription.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                draft.descriptionText = s?.toString().orEmpty()
+            }
+        })
 
         fun updatePhotoPreviewUI() {
             val file = attachedImagePath?.takeIf { it.isNotBlank() }?.let(::File)?.takeIf { it.exists() }
@@ -988,12 +1338,14 @@ class DashboardFragment : Fragment() {
                 ImageStorageHelper.deleteImageIfExists(attachedImagePath)
             }
             attachedImagePath = newPath
+            draft.imagePath = newPath
             updatePhotoPreviewUI()
         }
 
         sheetBinding.chipGroupTxType.setOnCheckedStateChangeListener { _, checkedIds ->
             if (checkedIds.isNotEmpty()) {
                 isExpense = checkedIds[0] == R.id.chipTypeExpense
+                draft.isExpense = isExpense
                 updateTypeUI()
             }
         }
@@ -1009,6 +1361,7 @@ class DashboardFragment : Fragment() {
                     R.id.chipTabungan -> "tabungan"
                     else -> "lainnya"
                 }
+                draft.expenseCategory = selectedExpenseCategory
             }
         }
 
@@ -1020,6 +1373,7 @@ class DashboardFragment : Fragment() {
                     R.id.chipIncomeBonus -> "bonus"
                     else -> "pemasukan"
                 }
+                draft.incomeCategory = selectedIncomeCategory
             }
         }
 
@@ -1041,6 +1395,7 @@ class DashboardFragment : Fragment() {
                 ImageStorageHelper.deleteImageIfExists(attachedImagePath)
             }
             attachedImagePath = null
+            draft.imagePath = null
             updatePhotoPreviewUI()
         }
 
@@ -1095,10 +1450,29 @@ class DashboardFragment : Fragment() {
             sheet.dismiss()
         }
 
+        captureActiveDialogDraft = {
+            draft.isExpense = isExpense
+            draft.amountText = sheetBinding.etAmount.text?.toString().orEmpty()
+            draft.descriptionText = sheetBinding.etDescription.text?.toString().orEmpty()
+            draft.expenseCategory = selectedExpenseCategory
+            draft.incomeCategory = selectedIncomeCategory
+            draft.imagePath = attachedImagePath
+        }
+        activeDialog = sheet
+
         sheet.setOnDismissListener {
             onPhotoSelectedCallback = null
-            if (!isSaved && attachedImagePath != null && attachedImagePath != originalImagePath) {
-                ImageStorageHelper.deleteImageIfExists(attachedImagePath)
+            if (activeDialog === sheet) {
+                activeDialog = null
+                captureActiveDialogDraft = null
+            }
+            if (!isDismissingForConfigChange) {
+                if (uiDraftViewModel.activeDashboardDialog is UiDraftViewModel.DashboardDialogDraft.AddTransaction) {
+                    uiDraftViewModel.activeDashboardDialog = null
+                }
+                if (!isSaved && attachedImagePath != null && attachedImagePath != originalImagePath) {
+                    ImageStorageHelper.deleteImageIfExists(attachedImagePath)
+                }
             }
         }
 
@@ -1109,8 +1483,10 @@ class DashboardFragment : Fragment() {
         val detailBinding = DialogTransactionDetailBinding.inflate(layoutInflater)
         val sheet = BottomSheetDialog(requireContext())
         sheet.setContentView(detailBinding.root)
-        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        sheet.behavior.skipCollapsed = true
+        configureBottomSheet(sheet)
+
+        uiDraftViewModel.activeDashboardDialog =
+            UiDraftViewModel.DashboardDialogDraft.TransactionDetail(transaction.id)
 
         var currentTx = transaction
 
@@ -1176,20 +1552,32 @@ class DashboardFragment : Fragment() {
         detailBinding.btnCloseDetail.setOnClickListener { sheet.dismiss() }
         detailBinding.btnDoneDetail.setOnClickListener { sheet.dismiss() }
 
+        captureActiveDialogDraft = null
+        activeDialog = sheet
+
         sheet.setOnDismissListener {
             pendingDetailTxId = null
             onPhotoSelectedCallback = null
+            if (activeDialog === sheet) {
+                activeDialog = null
+            }
+            if (!isDismissingForConfigChange &&
+                uiDraftViewModel.activeDashboardDialog is UiDraftViewModel.DashboardDialogDraft.TransactionDetail
+            ) {
+                uiDraftViewModel.activeDashboardDialog = null
+            }
         }
 
         sheet.show()
     }
 
-    private fun showSetupBudgetDialog() {
+    private fun showSetupBudgetDialog(
+        restoringDraft: UiDraftViewModel.DashboardDialogDraft.SetupBudget? = null
+    ) {
         val sheetBinding = DialogSetupBudgetBinding.inflate(layoutInflater)
         val sheet = BottomSheetDialog(requireContext())
         sheet.setContentView(sheetBinding.root)
-        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        sheet.behavior.skipCollapsed = true
+        configureBottomSheet(sheet)
 
         val context = requireContext()
         val colorBorderSoft = ContextCompat.getColor(context, R.color.border_soft)
@@ -1197,22 +1585,56 @@ class DashboardFragment : Fragment() {
         val colorAccent = ContextCompat.getColor(context, R.color.accent)
 
         val existing = viewModel.latestBudget.value
-        var selectedCycleType = existing?.cycleType ?: CycleType.BULANAN
-        var selectedWeekday = if (existing?.cycleType == CycleType.MINGGUAN) {
-            existing.paydayDay.coerceIn(1, 7)
-        } else {
-            1
-        }
-        var pickedCustomDateMillis = if (existing != null && DateUtils.getDaysUntil(existing.nextPayday) >= 1) {
+        val defaultPickedDate = if (existing != null && DateUtils.getDaysUntil(existing.nextPayday) >= 1) {
             existing.nextPayday
         } else {
             DateUtils.addDaysFrom(14)
         }
 
-        var expandedCategory: SheetCategory? = null
+        val draft = restoringDraft ?: UiDraftViewModel.DashboardDialogDraft.SetupBudget(
+            selectedCycleType = existing?.cycleType ?: CycleType.BULANAN,
+            selectedWeekday = if (existing?.cycleType == CycleType.MINGGUAN) {
+                existing.paydayDay.coerceIn(1, 7)
+            } else {
+                1
+            },
+            pickedCustomDateMillis = defaultPickedDate,
+            expandedCategoryName = null,
+            budgetText = existing?.let { CurrencyFormatter.formatPlainNumber(it.totalBudget) }.orEmpty(),
+            currentBalanceText = existing?.let {
+                CurrencyFormatter.formatPlainNumber(viewModel.liveTotalMoney.value ?: it.currentBalance)
+            }.orEmpty(),
+            brankasText = existing?.takeIf { it.brankasAmount > 0.0 }
+                ?.let { CurrencyFormatter.formatPlainNumber(it.brankasAmount) }.orEmpty(),
+            fixedCostText = existing?.takeIf { it.fixedCostAmount > 0.0 }
+                ?.let { CurrencyFormatter.formatPlainNumber(it.fixedCostAmount) }.orEmpty(),
+            paydayText = when (existing?.cycleType) {
+                CycleType.BULANAN -> existing.paydayDay.coerceIn(1, 31).toString()
+                else -> "1"
+            },
+            customIntervalText = when (existing?.cycleType) {
+                CycleType.DUA_MINGGUAN -> "14"
+                CycleType.MINGGUAN -> "7"
+                CycleType.CUSTOM -> existing.cycleIntervalDays.coerceAtLeast(1).toString()
+                else -> "10"
+            }
+        )
+        uiDraftViewModel.activeDashboardDialog = draft
+
+        var selectedCycleType = draft.selectedCycleType
+        var selectedWeekday = draft.selectedWeekday
+        var pickedCustomDateMillis = if (draft.pickedCustomDateMillis > 0L) {
+            draft.pickedCustomDateMillis
+        } else {
+            defaultPickedDate
+        }
+        var expandedCategory: SheetCategory? = draft.expandedCategoryName?.let { name ->
+            SheetCategory.entries.firstOrNull { it.name == name }
+        }
 
         fun setExpandedCategory(target: SheetCategory?, animate: Boolean = true) {
             expandedCategory = target
+            draft.expandedCategoryName = target?.name
             if (animate) {
                 TransitionManager.beginDelayedTransition(sheetBinding.layoutSheetContainer)
             }
@@ -1326,11 +1748,10 @@ class DashboardFragment : Fragment() {
 
             val usableNow = (effectiveCurrent - protectedTotal).coerceAtLeast(0.0)
             val dailyAllowance = usableNow / daysLeft
-            val previewStatus = when {
-                usableNow <= 0.0 || dailyAllowance < 15000.0 -> FinancialStatus.DARURAT
-                dailyAllowance < 35000.0 -> FinancialStatus.WASPADA
-                else -> FinancialStatus.SULTAN
-            }
+            val previewStatus = BudgetCalculator.determineStatus(
+                remainingAllowance = dailyAllowance,
+                sisaUang = usableNow
+            )
 
             val bgRes = when (previewStatus) {
                 FinancialStatus.SULTAN -> R.drawable.bg_status_card
@@ -1383,18 +1804,48 @@ class DashboardFragment : Fragment() {
             updateLiveSimulation()
         }
 
+        if (existing != null) {
+            sheetBinding.tvSheetTitle.text = "Edit Uang & Siklus"
+        }
+        if (draft.budgetText.isNotEmpty()) sheetBinding.etBudget.setText(draft.budgetText)
+        if (draft.currentBalanceText.isNotEmpty()) sheetBinding.etCurrentBalance.setText(draft.currentBalanceText)
+        if (draft.brankasText.isNotEmpty()) sheetBinding.etBrankas.setText(draft.brankasText)
+        if (draft.fixedCostText.isNotEmpty()) sheetBinding.etFixedCost.setText(draft.fixedCostText)
+        sheetBinding.etPayday.setText(draft.paydayText)
+        sheetBinding.etCustomInterval.setText(draft.customIntervalText)
+
+        when (selectedCycleType) {
+            CycleType.DUA_MINGGUAN -> sheetBinding.chipCycleDuaMingguan.isChecked = true
+            CycleType.MINGGUAN -> sheetBinding.chipCycleMingguan.isChecked = true
+            CycleType.CUSTOM -> sheetBinding.chipCycleCustom.isChecked = true
+            else -> sheetBinding.chipCycleBulanan.isChecked = true
+        }
+        when (selectedWeekday) {
+            1 -> sheetBinding.chipDaySenin.isChecked = true
+            2 -> sheetBinding.chipDaySelasa.isChecked = true
+            3 -> sheetBinding.chipDayRabu.isChecked = true
+            4 -> sheetBinding.chipDayKamis.isChecked = true
+            5 -> sheetBinding.chipDayJumat.isChecked = true
+            6 -> sheetBinding.chipDaySabtu.isChecked = true
+            7 -> sheetBinding.chipDayMinggu.isChecked = true
+        }
+
         CurrencyFormatter.attachThousandSeparator(sheetBinding.etBudget) {
             sheetBinding.tilBudget.error = null
+            draft.budgetText = sheetBinding.etBudget.text?.toString().orEmpty()
             updateLiveSimulation()
         }
         CurrencyFormatter.attachThousandSeparator(sheetBinding.etCurrentBalance) {
             sheetBinding.tilCurrentBalance.error = null
+            draft.currentBalanceText = sheetBinding.etCurrentBalance.text?.toString().orEmpty()
             updateLiveSimulation()
         }
         CurrencyFormatter.attachThousandSeparator(sheetBinding.etBrankas) {
+            draft.brankasText = sheetBinding.etBrankas.text?.toString().orEmpty()
             updateLiveSimulation()
         }
         CurrencyFormatter.attachThousandSeparator(sheetBinding.etFixedCost) {
+            draft.fixedCostText = sheetBinding.etFixedCost.text?.toString().orEmpty()
             updateLiveSimulation()
         }
 
@@ -1403,6 +1854,7 @@ class DashboardFragment : Fragment() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
                 sheetBinding.tilPaydayDay.error = null
+                draft.paydayText = s?.toString().orEmpty()
                 updateLiveSimulation()
             }
         })
@@ -1412,60 +1864,12 @@ class DashboardFragment : Fragment() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
                 sheetBinding.tilCustomInterval.error = null
+                draft.customIntervalText = s?.toString().orEmpty()
                 updateLiveSimulation()
             }
         })
 
-        if (existing != null) {
-            sheetBinding.tvSheetTitle.text = "Edit Uang & Siklus"
-            sheetBinding.etBudget.setText(CurrencyFormatter.formatPlainNumber(existing.totalBudget))
-            val currentLiveMoney = viewModel.liveTotalMoney.value ?: existing.currentBalance
-            sheetBinding.etCurrentBalance.setText(CurrencyFormatter.formatPlainNumber(currentLiveMoney))
-
-            if (existing.brankasAmount > 0.0) {
-                sheetBinding.etBrankas.setText(CurrencyFormatter.formatPlainNumber(existing.brankasAmount))
-            }
-            if (existing.fixedCostAmount > 0.0) {
-                sheetBinding.etFixedCost.setText(CurrencyFormatter.formatPlainNumber(existing.fixedCostAmount))
-            }
-
-            when (existing.cycleType) {
-                CycleType.DUA_MINGGUAN -> {
-                    sheetBinding.chipCycleDuaMingguan.isChecked = true
-                    sheetBinding.etPayday.setText("1")
-                    sheetBinding.etCustomInterval.setText("14")
-                }
-                CycleType.MINGGUAN -> {
-                    sheetBinding.chipCycleMingguan.isChecked = true
-                    sheetBinding.etPayday.setText("1")
-                    sheetBinding.etCustomInterval.setText("7")
-                    when (selectedWeekday) {
-                        1 -> sheetBinding.chipDaySenin.isChecked = true
-                        2 -> sheetBinding.chipDaySelasa.isChecked = true
-                        3 -> sheetBinding.chipDayRabu.isChecked = true
-                        4 -> sheetBinding.chipDayKamis.isChecked = true
-                        5 -> sheetBinding.chipDayJumat.isChecked = true
-                        6 -> sheetBinding.chipDaySabtu.isChecked = true
-                        7 -> sheetBinding.chipDayMinggu.isChecked = true
-                    }
-                }
-                CycleType.CUSTOM -> {
-                    sheetBinding.chipCycleCustom.isChecked = true
-                    sheetBinding.etPayday.setText("1")
-                    sheetBinding.etCustomInterval.setText(existing.cycleIntervalDays.coerceAtLeast(1).toString())
-                }
-                else -> {
-                    sheetBinding.chipCycleBulanan.isChecked = true
-                    sheetBinding.etPayday.setText(existing.paydayDay.coerceIn(1, 31).toString())
-                    sheetBinding.etCustomInterval.setText("10")
-                }
-            }
-        } else {
-            sheetBinding.etPayday.setText("1")
-            sheetBinding.etCustomInterval.setText("10")
-        }
-
-        setExpandedCategory(null, animate = false)
+        setExpandedCategory(expandedCategory, animate = false)
         updateCycleScheduleUI()
 
         sheetBinding.headerCatSchedule.setOnClickListener { toggleCategory(SheetCategory.SCHEDULE) }
@@ -1492,6 +1896,8 @@ class DashboardFragment : Fragment() {
                     }
                     else -> CycleType.BULANAN
                 }
+                draft.selectedCycleType = selectedCycleType
+                draft.pickedCustomDateMillis = pickedCustomDateMillis
                 updateCycleScheduleUI()
             }
         }
@@ -1508,6 +1914,7 @@ class DashboardFragment : Fragment() {
                     R.id.chipDayMinggu -> 7
                     else -> 1
                 }
+                draft.selectedWeekday = selectedWeekday
                 updateLiveSimulation()
             }
         }
@@ -1520,18 +1927,22 @@ class DashboardFragment : Fragment() {
 
         sheetBinding.chipOffset3.setOnClickListener {
             pickedCustomDateMillis = DateUtils.addDaysFrom(3)
+            draft.pickedCustomDateMillis = pickedCustomDateMillis
             updateLiveSimulation()
         }
         sheetBinding.chipOffset7.setOnClickListener {
             pickedCustomDateMillis = DateUtils.addDaysFrom(7)
+            draft.pickedCustomDateMillis = pickedCustomDateMillis
             updateLiveSimulation()
         }
         sheetBinding.chipOffset10.setOnClickListener {
             pickedCustomDateMillis = DateUtils.addDaysFrom(10)
+            draft.pickedCustomDateMillis = pickedCustomDateMillis
             updateLiveSimulation()
         }
         sheetBinding.chipOffset14.setOnClickListener {
             pickedCustomDateMillis = DateUtils.addDaysFrom(14)
+            draft.pickedCustomDateMillis = pickedCustomDateMillis
             updateLiveSimulation()
         }
 
@@ -1586,6 +1997,7 @@ class DashboardFragment : Fragment() {
                     set(Calendar.MILLISECOND, 0)
                 }
                 pickedCustomDateMillis = chosenLocal.timeInMillis
+                draft.pickedCustomDateMillis = pickedCustomDateMillis
                 updateLiveSimulation()
             }
 
@@ -1704,12 +2116,48 @@ class DashboardFragment : Fragment() {
             sheet.dismiss()
         }
 
+        captureActiveDialogDraft = {
+            draft.selectedCycleType = selectedCycleType
+            draft.selectedWeekday = selectedWeekday
+            draft.pickedCustomDateMillis = pickedCustomDateMillis
+            draft.expandedCategoryName = expandedCategory?.name
+            draft.budgetText = sheetBinding.etBudget.text?.toString().orEmpty()
+            draft.currentBalanceText = sheetBinding.etCurrentBalance.text?.toString().orEmpty()
+            draft.brankasText = sheetBinding.etBrankas.text?.toString().orEmpty()
+            draft.fixedCostText = sheetBinding.etFixedCost.text?.toString().orEmpty()
+            draft.paydayText = sheetBinding.etPayday.text?.toString().orEmpty()
+            draft.customIntervalText = sheetBinding.etCustomInterval.text?.toString().orEmpty()
+        }
+        activeDialog = sheet
+
+        sheet.setOnDismissListener {
+            if (activeDialog === sheet) {
+                activeDialog = null
+                captureActiveDialogDraft = null
+            }
+            if (!isDismissingForConfigChange &&
+                uiDraftViewModel.activeDashboardDialog is UiDraftViewModel.DashboardDialogDraft.SetupBudget
+            ) {
+                uiDraftViewModel.activeDashboardDialog = null
+            }
+        }
+
         sheet.show()
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
+        if (activeDialog?.isShowing == true) {
+            captureActiveDialogDraft?.invoke()
+            isDismissingForConfigChange = true
+            activeDialog?.dismiss()
+            isDismissingForConfigChange = false
+        }
+        activeDialog = null
+        captureActiveDialogDraft = null
         onPhotoSelectedCallback = null
+        leftoverDialog?.dismiss()
+        leftoverDialog = null
         _binding = null
     }
 

@@ -9,7 +9,9 @@ import com.bumbuhabang.kossaku.KosSakuApp
 import com.bumbuhabang.kossaku.data.local.CategoryTotal
 import com.bumbuhabang.kossaku.data.model.CustomMenuItem
 import com.bumbuhabang.kossaku.data.model.FinancialStatus
+import com.bumbuhabang.kossaku.data.model.LeftoverChoice
 import com.bumbuhabang.kossaku.data.model.MonthlyBudget
+import com.bumbuhabang.kossaku.data.model.SavingsTarget
 import com.bumbuhabang.kossaku.data.model.Transaction
 import com.bumbuhabang.kossaku.data.repository.KosSakuRepository
 import com.bumbuhabang.kossaku.util.BudgetCalculator
@@ -18,6 +20,17 @@ import com.bumbuhabang.kossaku.util.ImageStorageHelper
 import com.bumbuhabang.kossaku.util.NotificationHelper
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+
+/** Tawaran untuk sisa jatah harian kemarin yang menunggu keputusan pengguna. */
+data class LeftoverOffer(
+    val amount: Double,
+    /** Awal hari (hari ini) tempat keputusan berlaku. */
+    val todayStart: Long,
+    /** Jumlah hari tersisa sampai kiriman berikutnya (termasuk hari ini). */
+    val daysRemaining: Int
+) {
+    val perDayIfSpread: Double get() = amount / daysRemaining.coerceAtLeast(1)
+}
 
 class DashboardViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -28,6 +41,13 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     val allTransactions: LiveData<List<Transaction>> = repository.allTransactions
     val recentExpenses: LiveData<List<Transaction>> = repository.recentExpenses
     val allCustomMenus: LiveData<List<CustomMenuItem>> = repository.allCustomMenus
+    val activeTargets: LiveData<List<SavingsTarget>> = repository.activeTargets
+
+    private val _pendingLeftover = MutableLiveData<LeftoverOffer?>(null)
+    val pendingLeftover: LiveData<LeftoverOffer?> = _pendingLeftover
+
+    /** Hari di mana tawaran sisa sudah dijawab / ditunda pada sesi ini (mencegah dialog muncul ulang). */
+    private var leftoverSuppressedDay: Long = 0L
 
     private val _sisaUang = MutableLiveData(0.0)
     val sisaUang: LiveData<Double> = _sisaUang
@@ -91,6 +111,31 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             val daysUntilPayday = DateUtils.getDaysUntil(budget.nextPayday).coerceAtLeast(1)
             val elapsedDays = DateUtils.getDaysSince(cycleStart).coerceAtLeast(1)
 
+            if (budget.leftoverCheckedDay < startOfDay) {
+                val offer = detectYesterdayLeftover(
+                    budget = budget,
+                    todayStart = startOfDay,
+                    cycleStart = cycleStart,
+                    balanceAnchor = balanceAnchor,
+                    expensesSinceBalanceSet = expensesSinceBalanceSet,
+                    incomesSinceBalanceSet = incomesSinceBalanceSet,
+                    daysUntilPayday = daysUntilPayday
+                )
+                if (offer == null) {
+                    // Tidak ada sisa berarti / tidak relevan: tandai selesai, kalkulasi ulang dipicu otomatis.
+                    repository.updateBudget(budget.copy(leftoverCheckedDay = startOfDay))
+                    return@launch
+                }
+                if (leftoverSuppressedDay != startOfDay) {
+                    _pendingLeftover.postValue(offer)
+                }
+            } else if (_pendingLeftover.value != null) {
+                _pendingLeftover.postValue(null)
+            }
+
+            val todayCarryOver =
+                if (budget.carryOverDate == startOfDay) budget.carryOverAmount else 0.0
+
             val summary = BudgetCalculator.calculate(
                 budget = budget,
                 totalExpensesMonth = totalExpensesCycle,
@@ -98,7 +143,8 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 daysUntilPayday = daysUntilPayday,
                 elapsedDays = elapsedDays,
                 expensesSinceBalanceSet = expensesSinceBalanceSet,
-                incomesSinceBalanceSet = incomesSinceBalanceSet
+                incomesSinceBalanceSet = incomesSinceBalanceSet,
+                todayCarryOver = todayCarryOver
             )
 
             val liveTotal = (budget.currentBalance + incomesSinceBalanceSet - expensesSinceBalanceSet)
@@ -119,7 +165,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             NotificationHelper.notifyIfStatusCritical(
                 getApplication(),
                 summary.status,
-                summary.jatahHarian,
+                summary.remainingToday,
                 summary.estimasiBertahan
             )
         }
@@ -263,5 +309,98 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 budget.copy(isBrankasLocked = !budget.isBrankasLocked)
             )
         }
+    }
+
+    /**
+     * Menghitung sisa jatah kemarin. Mengembalikan null bila tidak ada sisa yang layak ditawarkan
+     * (misal saldo baru diatur hari ini, siklus baru mulai hari ini, atau sisanya sangat kecil).
+     */
+    private suspend fun detectYesterdayLeftover(
+        budget: MonthlyBudget,
+        todayStart: Long,
+        cycleStart: Long,
+        balanceAnchor: Long,
+        expensesSinceBalanceSet: Double,
+        incomesSinceBalanceSet: Double,
+        daysUntilPayday: Int
+    ): LeftoverOffer? {
+        if (balanceAnchor >= todayStart || cycleStart >= todayStart) return null
+
+        val yesterdayStart = DateUtils.getStartOfPreviousDay(todayStart)
+        val yesterdayWindowStart = maxOf(yesterdayStart, balanceAnchor)
+        val yesterdayExpenses =
+            repository.getTotalExpensesBetweenSync(yesterdayWindowStart, todayStart - 1)
+        val expensesSinceToday = repository.getTotalExpensesSince(todayStart)
+        val incomesSinceToday = repository.getTotalIncomeSince(todayStart)
+
+        val protectedTotal = budget.brankasAmount + budget.fixedCostAmount
+        val rawRemainingNow =
+            budget.currentBalance + incomesSinceBalanceSet - expensesSinceBalanceSet - protectedTotal
+        // Kembalikan kondisi ke awal hari kemarin (pemasukan kemarin ikut menambah jatah kemarin).
+        val yesterdayStartRemaining =
+            rawRemainingNow + expensesSinceToday - incomesSinceToday + yesterdayExpenses
+        val yesterdayCarryOver =
+            if (budget.carryOverDate == yesterdayStart) budget.carryOverAmount else 0.0
+
+        val leftover = BudgetCalculator.dayLeftover(
+            startRemaining = yesterdayStartRemaining,
+            daysUntilPayday = daysUntilPayday + 1,
+            carryOver = yesterdayCarryOver,
+            dayExpenses = yesterdayExpenses
+        )
+        // Jangan tawarkan lebih dari uang harian yang benar-benar masih ada.
+        val amount = minOf(leftover, rawRemainingNow.coerceAtLeast(0.0))
+        if (amount < MIN_LEFTOVER_TO_OFFER) return null
+
+        return LeftoverOffer(
+            amount = Math.floor(amount),
+            todayStart = todayStart,
+            daysRemaining = daysUntilPayday
+        )
+    }
+
+    /** Pengguna menunda keputusan; sisa tetap dibagi rata sampai ia memilih. */
+    fun deferLeftover(offer: LeftoverOffer) {
+        leftoverSuppressedDay = offer.todayStart
+        _pendingLeftover.value = null
+    }
+
+    fun applyLeftoverChoice(
+        offer: LeftoverOffer,
+        choice: LeftoverChoice,
+        target: SavingsTarget? = null
+    ) {
+        leftoverSuppressedDay = offer.todayStart
+        _pendingLeftover.value = null
+        viewModelScope.launch {
+            val budget = repository.getLatestBudgetSync() ?: return@launch
+            if (budget.leftoverCheckedDay >= offer.todayStart) return@launch
+            val day = offer.todayStart
+            val updated = when (choice) {
+                LeftoverChoice.CARRY_TO_NEXT_DAY ->
+                    BudgetCalculator.applyLeftoverCarryToNextDay(budget, offer.amount, day)
+                LeftoverChoice.SPREAD_EVENLY ->
+                    BudgetCalculator.applyLeftoverSpread(budget, day)
+                LeftoverChoice.TO_BRANKAS ->
+                    BudgetCalculator.applyLeftoverToBrankas(budget, offer.amount, day)
+                LeftoverChoice.TO_TARGET -> {
+                    if (target == null) return@launch
+                    val newSaved = target.savedAmount + offer.amount
+                    repository.updateTarget(
+                        target.copy(
+                            savedAmount = newSaved,
+                            isCompleted = newSaved >= target.targetAmount
+                        )
+                    )
+                    BudgetCalculator.applyLeftoverToTarget(budget, offer.amount, day)
+                }
+            }
+            repository.updateBudget(updated)
+        }
+    }
+
+    companion object {
+        /** Sisa di bawah nominal ini tidak ditawarkan (otomatis dibagi rata). */
+        const val MIN_LEFTOVER_TO_OFFER = 1000.0
     }
 }
