@@ -475,4 +475,25 @@ class KosSakuLogicTest {
         assertEquals(120_000.0, withIncome.jatahHarian, 0.01)
         assertEquals(FinancialStatus.SULTAN, withIncome.status)
     }
+
+    @Test
+    fun menuFilter_handlesZeroRemainingTodayWhenBudgetConfiguredVsUnconfigured() {
+        // Saat saku SUDAH diatur tapi sisa jatah hari ini habis (Rp 0) dan switch "Sesuai jatah" aktif -> kosong
+        val exhaustedToday = MenuDataProvider.filterMenus(
+            category = "semua",
+            maxBudget = 0.0,
+            affordableOnly = true,
+            hasBudgetConfigured = true
+        )
+        assertTrue(exhaustedToday.isEmpty())
+
+        // Saat saku BELUM diatur (hasBudgetConfigured = false) -> tetap tampilkan semua rekomendasi menu
+        val unconfiguredBudget = MenuDataProvider.filterMenus(
+            category = "semua",
+            maxBudget = 0.0,
+            affordableOnly = true,
+            hasBudgetConfigured = false
+        )
+        assertTrue(unconfiguredBudget.isNotEmpty())
+    }
 }

@@ -10,7 +10,20 @@ object AppPreferences {
     private const val KEY_PROFILE_NAME = "profile_name"
     private const val KEY_PROFILE_NOTE = "profile_note"
     private const val KEY_PROFILE_PHOTO_PATH = "profile_photo_path"
+    private const val KEY_ONBOARDING_DISMISSED = "onboarding_guide_dismissed"
     private const val DEFAULT_PROFILE_NAME = "Anak Kos"
+
+    fun isOnboardingDismissed(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_ONBOARDING_DISMISSED, false)
+    }
+
+    fun setOnboardingDismissed(context: Context, dismissed: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_ONBOARDING_DISMISSED, dismissed)
+            .apply()
+    }
 
     fun isDarkMode(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

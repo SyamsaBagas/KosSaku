@@ -53,6 +53,7 @@ class UiDraftViewModel : ViewModel() {
     }
 
     var activeDashboardDialog: DashboardDialogDraft? = null
+    var pendingOpenSetupBudget: Boolean = false
 
     // Menu screen state & dialog draft
     var menuSelectedCategory: String = "semua"
@@ -71,8 +72,10 @@ class UiDraftViewModel : ViewModel() {
 
     // Target screen dialog drafts
     data class AddTargetDraft(
+        var editingTargetId: Long? = null,
         var nameText: String = "",
         var amountText: String = "",
+        var savedAmountText: String = "",
         var selectedTag: String = "Elektronik"
     )
 

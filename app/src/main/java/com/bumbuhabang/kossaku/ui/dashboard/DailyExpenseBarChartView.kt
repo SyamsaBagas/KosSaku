@@ -1,5 +1,6 @@
 package com.bumbuhabang.kossaku.ui.dashboard
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -10,6 +11,7 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import com.bumbuhabang.kossaku.R
+import com.bumbuhabang.kossaku.ui.UiMotion
 import kotlin.math.max
 
 class DailyExpenseBarChartView @JvmOverloads constructor(
@@ -27,6 +29,8 @@ class DailyExpenseBarChartView @JvmOverloads constructor(
 
     private var points: List<DayPoint> = emptyList()
     private var dailyAllowance: Double = 0.0
+    private var animProgress: Float = 1f
+    private var barAnimator: ValueAnimator? = null
 
     private val density = resources.displayMetrics.density
     private val scaledDensity = resources.displayMetrics.scaledDensity
@@ -59,9 +63,40 @@ class DailyExpenseBarChartView @JvmOverloads constructor(
     private val barRect = RectF()
 
     fun setData(dayPoints: List<DayPoint>, allowance: Double) {
+        val dataChanged = points != dayPoints || dailyAllowance != allowance
         points = dayPoints
         dailyAllowance = allowance
-        invalidate()
+        if (dataChanged && isShown && dayPoints.any { it.amount > 0.0 }) {
+            playEntranceAnimation()
+        } else {
+            invalidate()
+        }
+    }
+
+    fun playEntranceAnimation() {
+        barAnimator?.cancel()
+        if (!ValueAnimator.areAnimatorsEnabled() || points.isEmpty()) {
+            animProgress = 1f
+            invalidate()
+            return
+        }
+        animProgress = 0f
+        barAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 460L
+            interpolator = UiMotion.sleekEaseOut
+            addUpdateListener { anim ->
+                animProgress = anim.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        barAnimator?.cancel()
+        barAnimator = null
+        animProgress = 1f
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -95,22 +130,31 @@ class DailyExpenseBarChartView @JvmOverloads constructor(
             barRect.set(left, chartTop, right, chartBottom)
             canvas.drawRoundRect(barRect, corner, corner, trackPaint)
 
-            // Batang pengeluaran
+            // Batang pengeluaran (dengan stagger pertumbuhan halus)
             if (pt.amount > 0.0) {
-                val ratio = (pt.amount / maxVal).toFloat().coerceIn(0.06f, 1f)
-                val barTop = chartBottom - ratio * chartHeight
-                barRect.set(left, barTop, right, chartBottom)
+                val staggeredProgress = ((animProgress * 1.24f) - (index * 0.04f)).coerceIn(0f, 1f)
+                val ratio = (pt.amount / maxVal).toFloat().coerceIn(0.06f, 1f) * staggeredProgress
+                if (ratio > 0.005f) {
+                    val barTop = chartBottom - ratio * chartHeight
+                    barRect.set(left, barTop, right, chartBottom)
 
-                barPaint.color = when {
-                    dailyAllowance > 0.0 && pt.amount > dailyAllowance -> colorOver
-                    pt.isToday -> colorToday
-                    else -> colorSafe
+                    barPaint.color = when {
+                        dailyAllowance > 0.0 && pt.amount > dailyAllowance -> colorOver
+                        pt.isToday -> colorToday
+                        else -> colorSafe
+                    }
+                    canvas.drawRoundRect(barRect, corner, corner, barPaint)
+
+                    // Nominal singkat di atas batang
+                    valuePaint.color = if (pt.isToday) colorText else colorSubText
+                    valuePaint.alpha = (255 * staggeredProgress).toInt().coerceIn(0, 255)
+                    canvas.drawText(
+                        pt.shortAmount,
+                        cx,
+                        (barTop - 5f * density).coerceAtLeast(11f * density),
+                        valuePaint
+                    )
                 }
-                canvas.drawRoundRect(barRect, corner, corner, barPaint)
-
-                // Nominal singkat di atas batang
-                valuePaint.color = if (pt.isToday) colorText else colorSubText
-                canvas.drawText(pt.shortAmount, cx, (barTop - 5f * density).coerceAtLeast(11f * density), valuePaint)
             }
 
             // Label hari di bawah batang

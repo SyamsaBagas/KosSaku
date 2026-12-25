@@ -232,6 +232,23 @@
                         android:paddingVertical="2.5dp"
                         android:visibility="gone"
                         android:layout_marginTop="6dp" />
+
+                    <TextView
+                        android:id="@+id/btnMenuSetupBudget"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Atur uang saku dulu ›"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textStyle="bold"
+                        android:textSize="11.5sp"
+                        android:textColor="@color/white"
+                        android:background="@drawable/bg_round_button"
+                        android:paddingHorizontal="11dp"
+                        android:paddingVertical="4.5dp"
+                        android:layout_marginTop="6dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <com.google.android.material.switchmaterial.SwitchMaterial
@@ -263,8 +280,28 @@
                 android:textSize="13sp"
                 android:lineSpacingExtra="3dp"
                 android:textColor="@color/text_secondary"
-                android:paddingVertical="36dp"
+                android:paddingTop="32dp"
+                android:paddingBottom="12dp"
                 android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnResetMenuFilter"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="20dp"
+                android:text="Tampilkan Semua Menu"
+                android:textAllCaps="false"
+                android:fontFamily="@font/nunito_semibold"
+                android:textStyle="bold"
+                android:textSize="12.5sp"
+                android:textColor="@color/primary_dark"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:visibility="gone"
+                app:backgroundTint="@color/tile_mint"
+                app:cornerRadius="999dp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

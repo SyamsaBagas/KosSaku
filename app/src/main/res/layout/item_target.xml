@@ -4,6 +4,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    app:rippleColor="@color/ks_shadow"
     app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
     app:cardBackgroundColor="@color/surface"
@@ -128,7 +131,17 @@
                 android:textColor="@color/ks_on_sun"
                 app:backgroundTint="@color/wondr_lime"
                 app:cornerRadius="999dp"
-                android:layout_marginEnd="8dp" />
+                android:layout_marginEnd="6dp" />
+
+            <ImageButton
+                android:id="@+id/btnEditTarget"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="2dp"
+                android:src="@drawable/ic_edit"
+                app:tint="@color/text_secondary"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Edit target" />
 
             <ImageButton
                 android:id="@+id/btnDeleteTarget"

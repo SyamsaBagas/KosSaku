@@ -49,9 +49,10 @@
                     android:textColor="@color/on_surface" />
 
                 <TextView
+                    android:id="@+id/tvSheetSub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Pilih kategori di bawah untuk mulai mengatur"
+                    android:text="Ikuti langkah 1–4 di bawah, lalu tekan Simpan"
                     android:textSize="12sp"
                     android:textColor="@color/text_secondary"
                     android:layout_marginTop="2dp" />
@@ -203,7 +204,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Jadwal &amp; Tanggal Kirim"
+                                android:text="1. Jadwal &amp; Tanggal Kirim"
                                 android:textSize="14sp"
                                 android:textStyle="bold"
                                 android:textColor="@color/on_surface" />
@@ -583,6 +584,23 @@
                             android:textSize="12sp"
                             android:textStyle="bold"
                             android:textColor="@color/primary_dark" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnNextFromSchedule"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="10dp"
+                            android:text="Lanjut isi nominal kiriman  →"
+                            android:textAllCaps="false"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:textColor="@color/primary_dark"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            app:backgroundTint="@color/tile_mint"
+                            app:cornerRadius="999dp" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -638,7 +656,7 @@
                                 android:id="@+id/tvPeriodicBudgetLabel"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Jumlah Uang Kiriman"
+                                android:text="2. Jumlah Uang Kiriman"
                                 android:textSize="14sp"
                                 android:textStyle="bold"
                                 android:textColor="@color/on_surface" />
@@ -758,6 +776,23 @@
                                     android:text="3 Juta" />
                             </com.google.android.material.chip.ChipGroup>
                         </HorizontalScrollView>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnNextFromBudget"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="10dp"
+                            android:text="Lanjut cek sisa uang sekarang  →"
+                            android:textAllCaps="false"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:textColor="@color/primary_dark"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            app:backgroundTint="@color/tile_mint"
+                            app:cornerRadius="999dp" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -812,7 +847,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Uang yang Ada Sekarang"
+                                android:text="3. Uang yang Ada Sekarang"
                                 android:textSize="14sp"
                                 android:textStyle="bold"
                                 android:textColor="@color/on_surface" />
@@ -903,6 +938,23 @@
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
                         </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnNextFromCurrent"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="10dp"
+                            android:text="Lanjut ke Brankas (opsional)  →"
+                            android:textAllCaps="false"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:textColor="@color/primary_dark"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            app:backgroundTint="@color/tile_mint"
+                            app:cornerRadius="999dp" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -957,7 +1009,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Brankas &amp; Biaya Tetap"
+                                android:text="4. Brankas &amp; Biaya Tetap (Opsional)"
                                 android:textSize="14sp"
                                 android:textStyle="bold"
                                 android:textColor="@color/on_surface" />

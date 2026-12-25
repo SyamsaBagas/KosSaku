@@ -129,7 +129,7 @@
                     android:visibility="gone"
                     android:contentDescription="@string/hapus" />
 
-                <!-- Teal Action Text (mirrors "Berhasil" in Screenshot 2) -->
+                <!-- Friendly Tactile Pill Action Button -->
                 <TextView
                     android:id="@+id/btnLogMenu"
                     android:layout_width="wrap_content"
@@ -137,11 +137,13 @@
                     android:text="+ Catat"
                     android:fontFamily="@font/nunito_semibold"
                     android:textStyle="bold"
-                    android:textSize="12.5sp"
-                    android:textColor="@color/income_green"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:paddingVertical="2dp"
-                    android:paddingHorizontal="4dp" />
+                    android:textSize="12sp"
+                    android:textColor="@color/primary"
+                    android:background="@drawable/bg_category_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingVertical="5dp"
+                    android:paddingHorizontal="12dp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

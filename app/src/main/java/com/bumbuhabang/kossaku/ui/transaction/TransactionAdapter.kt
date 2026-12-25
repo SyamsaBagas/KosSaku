@@ -13,6 +13,7 @@ import com.bumbuhabang.kossaku.R
 import com.bumbuhabang.kossaku.data.model.Transaction
 import com.bumbuhabang.kossaku.databinding.ItemTransactionBinding
 import com.bumbuhabang.kossaku.databinding.ItemTransactionDateHeaderBinding
+import com.bumbuhabang.kossaku.ui.UiMotion
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
 import com.bumbuhabang.kossaku.util.DateUtils
 import java.io.File
@@ -27,7 +28,10 @@ class TransactionAdapter(
     private val onDeleteClick: (Transaction) -> Unit
 ) : ListAdapter<TransactionListItem, RecyclerView.ViewHolder>(DiffCallback) {
 
+    private var lastAnimatedPosition = -1
+
     fun submitTransactions(transactions: List<Transaction>) {
+        lastAnimatedPosition = -1
         if (transactions.isEmpty()) {
             submitList(emptyList())
             return
@@ -55,7 +59,9 @@ class TransactionAdapter(
         return if (viewType == VIEW_TYPE_HEADER) {
             DateHeaderViewHolder(ItemTransactionDateHeaderBinding.inflate(inflater, parent, false))
         } else {
-            EntryViewHolder(ItemTransactionBinding.inflate(inflater, parent, false))
+            val entryBinding = ItemTransactionBinding.inflate(inflater, parent, false)
+            UiMotion.attachPressBounce(entryBinding.root, pressedScale = 0.98f)
+            EntryViewHolder(entryBinding)
         }
     }
 
@@ -63,6 +69,10 @@ class TransactionAdapter(
         when (val item = getItem(position)) {
             is TransactionListItem.DateHeader -> (holder as DateHeaderViewHolder).bind(item.dateText)
             is TransactionListItem.Entry -> (holder as EntryViewHolder).bind(item.transaction)
+        }
+        if (position > lastAnimatedPosition && position < 10) {
+            lastAnimatedPosition = position
+            UiMotion.animateListItemEntrance(holder.itemView, position)
         }
     }
 

@@ -77,4 +77,14 @@ class KosSakuRepository(private val dao: KosSakuDao) {
 
     suspend fun insertCustomMenu(item: CustomMenuItem) = dao.insertCustomMenu(item)
     suspend fun deleteCustomMenuById(id: Long) = dao.deleteCustomMenuById(id)
+
+    // Reset all user financial records safely (triggers Room LiveData observers automatically)
+    suspend fun clearAllFinancialData(): List<String> {
+        val txImages = dao.getAllTransactionImagePaths()
+        dao.deleteAllTransactions()
+        dao.deleteAllBudgets()
+        dao.deleteAllTargets()
+        dao.deleteAllCustomMenus()
+        return txImages
+    }
 }

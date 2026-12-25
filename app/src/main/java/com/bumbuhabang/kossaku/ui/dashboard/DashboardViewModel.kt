@@ -438,6 +438,39 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    /**
+     * Menghapus seluruh data anggaran, transaksi, target tabungan, dan menu custom
+     * agar aplikasi kembali ke kondisi awal (Rp 0 / Belum Diatur) tanpa merusak profil & tema.
+     */
+    fun resetAllFinancialData(onCompleted: (() -> Unit)? = null) {
+        calcJob?.cancel()
+        calcJob = null
+        latestCalcContext = null
+        leftoverSuppressedDay = 0L
+        _pendingLeftover.value = null
+
+        viewModelScope.launch {
+            val imagePaths = repository.clearAllFinancialData()
+            imagePaths.forEach { path ->
+                ImageStorageHelper.deleteImageIfExists(path)
+            }
+
+            _liveTotalMoney.value = null
+            _sisaUang.value = 0.0
+            _jatahHarian.value = 0.0
+            _sisaHariKiriman.value = 0
+            _estimasiBertahan.value = 0
+            _spentToday.value = 0.0
+            _remainingToday.value = 0.0
+            _spentMonth.value = 0.0
+            _incomeCycle.value = 0.0
+            _categoryBreakdown.value = emptyList()
+            _status.value = FinancialStatus.SULTAN
+
+            onCompleted?.invoke()
+        }
+    }
+
     companion object {
         /** Sisa di bawah nominal ini tidak ditawarkan (otomatis dibagi rata). */
         const val MIN_LEFTOVER_TO_OFFER = 1000.0

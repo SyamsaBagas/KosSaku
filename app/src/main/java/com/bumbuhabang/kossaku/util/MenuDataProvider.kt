@@ -262,7 +262,8 @@ object MenuDataProvider {
         maxBudget: Double,
         affordableOnly: Boolean,
         customMenus: List<MenuItem> = emptyList(),
-        searchQuery: String = ""
+        searchQuery: String = "",
+        hasBudgetConfigured: Boolean = maxBudget > 0.0
     ): List<MenuItem> {
         val combined = customMenus + getAllMenus()
         val byCategory = when (category) {
@@ -279,7 +280,7 @@ object MenuDataProvider {
                     getCategoryLabel(it.category).contains(query, ignoreCase = true)
             }
         }
-        return if (affordableOnly && maxBudget > 0) {
+        return if (affordableOnly && hasBudgetConfigured) {
             byQuery.filter { it.price <= maxBudget }.sortedBy { it.price }
         } else {
             byQuery.sortedBy { it.price }

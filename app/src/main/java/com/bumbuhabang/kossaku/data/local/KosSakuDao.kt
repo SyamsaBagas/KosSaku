@@ -97,6 +97,22 @@ interface KosSakuDao {
 
     @Query("SELECT * FROM custom_menu_items ORDER BY createdAt DESC")
     fun getAllCustomMenus(): LiveData<List<CustomMenuItem>>
+
+    // === Reset All Financial Data ===
+    @Query("SELECT imagePath FROM transactions WHERE imagePath IS NOT NULL AND imagePath != ''")
+    suspend fun getAllTransactionImagePaths(): List<String>
+
+    @Query("DELETE FROM transactions")
+    suspend fun deleteAllTransactions()
+
+    @Query("DELETE FROM monthly_budget")
+    suspend fun deleteAllBudgets()
+
+    @Query("DELETE FROM savings_targets")
+    suspend fun deleteAllTargets()
+
+    @Query("DELETE FROM custom_menu_items")
+    suspend fun deleteAllCustomMenus()
 }
 
 data class CategoryTotal(

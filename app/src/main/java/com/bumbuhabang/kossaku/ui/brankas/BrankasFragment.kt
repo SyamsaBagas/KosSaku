@@ -9,9 +9,12 @@ import android.widget.Toast
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import com.bumbuhabang.kossaku.R
 import com.bumbuhabang.kossaku.databinding.FragmentBrankasBinding
+import com.bumbuhabang.kossaku.ui.PageTransitionNavigator
 import com.bumbuhabang.kossaku.ui.UiDraftViewModel
+import com.bumbuhabang.kossaku.ui.UiMotion
 import com.bumbuhabang.kossaku.ui.dashboard.DashboardViewModel
 import com.bumbuhabang.kossaku.ui.target.TargetViewModel
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
@@ -27,6 +30,7 @@ class BrankasFragment : Fragment() {
     private var activeDialog: android.app.Dialog? = null
     private var captureActiveDialogDraft: (() -> Unit)? = null
     private var isDismissingForConfigChange: Boolean = false
+    private var lastBrankasLockedState: Boolean? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -39,6 +43,12 @@ class BrankasFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        UiMotion.attachPressBounce(
+            binding.tileBrankasToggle,
+            binding.tileBrankasEdit,
+            binding.tileBrankasMove,
+            binding.btnBrankasGoSetup
+        )
         observeData()
 
         binding.btnToggleLock.setOnClickListener { handleToggleLock() }
@@ -47,12 +57,17 @@ class BrankasFragment : Fragment() {
         binding.tileBrankasEdit.setOnClickListener { showEditBrankasDialog() }
         binding.btnMoveToTarget.setOnClickListener { handleMoveToTarget() }
         binding.tileBrankasMove.setOnClickListener { handleMoveToTarget() }
+        binding.btnBrankasGoSetup.setOnClickListener {
+            uiDraftViewModel.pendingOpenSetupBudget = true
+            PageTransitionNavigator.navigateToTab(findNavController(), R.id.nav_dashboard)
+        }
     }
 
     private fun observeData() {
         dashboardViewModel.latestBudget.observe(viewLifecycleOwner) { budget ->
             if (budget != null) {
-                binding.tvBrankasAmount.text = CurrencyFormatter.format(budget.brankasAmount)
+                binding.cardBrankasNeedSetup.visibility = View.GONE
+                UiMotion.animateCurrencyText(binding.tvBrankasAmount, budget.brankasAmount)
                 binding.tvFixedCostAmount.text =
                     "Biaya Tetap: ${CurrencyFormatter.format(budget.fixedCostAmount)}"
 
@@ -63,6 +78,10 @@ class BrankasFragment : Fragment() {
                     "Belum ada dana di brankas"
                 }
 
+                val lockChanged = lastBrankasLockedState != null &&
+                    lastBrankasLockedState != budget.isBrankasLocked
+                lastBrankasLockedState = budget.isBrankasLocked
+
                 if (budget.isBrankasLocked) {
                     binding.ivLockIcon.setImageResource(R.drawable.ic_brankas)
                     binding.tvBrankasLockTitle.text = "Brankas\nterkunci"
@@ -71,6 +90,9 @@ class BrankasFragment : Fragment() {
                     binding.ivLockIcon.setImageResource(R.drawable.ic_lock_open)
                     binding.tvBrankasLockTitle.text = "Brankas\nterbuka"
                     binding.btnToggleLock.text = "Kunci Lagi"
+                }
+                if (lockChanged) {
+                    UiMotion.popIcon(binding.ivLockIcon)
                 }
 
                 val canMove = budget.brankasAmount > 0
@@ -83,8 +105,11 @@ class BrankasFragment : Fragment() {
                     showEditBrankasDialog(draft)
                 }
             } else {
+                lastBrankasLockedState = null
+                binding.cardBrankasNeedSetup.visibility = View.VISIBLE
                 binding.ivLockIcon.setImageResource(R.drawable.ic_brankas)
                 binding.tvBrankasLockTitle.text = "Brankas dana"
+                UiMotion.resetCurrencyTracking(binding.tvBrankasAmount)
                 binding.tvBrankasAmount.text = "Rp 0"
                 binding.tvFixedCostAmount.text = "Biaya Tetap: Rp 0"
                 binding.tvBrankasStatus.text = "Atur uang & siklus terlebih dahulu di Ringkasan"

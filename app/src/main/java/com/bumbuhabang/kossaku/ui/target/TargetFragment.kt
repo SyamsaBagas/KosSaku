@@ -13,10 +13,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.bumbuhabang.kossaku.R
 import com.bumbuhabang.kossaku.data.model.SavingsTarget
 import com.bumbuhabang.kossaku.databinding.FragmentTargetBinding
 import com.bumbuhabang.kossaku.ui.UiDraftViewModel
+import com.bumbuhabang.kossaku.ui.UiMotion
 import com.bumbuhabang.kossaku.ui.dashboard.DashboardViewModel
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
 import com.google.android.material.chip.ChipGroup
@@ -47,9 +49,25 @@ class TargetFragment : Fragment() {
         setupRecyclerView()
         observeData()
 
-        binding.fabAddTarget.isExtended = false
+        binding.fabAddTarget.isExtended = true
+        UiMotion.attachPressBounce(
+            binding.btnSaveDailyToTarget,
+            binding.fabAddTarget,
+            binding.btnEmptyAddTarget
+        )
         binding.fabAddTarget.setOnClickListener { showAddTargetDialog() }
+        binding.btnEmptyAddTarget.setOnClickListener { showAddTargetDialog() }
         binding.btnSaveDailyToTarget.setOnClickListener { showSaveDailyDialog() }
+
+        binding.rvTargets.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                if (dy > 8 && binding.fabAddTarget.isExtended) {
+                    binding.fabAddTarget.shrink()
+                } else if (dy < -8 && !binding.fabAddTarget.isExtended) {
+                    binding.fabAddTarget.extend()
+                }
+            }
+        })
 
         view.post { restorePendingTargetDialog() }
     }
@@ -58,7 +76,15 @@ class TargetFragment : Fragment() {
         if (!isAdded || _binding == null || activeDialog?.isShowing == true) return
         val addDraft = uiDraftViewModel.activeAddTargetDraft
         if (addDraft != null) {
-            showAddTargetDialog(addDraft)
+            val editingId = addDraft.editingTargetId
+            if (editingId != null) {
+                val target = targetViewModel.allTargets.value?.firstOrNull { it.id == editingId }
+                if (target != null) {
+                    showAddTargetDialog(editing = target, restoringDraft = addDraft)
+                }
+            } else {
+                showAddTargetDialog(editing = null, restoringDraft = addDraft)
+            }
             return
         }
         val savingDraft = uiDraftViewModel.activeAddSavingDraft
@@ -73,6 +99,7 @@ class TargetFragment : Fragment() {
     private fun setupRecyclerView() {
         targetAdapter = TargetAdapter(
             onAddSaving = { target -> showAddSavingDialog(target) },
+            onEdit = { target -> showAddTargetDialog(editing = target) },
             onDelete = { target ->
                 MaterialAlertDialogBuilder(requireContext())
                     .setTitle("Hapus Target")
@@ -94,7 +121,12 @@ class TargetFragment : Fragment() {
     private fun observeData() {
         targetViewModel.allTargets.observe(viewLifecycleOwner) { targets ->
             targetAdapter.submitList(targets)
-            updateAddTargetFabState(targets.isEmpty())
+            if (targets.isEmpty()) {
+                if (binding.fabAddTarget.isLaidOut) binding.fabAddTarget.extend()
+                else binding.fabAddTarget.isExtended = true
+            }
+            binding.layoutEmptyTargets.visibility =
+                if (targets.isEmpty()) View.VISIBLE else View.GONE
             binding.tvEmptyTargets.visibility =
                 if (targets.isEmpty()) View.VISIBLE else View.GONE
             binding.rvTargets.visibility =
@@ -115,18 +147,8 @@ class TargetFragment : Fragment() {
         }
 
         dashboardViewModel.remainingToday.observe(viewLifecycleOwner) { remaining ->
-            binding.tvDailyRemainingForTarget.text = CurrencyFormatter.format(remaining)
+            UiMotion.animateCurrencyText(binding.tvDailyRemainingForTarget, remaining)
             binding.btnSaveDailyToTarget.isEnabled = remaining > 0
-        }
-    }
-
-    private fun updateAddTargetFabState(isEmpty: Boolean) {
-        val fab = binding.fabAddTarget
-        if (fab.isLaidOut) {
-            if (isEmpty && !fab.isExtended) fab.extend()
-            else if (!isEmpty && fab.isExtended) fab.shrink()
-        } else {
-            fab.isExtended = isEmpty
         }
     }
 
@@ -161,18 +183,45 @@ class TargetFragment : Fragment() {
     }
 
     private fun showAddTargetDialog(
+        editing: SavingsTarget? = null,
         restoringDraft: UiDraftViewModel.AddTargetDraft? = null
     ) {
         val dialogView = LayoutInflater.from(requireContext())
             .inflate(R.layout.dialog_add_target, null)
 
+        val tvTitle = dialogView.findViewById<TextView>(R.id.tvDialogTargetTitle)
+        val tvSubtitle = dialogView.findViewById<TextView>(R.id.tvDialogTargetSubtitle)
         val etName = dialogView.findViewById<EditText>(R.id.etTargetName)
         val etAmount = dialogView.findViewById<EditText>(R.id.etTargetAmount)
+        val tilSaved = dialogView.findViewById<View>(R.id.tilTargetSavedAmount)
+        val etSaved = dialogView.findViewById<EditText>(R.id.etTargetSavedAmount)
         val chipGroup = dialogView.findViewById<ChipGroup>(R.id.chipGroupEmoji)
 
-        val draft = restoringDraft ?: UiDraftViewModel.AddTargetDraft()
+        val draft = restoringDraft ?: if (editing != null) {
+            UiDraftViewModel.AddTargetDraft(
+                editingTargetId = editing.id,
+                nameText = editing.name,
+                amountText = CurrencyFormatter.formatPlainNumber(editing.targetAmount),
+                savedAmountText = if (editing.savedAmount > 0.0) {
+                    CurrencyFormatter.formatPlainNumber(editing.savedAmount)
+                } else {
+                    "0"
+                },
+                selectedTag = editing.iconEmoji.ifBlank { "Elektronik" }
+            )
+        } else {
+            UiDraftViewModel.AddTargetDraft()
+        }
         uiDraftViewModel.activeAddTargetDraft = draft
         uiDraftViewModel.activeAddSavingDraft = null
+
+        if (editing != null) {
+            tvTitle.text = "Edit Target Tabungan"
+            tvSubtitle.text = "Perbarui nama barang, target nominal, atau saldo terkumpul"
+            tilSaved.visibility = View.VISIBLE
+        } else {
+            tilSaved.visibility = View.GONE
+        }
 
         var selectedTag = draft.selectedTag
 
@@ -181,6 +230,10 @@ class TargetFragment : Fragment() {
         if (draft.amountText.isNotEmpty()) {
             etAmount.setText(draft.amountText)
             etAmount.setSelection(draft.amountText.length)
+        }
+        if (editing != null && draft.savedAmountText.isNotEmpty()) {
+            etSaved.setText(draft.savedAmountText)
+            etSaved.setSelection(draft.savedAmountText.length)
         }
         val tagChipId = when (selectedTag) {
             "Audio" -> R.id.chipHeadset
@@ -194,6 +247,11 @@ class TargetFragment : Fragment() {
 
         CurrencyFormatter.attachThousandSeparator(etAmount) {
             draft.amountText = etAmount.text?.toString().orEmpty()
+        }
+        if (editing != null) {
+            CurrencyFormatter.attachThousandSeparator(etSaved) {
+                draft.savedAmountText = etSaved.text?.toString().orEmpty()
+            }
         }
         etName.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -217,15 +275,22 @@ class TargetFragment : Fragment() {
             }
         }
 
+        val positiveTextRes = R.string.simpan
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setView(dialogView)
-            .setPositiveButton(R.string.simpan) { _, _ ->
+            .setPositiveButton(positiveTextRes) { _, _ ->
                 val name = etName.text.toString().trim()
                 val amount = CurrencyFormatter.parsePlainNumber(etAmount.text?.toString()) ?: 0.0
 
                 if (name.isNotBlank() && amount > 0) {
-                    targetViewModel.addTarget(name, amount, selectedTag)
-                    Toast.makeText(requireContext(), "Target berhasil ditambahkan", Toast.LENGTH_SHORT).show()
+                    if (editing != null) {
+                        val savedVal = CurrencyFormatter.parsePlainNumber(etSaved.text?.toString()) ?: 0.0
+                        targetViewModel.updateTarget(editing, name, amount, savedVal, selectedTag)
+                        Toast.makeText(requireContext(), "Target berhasil diperbarui", Toast.LENGTH_SHORT).show()
+                    } else {
+                        targetViewModel.addTarget(name, amount, selectedTag)
+                        Toast.makeText(requireContext(), "Target berhasil ditambahkan", Toast.LENGTH_SHORT).show()
+                    }
                 } else {
                     Toast.makeText(requireContext(), "Isi nama dan target nominal dengan benar", Toast.LENGTH_SHORT).show()
                 }
@@ -236,6 +301,9 @@ class TargetFragment : Fragment() {
         captureActiveDialogDraft = {
             draft.nameText = etName.text?.toString().orEmpty()
             draft.amountText = etAmount.text?.toString().orEmpty()
+            if (editing != null) {
+                draft.savedAmountText = etSaved.text?.toString().orEmpty()
+            }
             draft.selectedTag = selectedTag
         }
         activeDialog = dialog

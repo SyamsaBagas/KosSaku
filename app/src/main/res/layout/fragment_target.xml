@@ -113,18 +113,43 @@
             android:clipToPadding="false"
             android:paddingBottom="@dimen/ks_nav_clearance_with_fab" />
 
-        <TextView
-            android:id="@+id/tvEmptyTargets"
+        <LinearLayout
+            android:id="@+id/layoutEmptyTargets"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
+            android:orientation="vertical"
             android:gravity="center"
-            android:text="Belum ada target tabungan.\nKetuk tombol + di kanan bawah untuk menambahkan."
-            android:textAlignment="center"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp"
-            android:lineSpacingExtra="3dp"
-            android:visibility="gone" />
+            android:paddingHorizontal="32dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvEmptyTargets"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Belum ada target tabungan.\nYuk buat barang impian atau dana tujuan pertamamu!"
+                android:textAlignment="center"
+                android:textColor="@color/text_secondary"
+                android:textSize="13.5sp"
+                android:lineSpacingExtra="3dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEmptyAddTarget"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_marginTop="14dp"
+                android:text="+ Buat Target Pertama"
+                android:textAllCaps="false"
+                android:fontFamily="@font/nunito_semibold"
+                android:textStyle="bold"
+                android:textSize="12.5sp"
+                android:textColor="@color/white"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                app:backgroundTint="@color/primary"
+                app:cornerRadius="999dp" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Floating Center Pitch-Black Capsule Button (Screenshot 1 Style) -->

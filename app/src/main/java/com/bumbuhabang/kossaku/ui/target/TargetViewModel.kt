@@ -30,6 +30,27 @@ class TargetViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun updateTarget(
+        target: SavingsTarget,
+        name: String,
+        targetAmount: Double,
+        savedAmount: Double,
+        emoji: String
+    ) {
+        viewModelScope.launch {
+            val safeSaved = savedAmount.coerceAtLeast(0.0)
+            repository.updateTarget(
+                target.copy(
+                    name = name,
+                    targetAmount = targetAmount,
+                    savedAmount = safeSaved,
+                    iconEmoji = emoji,
+                    isCompleted = safeSaved >= targetAmount
+                )
+            )
+        }
+    }
+
     fun addSaving(target: SavingsTarget, amount: Double, deductFromDailyBudget: Boolean = false) {
         viewModelScope.launch {
             val newSaved = target.savedAmount + amount

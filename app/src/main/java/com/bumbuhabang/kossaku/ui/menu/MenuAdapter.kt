@@ -10,6 +10,7 @@ import coil.dispose
 import coil.load
 import com.bumbuhabang.kossaku.data.model.MenuItem
 import com.bumbuhabang.kossaku.databinding.ItemMenuBinding
+import com.bumbuhabang.kossaku.ui.UiMotion
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
 import com.bumbuhabang.kossaku.util.MenuDataProvider
 
@@ -18,15 +19,27 @@ class MenuAdapter(
     private val onDeleteCustomMenu: (MenuItem) -> Unit = {}
 ) : ListAdapter<MenuItem, MenuAdapter.ViewHolder>(DiffCallback) {
 
+    private var lastAnimatedPosition = -1
+
+    override fun submitList(list: List<MenuItem>?) {
+        lastAnimatedPosition = -1
+        super.submitList(list)
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemMenuBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
+        UiMotion.attachPressBounce(binding.btnLogMenu, binding.btnDeleteCustomMenu, pressedScale = 0.94f)
         return ViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(getItem(position))
+        if (position > lastAnimatedPosition && position < 8) {
+            lastAnimatedPosition = position
+            UiMotion.animateListItemEntrance(holder.itemView, position)
+        }
     }
 
     inner class ViewHolder(

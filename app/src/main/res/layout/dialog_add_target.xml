@@ -13,6 +13,7 @@
     android:padding="24dp">
 
     <TextView
+        android:id="@+id/tvDialogTargetTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/tambah_target"
@@ -22,6 +23,7 @@
         android:layout_marginBottom="4dp" />
 
     <TextView
+        android:id="@+id/tvDialogTargetSubtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Tentukan barang kebutuhan dan target nominalnya"
@@ -61,6 +63,29 @@
         app:boxCornerRadiusBottomEnd="12dp">
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etTargetAmount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:fontFamily="@font/nunito_semibold"
+            android:textColor="@color/on_surface" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilTargetSavedAmount"
+        style="@style/Widget.KosSaku.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:hint="Tabungan terkumpul saat ini"
+        android:visibility="gone"
+        app:prefixText="Rp "
+        app:prefixTextColor="@color/text_secondary"
+        app:boxCornerRadiusTopStart="12dp"
+        app:boxCornerRadiusTopEnd="12dp"
+        app:boxCornerRadiusBottomStart="12dp"
+        app:boxCornerRadiusBottomEnd="12dp">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etTargetSavedAmount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="number"

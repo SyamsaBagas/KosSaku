@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="tag_ui_motion_value_animator" type="id" />
+    <item name="tag_ui_motion_last_amount" type="id" />
+    <item name="tag_ui_motion_pulse_animator" type="id" />
+    <item name="tag_ui_motion_press_attached" type="id" />
+</resources>

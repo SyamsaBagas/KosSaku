@@ -46,6 +46,7 @@ import com.bumbuhabang.kossaku.databinding.FragmentDashboardBinding
 import com.bumbuhabang.kossaku.databinding.ItemCategoryBreakdownBinding
 import com.bumbuhabang.kossaku.ui.PageTransitionNavigator
 import com.bumbuhabang.kossaku.ui.UiDraftViewModel
+import com.bumbuhabang.kossaku.ui.UiMotion
 import com.bumbuhabang.kossaku.ui.transaction.TransactionAdapter
 import com.bumbuhabang.kossaku.util.AppPreferences
 import com.bumbuhabang.kossaku.util.BudgetCalculator
@@ -227,11 +228,48 @@ class DashboardFragment : Fragment() {
         renderProfileHeader()
         updateReminderIconState()
         updateBalanceVisibilityIcon()
-        binding.fabAddExpense.isExtended = false
+        binding.fabAddExpense.isExtended = true
+        setupScrollAwareFab()
+        setupInteractiveAnimations()
         switchDashboardTab(currentDashboardTab, animateTransition = false)
         observeData()
         setupClickListeners()
         view.post { restorePendingDashboardDialog() }
+    }
+
+    private fun setupScrollAwareFab() {
+        binding.scrollWondrHome.setOnScrollChangeListener(
+            androidx.core.widget.NestedScrollView.OnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
+                val dy = scrollY - oldScrollY
+                if (dy > 10 && scrollY > 36 && binding.fabAddExpense.isExtended) {
+                    binding.fabAddExpense.shrink()
+                } else if ((dy < -10 || scrollY <= 24) && !binding.fabAddExpense.isExtended) {
+                    binding.fabAddExpense.extend()
+                }
+            }
+        )
+    }
+
+    private fun setupInteractiveAnimations() {
+        UiMotion.attachPressBounce(
+            binding.cardStatusHero,
+            binding.btnHeroSetupCta,
+            binding.tvQuickEditBudget,
+            binding.pillTopAllowance,
+            binding.btnQuickActionExpense,
+            binding.btnQuickActionIncome,
+            binding.cardPortfolioBrankas,
+            binding.cardDashedCycleInfo,
+            binding.btnQuickAddIncome,
+            binding.btnHeaderReminderGroup,
+            binding.layoutProfileGreeting,
+            binding.rowOnboardStep1,
+            binding.rowOnboardStep2,
+            binding.rowOnboardStep3,
+            binding.btnEmptyInsightAction,
+            binding.btnEmptyHistoryAction,
+            binding.fabAddExpense
+        )
     }
 
     private fun renderProfileHeader() {
@@ -298,6 +336,15 @@ class DashboardFragment : Fragment() {
             tab.ordinal,
             animate = binding.segmentedDashboardTabs.isLaidOut
         )
+
+        if (tab == DashboardTab.INSIGHT) {
+            binding.barChartDailyExpense.post {
+                if (_binding != null) binding.barChartDailyExpense.playEntranceAnimation()
+            }
+            binding.donutCategoryChart.post {
+                if (_binding != null) binding.donutCategoryChart.playEntranceAnimation()
+            }
+        }
     }
 
     private fun setupWalletScrollDots() {
@@ -327,6 +374,7 @@ class DashboardFragment : Fragment() {
             .putBoolean(KEY_BALANCE_MASKED, isBalanceMasked)
             .apply()
         updateBalanceVisibilityIcon()
+        UiMotion.popIcon(binding.btnToggleBalanceVisibility)
         renderSisaUangText()
     }
 
@@ -338,10 +386,12 @@ class DashboardFragment : Fragment() {
 
     private fun renderSisaUangText() {
         if (isBalanceMasked) {
+            UiMotion.resetCurrencyTracking(binding.tvSisaUang)
             binding.tvSisaUang.text = "Rp********"
         } else if (viewModel.latestBudget.value != null) {
-            binding.tvSisaUang.text = CurrencyFormatter.format(viewModel.sisaUang.value ?: 0.0)
+            UiMotion.animateCurrencyText(binding.tvSisaUang, viewModel.sisaUang.value ?: 0.0)
         } else {
+            UiMotion.resetCurrencyTracking(binding.tvSisaUang)
             binding.tvSisaUang.text = "Rp 0"
         }
     }
@@ -387,8 +437,6 @@ class DashboardFragment : Fragment() {
             renderFilteredTransactions()
         }
 
-        binding.tvQuickEditBudget.paintFlags =
-            binding.tvQuickEditBudget.paintFlags or Paint.UNDERLINE_TEXT_FLAG
         binding.tvToggleShowAll.paintFlags =
             binding.tvToggleShowAll.paintFlags or Paint.UNDERLINE_TEXT_FLAG
 
@@ -444,12 +492,19 @@ class DashboardFragment : Fragment() {
         }
 
         transactionAdapter.submitTransactions(displayList)
-        binding.rvRecentTransactions.visibility = if (displayList.isEmpty()) View.GONE else View.VISIBLE
-        binding.tvEmptyState.visibility = if (displayList.isEmpty()) View.VISIBLE else View.GONE
+        val isEmpty = displayList.isEmpty()
+        binding.rvRecentTransactions.visibility = if (isEmpty) View.GONE else View.VISIBLE
+        binding.tvEmptyState.visibility = if (isEmpty) View.VISIBLE else View.GONE
+        binding.btnEmptyHistoryAction.visibility = if (isEmpty) View.VISIBLE else View.GONE
         binding.tvEmptyState.text = if (!hasAny) {
             getString(R.string.belum_ada_data)
         } else {
             "Tidak ada transaksi yang cocok dengan filter."
+        }
+        binding.btnEmptyHistoryAction.text = if (!hasAny) {
+            "+ Catat Transaksi Pertama"
+        } else {
+            "Reset Filter & Pencarian"
         }
     }
 
@@ -475,7 +530,7 @@ class DashboardFragment : Fragment() {
         }
 
         binding.cardCategoryBreakdown.visibility = View.VISIBLE
-        binding.tvDonutTotalValue.text = CurrencyFormatter.format(total)
+        UiMotion.animateCurrencyText(binding.tvDonutTotalValue, total)
 
         val topItems = items.take(6)
         val topFirst = topItems.first()
@@ -496,8 +551,11 @@ class DashboardFragment : Fragment() {
             rowBinding.viewCategoryColorDot.backgroundTintList = ColorStateList.valueOf(dotColor)
             rowBinding.tvBreakdownCategory.text = TransactionAdapter.getCategoryLabel(cat.category)
             rowBinding.tvBreakdownValue.text = "${CurrencyFormatter.format(cat.total)} · $pct%"
-            rowBinding.progressBreakdown.progress = pct
+            rowBinding.progressBreakdown.progress = 0
             container.addView(rowBinding.root)
+            rowBinding.progressBreakdown.post {
+                UiMotion.animateProgress(rowBinding.progressBreakdown, pct)
+            }
         }
         updateInsightEmptyVisibility()
     }
@@ -553,6 +611,64 @@ class DashboardFragment : Fragment() {
         val showEmpty = binding.cardCategoryBreakdown.visibility != View.VISIBLE &&
             binding.cardDailyTrend.visibility != View.VISIBLE
         binding.tvInsightEmpty.visibility = if (showEmpty) View.VISIBLE else View.GONE
+        binding.btnEmptyInsightAction.visibility = if (showEmpty) View.VISIBLE else View.GONE
+        val hasBudget = viewModel.latestBudget.value != null
+        binding.btnEmptyInsightAction.text = if (hasBudget) {
+            "+ Catat Pengeluaran Pertama"
+        } else {
+            "Atur Uang Saku Dulu"
+        }
+    }
+
+    private fun renderOnboardingGuide() {
+        val ctx = context ?: return
+        val dismissed = AppPreferences.isOnboardingDismissed(ctx)
+        val hasBudget = viewModel.latestBudget.value != null
+        val hasTx = allTransactionsCache.isNotEmpty()
+
+        if (dismissed || (hasBudget && hasTx)) {
+            if (binding.cardOnboardingGuide.visibility == View.VISIBLE && binding.root.isLaidOut) {
+                TransitionManager.beginDelayedTransition(binding.layoutModeTransaksi)
+            }
+            binding.cardOnboardingGuide.visibility = View.GONE
+            return
+        }
+
+        binding.cardOnboardingGuide.visibility = View.VISIBLE
+        val doneCount = (if (hasBudget) 1 else 0) + (if (hasTx) 1 else 0)
+        binding.tvOnboardingProgress.text = "$doneCount/2 langkah utama selesai"
+
+        if (hasBudget) {
+            binding.tvStep1Badge.text = "✓"
+            binding.tvStep1Badge.setBackgroundResource(R.drawable.bg_round_button)
+            binding.tvStep1Badge.setTextColor(ContextCompat.getColor(ctx, R.color.white))
+            binding.tvStep1Sub.text = "Uang saku & siklus sudah diatur"
+            binding.tvStep1Action.text = "Ubah ›"
+        } else {
+            binding.tvStep1Badge.text = "1"
+            binding.tvStep1Badge.setBackgroundResource(R.drawable.bg_wondr_promo_lime_pill)
+            binding.tvStep1Badge.setTextColor(ContextCompat.getColor(ctx, R.color.ks_on_sun))
+            binding.tvStep1Sub.text = "Ketuk di sini agar jatah harianmu otomatis dihitung"
+            binding.tvStep1Action.text = "Mulai ›"
+        }
+
+        if (hasTx) {
+            binding.tvStep2Badge.text = "✓"
+            binding.tvStep2Badge.setBackgroundResource(R.drawable.bg_round_button)
+            binding.tvStep2Badge.setTextColor(ContextCompat.getColor(ctx, R.color.white))
+            binding.tvStep2Sub.text = "Transaksi pertamamu sudah tercatat"
+            binding.tvStep2Action.text = "Tambah ›"
+        } else {
+            binding.tvStep2Badge.text = "2"
+            binding.tvStep2Badge.setBackgroundResource(
+                if (hasBudget) R.drawable.bg_wondr_promo_lime_pill else R.drawable.bg_wondr_circle_icon
+            )
+            binding.tvStep2Badge.setTextColor(
+                ContextCompat.getColor(ctx, if (hasBudget) R.color.ks_on_sun else R.color.on_surface)
+            )
+            binding.tvStep2Sub.text = "Catat makan/jajan atau pemasukan tambahan"
+            binding.tvStep2Action.text = "Catat ›"
+        }
     }
 
     private fun formatCompactAmount(amount: Double): String {
@@ -617,7 +733,9 @@ class DashboardFragment : Fragment() {
     private fun observeData() {
         viewModel.latestBudget.observe(viewLifecycleOwner) { budget ->
             if (budget != null) {
-                binding.tvBrankasInfo.text = CurrencyFormatter.format(budget.brankasAmount)
+                UiMotion.stopGentlePulse(binding.btnHeroSetupCta)
+                binding.btnHeroSetupCta.visibility = View.GONE
+                UiMotion.animateCurrencyText(binding.tvBrankasInfo, budget.brankasAmount)
                 binding.tvSpentCycleLabel.text = CycleType.expensePeriodTitle(budget.cycleType)
 
                 val cycleLabel = CycleType.label(budget.cycleType, budget.cycleIntervalDays)
@@ -636,12 +754,23 @@ class DashboardFragment : Fragment() {
                 binding.tvEstimasiBertahan.text = "Ketuk untuk atur uang saku"
                 binding.tvStatusAdvice.text = getString(R.string.belum_atur_budget)
                 renderSisaUangText()
+                UiMotion.resetCurrencyTracking(binding.tvJatahHarian)
+                UiMotion.resetCurrencyTracking(binding.tvHeroSurplus)
+                UiMotion.resetCurrencyTracking(binding.tvBrankasInfo)
                 binding.tvJatahHarian.text = "Rp 0"
                 binding.tvHariKiriman.text = "Atur saku"
                 binding.tvHeroSurplus.text = "Rp 0"
                 binding.tvBrankasInfo.text = "Rp 0"
                 binding.tvSpentCycleLabel.text = getString(R.string.total_pengeluaran)
+                binding.btnHeroSetupCta.visibility = View.VISIBLE
+                binding.btnHeroSetupCta.post {
+                    if (_binding != null && viewModel.latestBudget.value == null) {
+                        UiMotion.startGentlePulse(binding.btnHeroSetupCta)
+                    }
+                }
             }
+            renderOnboardingGuide()
+            updateInsightEmptyVisibility()
             renderIncomeCycleInfo(viewModel.incomeCycle.value ?: 0.0)
         }
 
@@ -655,7 +784,7 @@ class DashboardFragment : Fragment() {
 
         viewModel.jatahHarian.observe(viewLifecycleOwner) {
             if (viewModel.latestBudget.value != null) {
-                binding.tvJatahHarian.text = CurrencyFormatter.format(it)
+                UiMotion.animateCurrencyText(binding.tvJatahHarian, it)
             }
             renderDailyTrendChart()
         }
@@ -685,7 +814,7 @@ class DashboardFragment : Fragment() {
         }
 
         viewModel.spentMonth.observe(viewLifecycleOwner) {
-            binding.tvSpentMonth.text = CurrencyFormatter.format(it)
+            UiMotion.animateCurrencyText(binding.tvSpentMonth, it)
         }
 
         viewModel.incomeCycle.observe(viewLifecycleOwner) { income ->
@@ -704,7 +833,11 @@ class DashboardFragment : Fragment() {
 
         viewModel.allTransactions.observe(viewLifecycleOwner) { transactions ->
             allTransactionsCache = transactions
-            updateAddExpenseFabState(transactions.isEmpty())
+            if (transactions.isEmpty() && binding.scrollWondrHome.scrollY <= 24) {
+                if (binding.fabAddExpense.isLaidOut) binding.fabAddExpense.extend()
+                else binding.fabAddExpense.isExtended = true
+            }
+            renderOnboardingGuide()
             renderFilteredTransactions()
             renderDailyTrendChart()
             viewModel.latestBudget.value?.let { viewModel.calculateFinancials(it) }
@@ -720,16 +853,6 @@ class DashboardFragment : Fragment() {
             } else if (leftoverDialog?.isShowing != true) {
                 showLeftoverDialog(offer)
             }
-        }
-    }
-
-    private fun updateAddExpenseFabState(isEmpty: Boolean) {
-        val fab = binding.fabAddExpense
-        if (fab.isLaidOut) {
-            if (isEmpty && !fab.isExtended) fab.extend()
-            else if (!isEmpty && fab.isExtended) fab.shrink()
-        } else {
-            fab.isExtended = isEmpty
         }
     }
 
@@ -817,10 +940,11 @@ class DashboardFragment : Fragment() {
 
     private fun updateTodayAllowanceCard(remaining: Double) {
         if (viewModel.latestBudget.value == null) {
+            UiMotion.resetCurrencyTracking(binding.tvHeroSurplus)
             binding.tvHeroSurplus.text = "Rp 0"
             return
         }
-        binding.tvHeroSurplus.text = CurrencyFormatter.format(remaining)
+        UiMotion.animateCurrencyText(binding.tvHeroSurplus, remaining)
     }
 
     private fun updateStatusCard(status: FinancialStatus) {
@@ -858,15 +982,48 @@ class DashboardFragment : Fragment() {
 
     private fun setupClickListeners() {
         binding.fabAddExpense.setOnClickListener { showAddTransactionDialog(null) }
+        binding.btnQuickActionExpense.setOnClickListener {
+            showAddTransactionDialog(editing = null, defaultIsExpense = true)
+        }
+        binding.btnQuickActionIncome.setOnClickListener {
+            showAddTransactionDialog(editing = null, defaultIsExpense = false)
+        }
         binding.btnQuickAddIncome.setOnClickListener {
             showAddTransactionDialog(editing = null, defaultIsExpense = false)
         }
         binding.cardStatusHero.setOnClickListener { showSetupBudgetDialog() }
+        binding.btnHeroSetupCta.setOnClickListener { showSetupBudgetDialog() }
         binding.cardDashedCycleInfo.setOnClickListener { showSetupBudgetDialog() }
         binding.pillTopAllowance.setOnClickListener { showSetupBudgetDialog() }
         binding.layoutProfileGreeting.setOnClickListener { showSettingsDialog() }
         binding.tvQuickEditBudget.setOnClickListener { showSetupBudgetDialog() }
         binding.btnToggleBalanceVisibility.setOnClickListener { toggleBalanceMasked() }
+
+        binding.rowOnboardStep1.setOnClickListener { showSetupBudgetDialog() }
+        binding.rowOnboardStep2.setOnClickListener { showAddTransactionDialog(null) }
+        binding.rowOnboardStep3.setOnClickListener {
+            navigateToTopLevelTab(R.id.nav_menu)
+        }
+        binding.btnDismissOnboarding.setOnClickListener {
+            AppPreferences.setOnboardingDismissed(requireContext(), true)
+            renderOnboardingGuide()
+        }
+
+        binding.btnEmptyInsightAction.setOnClickListener {
+            if (viewModel.latestBudget.value == null) {
+                showSetupBudgetDialog()
+            } else {
+                showAddTransactionDialog(editing = null, defaultIsExpense = true)
+            }
+        }
+        binding.btnEmptyHistoryAction.setOnClickListener {
+            if (allTransactionsCache.isEmpty()) {
+                showAddTransactionDialog(null)
+            } else {
+                binding.etSearchTransactions.setText("")
+                binding.chipGroupTxFilter.check(R.id.chipFilterAll)
+            }
+        }
 
         binding.cardPortfolioBrankas.setOnClickListener {
             navigateToTopLevelTab(R.id.nav_brankas)
@@ -940,6 +1097,7 @@ class DashboardFragment : Fragment() {
                 .setNeutralButton("Matikan") { _, _ ->
                     ReminderScheduler.disableDailyReminder(ctx)
                     updateReminderIconState()
+                    UiMotion.popIcon(binding.btnHeaderReminderGroup)
                     Toast.makeText(ctx, "Pengingat harian dimatikan", Toast.LENGTH_SHORT).show()
                 }
         } else {
@@ -984,6 +1142,7 @@ class DashboardFragment : Fragment() {
         val ctx = requireContext()
         ReminderScheduler.enableDailyReminder(ctx, hour, minute)
         updateReminderIconState()
+        UiMotion.popIcon(binding.btnHeaderReminderGroup)
         val label = ReminderScheduler.formatTime(hour, minute)
         Toast.makeText(ctx, "Pengingat harian disetel pukul $label", Toast.LENGTH_SHORT).show()
     }
@@ -1029,6 +1188,12 @@ class DashboardFragment : Fragment() {
 
     private fun restorePendingDashboardDialog() {
         if (!isAdded || _binding == null || activeDialog?.isShowing == true) return
+        if (uiDraftViewModel.pendingOpenSetupBudget) {
+            uiDraftViewModel.pendingOpenSetupBudget = false
+            switchDashboardTab(DashboardTab.TRANSAKSI, animateTransition = false)
+            showSetupBudgetDialog()
+            return
+        }
         when (val draft = uiDraftViewModel.activeDashboardDialog) {
             is UiDraftViewModel.DashboardDialogDraft.Settings -> showSettingsDialog(draft)
             is UiDraftViewModel.DashboardDialogDraft.SetupBudget -> showSetupBudgetDialog(draft)
@@ -1192,6 +1357,40 @@ class DashboardFragment : Fragment() {
         sheetBinding.rowSettingsReport.setOnClickListener {
             sheet.dismiss()
             showExportReportDialog()
+        }
+
+        sheetBinding.rowSettingsResetData.setOnClickListener {
+            MaterialAlertDialogBuilder(ctx)
+                .setTitle("Reset Data Saku?")
+                .setMessage(
+                    "Semua pengaturan uang saku, riwayat transaksi, brankas, target tabungan, dan menu custom akan dikosongkan ke Rp 0 (kondisi awal pengguna baru).\n\nNama profil dan pilihan tema tetap tersimpan."
+                )
+                .setNegativeButton(R.string.batal, null)
+                .setPositiveButton("Ya, Reset ke Awal") { _, _ ->
+                    AppPreferences.setOnboardingDismissed(ctx, false)
+                    uiDraftViewModel.txFilter = "all"
+                    uiDraftViewModel.txSearchQuery = ""
+                    uiDraftViewModel.isTxSearchVisible = false
+                    selectedTxFilter = "all"
+                    txSearchQuery = ""
+                    binding.etSearchTransactions.setText("")
+                    binding.chipGroupTxFilter.check(R.id.chipFilterAll)
+                    binding.layoutHistorySearchBox.visibility = View.GONE
+
+                    viewModel.resetAllFinancialData {
+                        if (isAdded && _binding != null) {
+                            switchDashboardTab(DashboardTab.TRANSAKSI, animateTransition = true)
+                            renderOnboardingGuide()
+                            Toast.makeText(
+                                requireContext(),
+                                "Data berhasil direset ke awal (Rp 0)",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                    sheet.dismiss()
+                }
+                .show()
         }
 
         sheetBinding.btnCloseSettings.setOnClickListener { sheet.dismiss() }
@@ -1452,6 +1651,7 @@ class DashboardFragment : Fragment() {
 
         sheetBinding.btnCloseExpenseSheet.setOnClickListener { sheet.dismiss() }
         sheetBinding.btnCancelExpense.setOnClickListener { sheet.dismiss() }
+        UiMotion.attachPressBounce(sheetBinding.btnSaveExpense, sheetBinding.btnCancelExpense)
 
         sheetBinding.btnSaveExpense.setOnClickListener {
             val amount = CurrencyFormatter.parsePlainNumber(sheetBinding.etAmount.text?.toString()) ?: 0.0
@@ -1650,7 +1850,7 @@ class DashboardFragment : Fragment() {
                 1
             },
             pickedCustomDateMillis = defaultPickedDate,
-            expandedCategoryName = null,
+            expandedCategoryName = if (existing == null) SheetCategory.SCHEDULE.name else null,
             budgetText = existing?.let { CurrencyFormatter.formatPlainNumber(it.totalBudget) }.orEmpty(),
             currentBalanceText = existing?.let {
                 CurrencyFormatter.formatPlainNumber(viewModel.liveTotalMoney.value ?: it.currentBalance)
@@ -1695,20 +1895,35 @@ class DashboardFragment : Fragment() {
             val isCurrent = target == SheetCategory.CURRENT
             val isProtected = target == SheetCategory.PROTECTED
 
+            fun rotateArrow(arrow: android.widget.TextView, expanded: Boolean) {
+                arrow.text = "▸"
+                val targetAngle = if (expanded) 90f else 0f
+                if (animate && arrow.isLaidOut) {
+                    arrow.animate()
+                        .rotation(targetAngle)
+                        .setDuration(200L)
+                        .setInterpolator(UiMotion.sleekEaseOut)
+                        .start()
+                } else {
+                    arrow.animate().cancel()
+                    arrow.rotation = targetAngle
+                }
+            }
+
             sheetBinding.bodyCatSchedule.visibility = if (isSchedule) View.VISIBLE else View.GONE
-            sheetBinding.tvArrowSchedule.text = if (isSchedule) "▾" else "▸"
+            rotateArrow(sheetBinding.tvArrowSchedule, isSchedule)
             sheetBinding.cardCatSchedule.strokeColor = if (isSchedule) colorPrimary else colorBorderSoft
 
             sheetBinding.bodyCatBudget.visibility = if (isBudget) View.VISIBLE else View.GONE
-            sheetBinding.tvArrowBudget.text = if (isBudget) "▾" else "▸"
+            rotateArrow(sheetBinding.tvArrowBudget, isBudget)
             sheetBinding.cardCatBudget.strokeColor = if (isBudget) colorPrimary else colorBorderSoft
 
             sheetBinding.bodyCatCurrent.visibility = if (isCurrent) View.VISIBLE else View.GONE
-            sheetBinding.tvArrowCurrent.text = if (isCurrent) "▾" else "▸"
+            rotateArrow(sheetBinding.tvArrowCurrent, isCurrent)
             sheetBinding.cardCatCurrent.strokeColor = if (isCurrent) colorAccent else colorBorderSoft
 
             sheetBinding.bodyCatProtected.visibility = if (isProtected) View.VISIBLE else View.GONE
-            sheetBinding.tvArrowProtected.text = if (isProtected) "▾" else "▸"
+            rotateArrow(sheetBinding.tvArrowProtected, isProtected)
             sheetBinding.cardCatProtected.strokeColor = if (isProtected) colorPrimary else colorBorderSoft
         }
 
@@ -1836,22 +2051,22 @@ class DashboardFragment : Fragment() {
 
             when (selectedCycleType) {
                 CycleType.BULANAN -> {
-                    sheetBinding.tvPeriodicBudgetLabel.text = "Uang Kiriman Bulanan"
+                    sheetBinding.tvPeriodicBudgetLabel.text = "2. Uang Kiriman Bulanan"
                     sheetBinding.tvPeriodicBudgetSub.text = "Nominal rutin yang diterima setiap bulan"
                     sheetBinding.tilBudget.hint = "Nominal kiriman bulanan"
                 }
                 CycleType.DUA_MINGGUAN -> {
-                    sheetBinding.tvPeriodicBudgetLabel.text = "Uang Kiriman 2 Mingguan"
+                    sheetBinding.tvPeriodicBudgetLabel.text = "2. Uang Kiriman 2 Mingguan"
                     sheetBinding.tvPeriodicBudgetSub.text = "Nominal rutin yang diterima tiap 2 minggu"
                     sheetBinding.tilBudget.hint = "Nominal kiriman 2 mingguan"
                 }
                 CycleType.MINGGUAN -> {
-                    sheetBinding.tvPeriodicBudgetLabel.text = "Uang Kiriman Mingguan"
+                    sheetBinding.tvPeriodicBudgetLabel.text = "2. Uang Kiriman Mingguan"
                     sheetBinding.tvPeriodicBudgetSub.text = "Nominal rutin yang diterima setiap minggu"
                     sheetBinding.tilBudget.hint = "Nominal kiriman mingguan"
                 }
                 else -> {
-                    sheetBinding.tvPeriodicBudgetLabel.text = "Jumlah Uang Kiriman"
+                    sheetBinding.tvPeriodicBudgetLabel.text = "2. Jumlah Uang Kiriman"
                     sheetBinding.tvPeriodicBudgetSub.text = "Nominal rutin yang diterima setiap siklus"
                     sheetBinding.tilBudget.hint = "Nominal kiriman per siklus"
                 }
@@ -1936,6 +2151,25 @@ class DashboardFragment : Fragment() {
         sheetBinding.headerCatBudget.setOnClickListener { toggleCategory(SheetCategory.BUDGET) }
         sheetBinding.headerCatCurrent.setOnClickListener { toggleCategory(SheetCategory.CURRENT) }
         sheetBinding.headerCatProtected.setOnClickListener { toggleCategory(SheetCategory.PROTECTED) }
+
+        sheetBinding.btnNextFromSchedule.setOnClickListener {
+            setExpandedCategory(SheetCategory.BUDGET, animate = true)
+            sheetBinding.etBudget.post { sheetBinding.etBudget.requestFocus() }
+        }
+        sheetBinding.btnNextFromBudget.setOnClickListener {
+            setExpandedCategory(SheetCategory.CURRENT, animate = true)
+        }
+        sheetBinding.btnNextFromCurrent.setOnClickListener {
+            setExpandedCategory(SheetCategory.PROTECTED, animate = true)
+        }
+        UiMotion.attachPressBounce(
+            sheetBinding.btnNextFromSchedule,
+            sheetBinding.btnNextFromBudget,
+            sheetBinding.btnNextFromCurrent,
+            sheetBinding.btnSameAsBudget,
+            sheetBinding.btnSaveBudget,
+            sheetBinding.btnCancelBudget
+        )
 
         sheetBinding.chipGroupCycle.setOnCheckedStateChangeListener { _, checkedIds ->
             if (checkedIds.isNotEmpty()) {
@@ -2207,6 +2441,7 @@ class DashboardFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        UiMotion.stopGentlePulse(_binding?.btnHeroSetupCta)
         if (activeDialog?.isShowing == true) {
             captureActiveDialogDraft?.invoke()
             isDismissingForConfigChange = true

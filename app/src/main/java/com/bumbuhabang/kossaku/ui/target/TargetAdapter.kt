@@ -12,22 +12,42 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumbuhabang.kossaku.R
 import com.bumbuhabang.kossaku.data.model.SavingsTarget
 import com.bumbuhabang.kossaku.databinding.ItemTargetBinding
+import com.bumbuhabang.kossaku.ui.UiMotion
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
 
 class TargetAdapter(
     private val onAddSaving: (SavingsTarget) -> Unit,
+    private val onEdit: (SavingsTarget) -> Unit,
     private val onDelete: (SavingsTarget) -> Unit
 ) : ListAdapter<SavingsTarget, TargetAdapter.ViewHolder>(DiffCallback) {
+
+    private var lastAnimatedPosition = -1
+
+    override fun submitList(list: List<SavingsTarget>?) {
+        lastAnimatedPosition = -1
+        super.submitList(list)
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemTargetBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
+        )
+        UiMotion.attachPressBounce(
+            binding.root,
+            binding.btnAddSaving,
+            binding.btnEditTarget,
+            binding.btnDeleteTarget,
+            pressedScale = 0.97f
         )
         return ViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(getItem(position))
+        if (position > lastAnimatedPosition && position < 8) {
+            lastAnimatedPosition = position
+            UiMotion.animateListItemEntrance(holder.itemView, position)
+        }
     }
 
     inner class ViewHolder(
@@ -64,7 +84,7 @@ class TargetAdapter(
                 ((target.savedAmount / target.targetAmount) * 100).toInt().coerceIn(0, 100)
             } else 0
 
-            binding.progressTarget.progress = percent
+            UiMotion.animateProgress(binding.progressTarget, percent)
 
             if (target.isCompleted) {
                 binding.tvTargetPercent.text = "Selesai"
@@ -76,7 +96,9 @@ class TargetAdapter(
                 binding.btnAddSaving.text = "Tambah Tabungan"
             }
 
+            binding.root.setOnClickListener { onEdit(target) }
             binding.btnAddSaving.setOnClickListener { onAddSaving(target) }
+            binding.btnEditTarget.setOnClickListener { onEdit(target) }
             binding.btnDeleteTarget.setOnClickListener { onDelete(target) }
         }
     }

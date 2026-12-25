@@ -11,6 +11,7 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumbuhabang.kossaku.R
@@ -18,7 +19,9 @@ import com.bumbuhabang.kossaku.data.model.CustomMenuItem
 import com.bumbuhabang.kossaku.data.model.MenuItem
 import com.bumbuhabang.kossaku.data.model.Transaction
 import com.bumbuhabang.kossaku.databinding.FragmentMenuBinding
+import com.bumbuhabang.kossaku.ui.PageTransitionNavigator
 import com.bumbuhabang.kossaku.ui.UiDraftViewModel
+import com.bumbuhabang.kossaku.ui.UiMotion
 import com.bumbuhabang.kossaku.ui.dashboard.DashboardViewModel
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
 import com.bumbuhabang.kossaku.util.MenuDataProvider
@@ -61,6 +64,11 @@ class MenuFragment : Fragment() {
         setupRecyclerView()
         setupTabs()
         setupListeners()
+        UiMotion.attachPressBounce(
+            binding.btnAddCustomMenu,
+            binding.btnMenuSetupBudget,
+            binding.btnResetMenuFilter
+        )
         observeData()
 
         view.post {
@@ -142,6 +150,18 @@ class MenuFragment : Fragment() {
 
         binding.btnAddCustomMenu.setOnClickListener {
             showAddCustomMenuDialog()
+        }
+
+        binding.btnMenuSetupBudget.setOnClickListener {
+            uiDraftViewModel.pendingOpenSetupBudget = true
+            PageTransitionNavigator.navigateToTab(findNavController(), R.id.nav_dashboard)
+        }
+
+        binding.btnResetMenuFilter.setOnClickListener {
+            binding.etSearchMenu.setText("")
+            binding.chipGroupMenuCategory.check(R.id.chipMenuAll)
+            binding.switchAffordableOnly.isChecked = false
+            applyFilter()
         }
     }
 
@@ -259,24 +279,40 @@ class MenuFragment : Fragment() {
 
     private fun applyFilter() {
         val affordableOnly = binding.switchAffordableOnly.isChecked
+        val hasBudget = viewModel.latestBudget.value != null
         val menus = MenuDataProvider.filterMenus(
             category = selectedCategory,
             maxBudget = currentBudget,
             affordableOnly = affordableOnly,
             customMenus = customMenuItems,
-            searchQuery = searchQuery
+            searchQuery = searchQuery,
+            hasBudgetConfigured = hasBudget
         )
         menuAdapter.submitList(menus)
-        binding.tvEmptyMenu.visibility = if (menus.isEmpty()) View.VISIBLE else View.GONE
-        binding.rvMenuItems.visibility = if (menus.isEmpty()) View.GONE else View.VISIBLE
+        val isEmpty = menus.isEmpty()
+        if (isEmpty) {
+            binding.tvEmptyMenu.text = if (hasBudget && affordableOnly && currentBudget <= 0.0) {
+                "Sisa jatah hari ini sudah habis (Rp 0).\nKetuk tombol di bawah untuk tetap melihat semua menu."
+            } else {
+                "Tidak ada menu yang sesuai filter saat ini.\nUbah pencarian atau matikan filter jatah harian."
+            }
+        }
+        binding.tvEmptyMenu.visibility = if (isEmpty) View.VISIBLE else View.GONE
+        binding.btnResetMenuFilter.visibility = if (isEmpty) View.VISIBLE else View.GONE
+        binding.rvMenuItems.visibility = if (isEmpty) View.GONE else View.VISIBLE
     }
 
     private fun observeData() {
-        viewModel.jatahHarian.observe(viewLifecycleOwner) { dailyAllowance ->
-            currentBudget = dailyAllowance
-            binding.tvMenuBudget.text = CurrencyFormatter.format(dailyAllowance)
+        viewModel.remainingToday.observe(viewLifecycleOwner) { remainingAllowance ->
+            currentBudget = remainingAllowance
+            if (viewModel.latestBudget.value != null) {
+                UiMotion.animateCurrencyText(binding.tvMenuBudget, remainingAllowance)
+            } else {
+                UiMotion.resetCurrencyTracking(binding.tvMenuBudget)
+                binding.tvMenuBudget.text = "Belum diatur"
+            }
             binding.tvMenuModeBadge.visibility =
-                if (viewModel.latestBudget.value != null && dailyAllowance < 20000.0) {
+                if (viewModel.latestBudget.value != null && remainingAllowance < 20000.0) {
                     View.VISIBLE
                 } else {
                     View.GONE
@@ -286,11 +322,14 @@ class MenuFragment : Fragment() {
 
         viewModel.latestBudget.observe(viewLifecycleOwner) { budget ->
             if (budget != null) {
+                binding.btnMenuSetupBudget.visibility = View.GONE
                 viewModel.calculateFinancials(budget)
             } else {
                 currentBudget = 0.0
+                UiMotion.resetCurrencyTracking(binding.tvMenuBudget)
                 binding.tvMenuBudget.text = "Belum diatur"
                 binding.tvMenuModeBadge.visibility = View.GONE
+                binding.btnMenuSetupBudget.visibility = View.VISIBLE
                 applyFilter()
             }
         }
