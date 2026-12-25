@@ -47,37 +47,44 @@ object BudgetCalculator {
         val protectedTotal = budget.brankasAmount + budget.fixedCostAmount
         val rawRemaining =
             budget.currentBalance + incomesSinceBalanceSet - expensesSinceBalanceSet - protectedTotal
-        val clampedRemaining = rawRemaining.coerceAtLeast(0.0)
+        val totalSpendableNow = rawRemaining.coerceAtLeast(0.0)
 
         val safeDaysUntilPayday = daysUntilPayday.coerceAtLeast(1)
 
+        // Jatah hari ini langsung diambil dari sisa uang di awal hari.
+        // Selama pengeluaran hari ini masih <= jatah hari ini, sisa uang untuk hari-hari berikutnya
+        // tidak ikut berkurang. Jika belanja melebihi jatah hari ini, selisihnya baru memotong sisa uang.
         val todayStartRemaining = (rawRemaining + todayExpenses).coerceAtLeast(0.0)
         val todayAllowance = dayAllowance(todayStartRemaining, safeDaysUntilPayday, todayCarryOver)
         val remainingToday = (todayAllowance - todayExpenses).coerceAtLeast(0.0)
 
-        // Sisa bonus hari ini (yang belum terpakai) dicadangkan khusus untuk hari ini,
-        // sehingga tidak ikut dihitung sebagai jatah harian untuk hari-hari berikutnya.
-        val reservedCarryOver = todayCarryOver.coerceAtLeast(0.0).coerceAtMost(remainingToday)
-        val dailyAllowance =
-            ((clampedRemaining - reservedCarryOver).coerceAtLeast(0.0) / safeDaysUntilPayday)
+        val allocatedToday = maxOf(todayAllowance, todayExpenses)
+        val remainingAfterTodayAllocation = (todayStartRemaining - allocatedToday).coerceAtLeast(0.0)
+
+        val futureDays = safeDaysUntilPayday - 1
+        val dailyAllowance = if (futureDays > 0) {
+            remainingAfterTodayAllocation / futureDays
+        } else {
+            todayAllowance
+        }
 
         val safeElapsedDays = elapsedDays.coerceAtLeast(1)
         val estimatedSurvivalDays = when {
-            clampedRemaining <= 0.0 -> 0
+            totalSpendableNow <= 0.0 -> 0
             totalExpensesMonth <= 0.0 -> safeDaysUntilPayday
             else -> {
                 val avgDailySpend = (totalExpensesMonth / safeElapsedDays).coerceAtLeast(10000.0)
-                (clampedRemaining / avgDailySpend).toInt().coerceAtLeast(1)
+                (totalSpendableNow / avgDailySpend).toInt().coerceAtLeast(1)
             }
         }
 
         val status = determineStatus(
             remainingAllowance = remainingToday,
-            sisaUang = clampedRemaining
+            sisaUang = totalSpendableNow
         )
 
         return FinancialSummary(
-            sisaUang = clampedRemaining,
+            sisaUang = remainingAfterTodayAllocation,
             jatahHarian = dailyAllowance,
             sisaHariKiriman = safeDaysUntilPayday,
             estimasiBertahan = estimatedSurvivalDays,

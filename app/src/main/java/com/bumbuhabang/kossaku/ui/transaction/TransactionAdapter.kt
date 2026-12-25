@@ -153,6 +153,7 @@ class TransactionAdapter(
             "kiriman" -> "KR"
             "freelance" -> "FL"
             "bonus" -> "BN"
+            "beasiswa" -> "BS"
             "pemasukan" -> "MS"
             else -> if (isExpense) "LN" else "MS"
         }
@@ -167,6 +168,7 @@ class TransactionAdapter(
             "kiriman" -> "Kiriman"
             "freelance" -> "Freelance"
             "bonus" -> "Bonus"
+            "beasiswa" -> "Beasiswa"
             "pemasukan" -> "Pemasukan"
             else -> "Lainnya"
         }

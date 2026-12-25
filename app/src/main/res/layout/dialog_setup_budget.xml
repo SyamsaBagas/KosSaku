@@ -81,6 +81,78 @@
             android:paddingHorizontal="20dp"
             android:paddingTop="16dp">
 
+            <!-- Shortcut Pemasukan Tambahan (tampil saat edit budget yang sudah ada) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardQuickIncomeShortcut"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@color/surface_subtle"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_soft"
+                android:layout_marginBottom="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="13dp">
+
+                    <FrameLayout
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_category_chip">
+
+                        <ImageView
+                            android:layout_width="17dp"
+                            android:layout_height="17dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_income_in"
+                            app:tint="@color/income_green"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="11dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Ada pemasukan tambahan?"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="13sp"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Catat langsung tanpa ubah total uang awal"
+                            android:textSize="11.5sp"
+                            android:textColor="@color/text_secondary"
+                            android:layout_marginTop="1dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="+ Tambah"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="@color/income_green" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- CATEGORY 1: JADWAL & TANGGAL KIRIM -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardCatSchedule"

@@ -15,7 +15,7 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
+import android.view.animation.PathInterpolator
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.PickVisualMediaRequest
@@ -26,8 +26,6 @@ import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.transition.TransitionManager
@@ -46,6 +44,7 @@ import com.bumbuhabang.kossaku.databinding.DialogSetupBudgetBinding
 import com.bumbuhabang.kossaku.databinding.DialogTransactionDetailBinding
 import com.bumbuhabang.kossaku.databinding.FragmentDashboardBinding
 import com.bumbuhabang.kossaku.databinding.ItemCategoryBreakdownBinding
+import com.bumbuhabang.kossaku.ui.PageTransitionNavigator
 import com.bumbuhabang.kossaku.ui.UiDraftViewModel
 import com.bumbuhabang.kossaku.ui.transaction.TransactionAdapter
 import com.bumbuhabang.kossaku.util.AppPreferences
@@ -283,15 +282,15 @@ class DashboardFragment : Fragment() {
 
         if (animateTransition && previousIndex != tab.ordinal && binding.root.isLaidOut) {
             val activeView = subViews[tab.ordinal]
-            val offsetPx = 28f * resources.displayMetrics.density *
+            val offsetPx = 24f * resources.displayMetrics.density *
                 if (tab.ordinal > previousIndex) 1f else -1f
             activeView.translationX = offsetPx
             activeView.alpha = 0f
             activeView.animate()
                 .translationX(0f)
                 .alpha(1f)
-                .setDuration(180L)
-                .setInterpolator(DecelerateInterpolator())
+                .setDuration(220L)
+                .setInterpolator(PathInterpolator(0.22f, 1f, 0.36f, 1f))
                 .start()
         }
 
@@ -643,6 +642,7 @@ class DashboardFragment : Fragment() {
                 binding.tvBrankasInfo.text = "Rp 0"
                 binding.tvSpentCycleLabel.text = getString(R.string.total_pengeluaran)
             }
+            renderIncomeCycleInfo(viewModel.incomeCycle.value ?: 0.0)
         }
 
         viewModel.sisaUang.observe(viewLifecycleOwner) {
@@ -689,12 +689,7 @@ class DashboardFragment : Fragment() {
         }
 
         viewModel.incomeCycle.observe(viewLifecycleOwner) { income ->
-            if (income > 0.0) {
-                binding.tvIncomeCycleInfo.visibility = View.VISIBLE
-                binding.tvIncomeCycleInfo.text = "Masuk: +${CurrencyFormatter.format(income)}"
-            } else {
-                binding.tvIncomeCycleInfo.visibility = View.GONE
-            }
+            renderIncomeCycleInfo(income)
         }
 
         viewModel.categoryBreakdown.observe(viewLifecycleOwner) { breakdown ->
@@ -802,6 +797,24 @@ class DashboardFragment : Fragment() {
             .show()
     }
 
+    private fun renderIncomeCycleInfo(income: Double) {
+        if (income > 0.0) {
+            binding.tvIncomeCycleInfo.visibility = View.VISIBLE
+            binding.tvIncomeCycleInfo.text = "Pemasukan siklus ini: +${CurrencyFormatter.format(income)}"
+            binding.tvIncomeCycleInfo.setTextColor(
+                ContextCompat.getColor(requireContext(), R.color.income_green)
+            )
+        } else if (viewModel.latestBudget.value != null) {
+            binding.tvIncomeCycleInfo.visibility = View.VISIBLE
+            binding.tvIncomeCycleInfo.text = "Ada pemasukan tambahan? Ketuk + Pemasukan"
+            binding.tvIncomeCycleInfo.setTextColor(
+                ContextCompat.getColor(requireContext(), R.color.text_secondary)
+            )
+        } else {
+            binding.tvIncomeCycleInfo.visibility = View.GONE
+        }
+    }
+
     private fun updateTodayAllowanceCard(remaining: Double) {
         if (viewModel.latestBudget.value == null) {
             binding.tvHeroSurplus.text = "Rp 0"
@@ -845,6 +858,9 @@ class DashboardFragment : Fragment() {
 
     private fun setupClickListeners() {
         binding.fabAddExpense.setOnClickListener { showAddTransactionDialog(null) }
+        binding.btnQuickAddIncome.setOnClickListener {
+            showAddTransactionDialog(editing = null, defaultIsExpense = false)
+        }
         binding.cardStatusHero.setOnClickListener { showSetupBudgetDialog() }
         binding.cardDashedCycleInfo.setOnClickListener { showSetupBudgetDialog() }
         binding.pillTopAllowance.setOnClickListener { showSetupBudgetDialog() }
@@ -895,20 +911,7 @@ class DashboardFragment : Fragment() {
     }
 
     private fun navigateToTopLevelTab(@IdRes destinationId: Int) {
-        val navController = findNavController()
-        if (navController.currentDestination?.id == destinationId) return
-        val options = NavOptions.Builder()
-            .setLaunchSingleTop(true)
-            .setRestoreState(true)
-            .setPopUpTo(
-                navController.graph.findStartDestination().id,
-                inclusive = false,
-                saveState = true
-            )
-            .build()
-        runCatching {
-            navController.navigate(destinationId, null, options)
-        }
+        PageTransitionNavigator.navigateToTab(findNavController(), destinationId)
     }
 
     private fun showDailyReminderDialog() {
@@ -1252,9 +1255,53 @@ class DashboardFragment : Fragment() {
         var attachedImagePath: String? = draft.imagePath
         var isSaved = false
 
+        fun updateIncomeImpactPreview() {
+            if (isExpense || editing != null) {
+                sheetBinding.layoutIncomePreview.visibility = View.GONE
+                return
+            }
+            sheetBinding.layoutIncomePreview.visibility = View.VISIBLE
+            val amount = CurrencyFormatter.parsePlainNumber(sheetBinding.etAmount.text?.toString()) ?: 0.0
+            val preview = if (amount > 0.0) viewModel.previewWithAdditionalIncome(amount) else null
+            if (preview != null) {
+                val oldDaily = viewModel.jatahHarian.value ?: 0.0
+                val deltaDaily = (preview.jatahHarian - oldDaily).coerceAtLeast(0.0)
+                val deltaSuffix = if (deltaDaily >= 1.0) {
+                    " (+${CurrencyFormatter.format(deltaDaily)}/hr)"
+                } else {
+                    ""
+                }
+                sheetBinding.tvIncomePreviewTitle.text =
+                    "Langsung menambah saldo +${CurrencyFormatter.format(amount)}"
+                sheetBinding.tvIncomePreviewDetail.text =
+                    "Sisa jatah hari ini: ${CurrencyFormatter.format(preview.remainingToday)} • " +
+                        "Jatah harian: ${CurrencyFormatter.format(preview.jatahHarian)}$deltaSuffix • " +
+                        "Sisa uang saku: ${CurrencyFormatter.format(preview.sisaUang)}"
+            } else if (viewModel.latestBudget.value == null) {
+                sheetBinding.tvIncomePreviewTitle.text = "Pemasukan tambahan"
+                sheetBinding.tvIncomePreviewDetail.text =
+                    "Atur uang & siklus di 'Atur Saku' agar pemasukan otomatis menghitung jatah harianmu."
+            } else {
+                sheetBinding.tvIncomePreviewTitle.text = "Tanpa ubah total uang awal"
+                sheetBinding.tvIncomePreviewDetail.text =
+                    "Pemasukan otomatis menambah sisa uang & jatah harian siklus ini."
+            }
+        }
+
         fun updateTypeUI() {
             sheetBinding.chipGroupCategory.visibility = if (isExpense) View.VISIBLE else View.GONE
             sheetBinding.chipGroupIncomeCategory.visibility = if (isExpense) View.GONE else View.VISIBLE
+            if (editing == null) {
+                sheetBinding.tvExpenseSheetTitle.text =
+                    if (isExpense) "Catat pengeluaran" else "Tambah pemasukan"
+                sheetBinding.tvExpenseSheetSub.text = if (isExpense) {
+                    "Memotong jatah hari ini — sisa uang tetap aman"
+                } else {
+                    "Menambah sisa uang & jatah harian tanpa ubah total awal"
+                }
+                sheetBinding.btnSaveExpense.text =
+                    if (isExpense) getString(R.string.simpan) else "Tambah Pemasukan"
+            }
             sheetBinding.tilExpenseAmount.hint = if (isExpense) {
                 getString(R.string.hint_jumlah)
             } else {
@@ -1265,6 +1312,7 @@ class DashboardFragment : Fragment() {
             } else {
                 "Sumber pemasukan (cth: Freelance, Kiriman)"
             }
+            updateIncomeImpactPreview()
         }
 
         if (editing != null) {
@@ -1291,6 +1339,7 @@ class DashboardFragment : Fragment() {
             "kiriman" -> sheetBinding.chipIncomeKiriman.isChecked = true
             "freelance" -> sheetBinding.chipIncomeFreelance.isChecked = true
             "bonus" -> sheetBinding.chipIncomeBonus.isChecked = true
+            "beasiswa" -> sheetBinding.chipIncomeBeasiswa.isChecked = true
             else -> sheetBinding.chipIncomeLainnya.isChecked = true
         }
         if (draft.amountText.isNotEmpty()) {
@@ -1306,6 +1355,7 @@ class DashboardFragment : Fragment() {
         CurrencyFormatter.attachThousandSeparator(sheetBinding.etAmount) {
             sheetBinding.tilExpenseAmount.error = null
             draft.amountText = sheetBinding.etAmount.text?.toString().orEmpty()
+            updateIncomeImpactPreview()
         }
         sheetBinding.etDescription.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -1371,6 +1421,7 @@ class DashboardFragment : Fragment() {
                     R.id.chipIncomeKiriman -> "kiriman"
                     R.id.chipIncomeFreelance -> "freelance"
                     R.id.chipIncomeBonus -> "bonus"
+                    R.id.chipIncomeBeasiswa -> "beasiswa"
                     else -> "pemasukan"
                 }
                 draft.incomeCategory = selectedIncomeCategory
@@ -1761,8 +1812,12 @@ class DashboardFragment : Fragment() {
             sheetBinding.layoutLivePreview.setBackgroundResource(bgRes)
             sheetBinding.tvPreviewBadge.text = previewStatus.label
             sheetBinding.tvPreviewDaily.text = "${CurrencyFormatter.format(dailyAllowance)} / hari"
-            sheetBinding.tvPreviewDetail.text =
-                "Uang siap pakai ${CurrencyFormatter.format(usableNow)} untuk $daysLeft hari ke depan"
+            val remainingPool = (usableNow - dailyAllowance).coerceAtLeast(0.0)
+            sheetBinding.tvPreviewDetail.text = if (daysLeft > 1) {
+                "Jatah hari ini ${CurrencyFormatter.format(dailyAllowance)} • Sisa uang saku ${CurrencyFormatter.format(remainingPool)} (${daysLeft - 1} hari berikutnya)"
+            } else {
+                "Uang siap pakai ${CurrencyFormatter.format(usableNow)} dialokasikan untuk hari ini"
+            }
         }
 
         fun updateCycleScheduleUI() {
@@ -1806,6 +1861,11 @@ class DashboardFragment : Fragment() {
 
         if (existing != null) {
             sheetBinding.tvSheetTitle.text = "Edit Uang & Siklus"
+            sheetBinding.cardQuickIncomeShortcut.visibility = View.VISIBLE
+            sheetBinding.cardQuickIncomeShortcut.setOnClickListener {
+                sheet.dismiss()
+                showAddTransactionDialog(editing = null, defaultIsExpense = false)
+            }
         }
         if (draft.budgetText.isNotEmpty()) sheetBinding.etBudget.setText(draft.budgetText)
         if (draft.currentBalanceText.isNotEmpty()) sheetBinding.etCurrentBalance.setText(draft.currentBalanceText)

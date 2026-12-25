@@ -610,18 +610,61 @@
                                 android:padding="14dp"
                                 android:layout_marginTop="10dp">
 
-                                <TextView
-                                    android:id="@+id/tvSpentCycleLabel"
-                                    android:layout_width="wrap_content"
+                                <LinearLayout
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="@string/total_pengeluaran"
-                                    android:fontFamily="@font/nunito_semibold"
-                                    android:textStyle="bold"
-                                    android:textSize="11sp"
-                                    android:textColor="@color/on_surface"
-                                    android:background="@drawable/bg_wondr_promo_purple_pill"
-                                    android:paddingHorizontal="10dp"
-                                    android:paddingVertical="4dp" />
+                                    android:orientation="horizontal"
+                                    android:gravity="center_vertical">
+
+                                    <TextView
+                                        android:id="@+id/tvSpentCycleLabel"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/total_pengeluaran"
+                                        android:fontFamily="@font/nunito_semibold"
+                                        android:textStyle="bold"
+                                        android:textSize="11sp"
+                                        android:textColor="@color/on_surface"
+                                        android:background="@drawable/bg_wondr_promo_purple_pill"
+                                        android:paddingHorizontal="10dp"
+                                        android:paddingVertical="4dp" />
+
+                                    <View
+                                        android:layout_width="0dp"
+                                        android:layout_height="0dp"
+                                        android:layout_weight="1" />
+
+                                    <LinearLayout
+                                        android:id="@+id/btnQuickAddIncome"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:orientation="horizontal"
+                                        android:gravity="center_vertical"
+                                        android:background="@drawable/bg_round_button"
+                                        android:paddingHorizontal="10dp"
+                                        android:paddingVertical="4.5dp"
+                                        android:clickable="true"
+                                        android:focusable="true"
+                                        android:contentDescription="Tambah pemasukan">
+
+                                        <ImageView
+                                            android:layout_width="13dp"
+                                            android:layout_height="13dp"
+                                            android:src="@drawable/ic_income_in"
+                                            app:tint="@color/white"
+                                            android:importantForAccessibility="no" />
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="+ Pemasukan"
+                                            android:fontFamily="@font/nunito_semibold"
+                                            android:textStyle="bold"
+                                            android:textSize="11sp"
+                                            android:textColor="@color/white"
+                                            android:layout_marginStart="4dp" />
+                                    </LinearLayout>
+                                </LinearLayout>
 
                                 <TextView
                                     android:id="@+id/tvSpentMonth"

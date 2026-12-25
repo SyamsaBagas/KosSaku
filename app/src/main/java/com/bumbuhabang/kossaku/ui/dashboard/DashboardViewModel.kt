@@ -16,6 +16,7 @@ import com.bumbuhabang.kossaku.data.model.Transaction
 import com.bumbuhabang.kossaku.data.repository.KosSakuRepository
 import com.bumbuhabang.kossaku.util.BudgetCalculator
 import com.bumbuhabang.kossaku.util.DateUtils
+import com.bumbuhabang.kossaku.util.FinancialSummary
 import com.bumbuhabang.kossaku.util.ImageStorageHelper
 import com.bumbuhabang.kossaku.util.NotificationHelper
 import kotlinx.coroutines.Job
@@ -82,7 +83,34 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private val _status = MutableLiveData(FinancialStatus.SULTAN)
     val status: LiveData<FinancialStatus> = _status
 
+    private data class CalculationContext(
+        val budget: MonthlyBudget,
+        val totalExpensesCycle: Double,
+        val todayExpenses: Double,
+        val daysUntilPayday: Int,
+        val elapsedDays: Int,
+        val expensesSinceBalanceSet: Double,
+        val incomesSinceBalanceSet: Double,
+        val todayCarryOver: Double
+    )
+
+    private var latestCalcContext: CalculationContext? = null
     private var calcJob: Job? = null
+
+    fun previewWithAdditionalIncome(extraIncome: Double): FinancialSummary? {
+        val ctx = latestCalcContext ?: return null
+        val safeExtra = extraIncome.coerceAtLeast(0.0)
+        return BudgetCalculator.calculate(
+            budget = ctx.budget,
+            totalExpensesMonth = ctx.totalExpensesCycle,
+            todayExpenses = ctx.todayExpenses,
+            daysUntilPayday = ctx.daysUntilPayday,
+            elapsedDays = ctx.elapsedDays,
+            expensesSinceBalanceSet = ctx.expensesSinceBalanceSet,
+            incomesSinceBalanceSet = ctx.incomesSinceBalanceSet + safeExtra,
+            todayCarryOver = ctx.todayCarryOver
+        )
+    }
 
     fun calculateFinancials(budget: MonthlyBudget) {
         calcJob?.cancel()
@@ -135,6 +163,17 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
             val todayCarryOver =
                 if (budget.carryOverDate == startOfDay) budget.carryOverAmount else 0.0
+
+            latestCalcContext = CalculationContext(
+                budget = budget,
+                totalExpensesCycle = totalExpensesCycle,
+                todayExpenses = todayExpenses,
+                daysUntilPayday = daysUntilPayday,
+                elapsedDays = elapsedDays,
+                expensesSinceBalanceSet = expensesSinceBalanceSet,
+                incomesSinceBalanceSet = incomesSinceBalanceSet,
+                todayCarryOver = todayCarryOver
+            )
 
             val summary = BudgetCalculator.calculate(
                 budget = budget,

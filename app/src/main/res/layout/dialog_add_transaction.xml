@@ -130,6 +130,38 @@
                     android:textColor="@color/on_surface" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Live Preview Dampak Pemasukan Tambahan -->
+            <LinearLayout
+                android:id="@+id/layoutIncomePreview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_wondr_promo_purple"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="11dp"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvIncomePreviewTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Pemasukan tambahan bulan ini"
+                    android:fontFamily="@font/nunito_semibold"
+                    android:textStyle="bold"
+                    android:textSize="12.5sp"
+                    android:textColor="@color/income_green" />
+
+                <TextView
+                    android:id="@+id/tvIncomePreviewDetail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Otomatis menambah sisa uang &amp; jatah harian tanpa perlu input ulang total uang."
+                    android:textSize="11.5sp"
+                    android:textColor="@color/ks_ink_80"
+                    android:layout_marginTop="3dp" />
+            </LinearLayout>
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilDescription"
                 style="@style/Widget.KosSaku.TextInputLayout"
@@ -254,6 +286,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Bonus" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipIncomeBeasiswa"
+                    style="@style/Widget.KosSaku.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Beasiswa" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipIncomeLainnya"

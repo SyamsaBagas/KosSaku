@@ -44,7 +44,10 @@ class KosSakuLogicTest {
             daysUntilPayday = 30,
             elapsedDays = 1
         )
-        assertEquals(1_800_000.0, summary.sisaUang, 0.01)
+        // Total siap pakai 1.800.000 untuk 30 hari => jatah hari ini 60.000 langsung diambil,
+        // sisa uang untuk 29 hari berikutnya = 1.740.000, jatah harian = 60.000
+        assertEquals(60_000.0, summary.remainingToday, 0.01)
+        assertEquals(1_740_000.0, summary.sisaUang, 0.01)
         assertEquals(60_000.0, summary.jatahHarian, 0.01)
         assertEquals(30, summary.estimasiBertahan)
         assertEquals(FinancialStatus.SULTAN, summary.status)
@@ -72,8 +75,11 @@ class KosSakuLogicTest {
             daysUntilPayday = 15,
             elapsedDays = 15
         )
+        // Awal hari 200.000 untuk 15 hari => jatah hari ini 13.333, belanja hari ini 50.000 (melebihi jatah)
+        // => sisa jatah hari ini 0, sisa uang 150.000 untuk 14 hari berikutnya => jatah harian 10.714,29
+        assertEquals(0.0, summary.remainingToday, 0.01)
         assertEquals(150_000.0, summary.sisaUang, 0.01)
-        assertEquals(10_000.0, summary.jatahHarian, 0.01)
+        assertEquals(150_000.0 / 14.0, summary.jatahHarian, 0.01)
         assertEquals(FinancialStatus.DARURAT, summary.status)
     }
 
@@ -94,8 +100,10 @@ class KosSakuLogicTest {
             elapsedDays = 1,
             expensesSinceBalanceSet = 20_000.0
         )
-        assertEquals(380_000.0, summary.sisaUang, 0.01)
-        assertEquals(38_000.0, summary.jatahHarian, 0.01)
+        // Uang siap pakai awal hari 400.000 => jatah hari ini 40.000 langsung diambil,
+        // sisa uang 360.000 TIDAK berkurang meski belanja 20.000 hari ini.
+        assertEquals(360_000.0, summary.sisaUang, 0.01)
+        assertEquals(40_000.0, summary.jatahHarian, 0.01)
         assertEquals(20_000.0, summary.remainingToday, 0.01)
         assertEquals(FinancialStatus.WASPADA, summary.status)
     }
@@ -170,7 +178,9 @@ class KosSakuLogicTest {
             incomesSinceBalanceSet = 300_000.0
         )
         // usable = 800k + 300k income - 100k expense = 1.000.000
-        assertEquals(1_000_000.0, summary.sisaUang, 0.01)
+        // jatah hari ini 100k diambil langsung => sisa uang 900.000 untuk 9 hari => jatah harian 100.000
+        assertEquals(100_000.0, summary.remainingToday, 0.01)
+        assertEquals(900_000.0, summary.sisaUang, 0.01)
         assertEquals(100_000.0, summary.jatahHarian, 0.01)
         assertEquals(FinancialStatus.SULTAN, summary.status)
     }
@@ -203,8 +213,10 @@ class KosSakuLogicTest {
             expensesSinceBalanceSet = 0.0,
             incomesSinceBalanceSet = 500_000.0
         )
-        // Total live = 1.000.000 + 500.000 = 1.500.000; Brankas = 1.200.000 -> Sisa = 300.000
-        assertEquals(300_000.0, summary.sisaUang, 0.01)
+        // Total live = 1.500.000; Brankas = 1.200.000 -> Siap pakai = 300.000
+        // Jatah hari ini 30.000 diambil langsung -> Sisa uang = 270.000 (9 hari), jatah harian = 30.000
+        assertEquals(30_000.0, summary.remainingToday, 0.01)
+        assertEquals(270_000.0, summary.sisaUang, 0.01)
         assertEquals(30_000.0, summary.jatahHarian, 0.01)
     }
 
@@ -234,7 +246,7 @@ class KosSakuLogicTest {
 
         assertEquals(0.0, transferred.brankasAmount, 0.01)
         assertEquals(before.sisaUang, after.sisaUang, 0.01)
-        assertEquals(300_000.0, after.sisaUang, 0.01)
+        assertEquals(270_000.0, after.sisaUang, 0.01)
     }
 
     // === Sisa jatah harian ===
@@ -361,5 +373,106 @@ class KosSakuLogicTest {
         // Base (750k - 15k)/30 + 15k = 24.500 + 15.000 = 39.500 (>= 35.000 -> Hijau)
         assertEquals(39_500.0, recoveredViaCarry.remainingToday, 0.01)
         assertEquals(FinancialStatus.SULTAN, recoveredViaCarry.status)
+    }
+
+    @Test
+    fun spendingWithinDailyAllowance_doesNotReduceSisaUangOrFutureDailyAllowance() {
+        val budget = sampleBudget(total = 1_000_000.0, current = 1_000_000.0, brankas = 0.0)
+
+        val startOfDay = BudgetCalculator.calculate(
+            budget = budget,
+            totalExpensesMonth = 0.0,
+            todayExpenses = 0.0,
+            daysUntilPayday = 10,
+            elapsedDays = 1,
+            expensesSinceBalanceSet = 0.0
+        )
+        assertEquals(100_000.0, startOfDay.remainingToday, 0.01)
+        assertEquals(900_000.0, startOfDay.sisaUang, 0.01)
+        assertEquals(100_000.0, startOfDay.jatahHarian, 0.01)
+
+        // Belanja Rp 35.000 hari ini -> hanya sisa jatah hari ini yang berkurang, sisa uang TETAP Rp 900.000
+        val afterLunch = BudgetCalculator.calculate(
+            budget = budget,
+            totalExpensesMonth = 35_000.0,
+            todayExpenses = 35_000.0,
+            daysUntilPayday = 10,
+            elapsedDays = 1,
+            expensesSinceBalanceSet = 35_000.0
+        )
+        assertEquals(65_000.0, afterLunch.remainingToday, 0.01)
+        assertEquals(900_000.0, afterLunch.sisaUang, 0.01)
+        assertEquals(100_000.0, afterLunch.jatahHarian, 0.01)
+
+        // Habiskan tepat jatah hari ini Rp 100.000 -> sisa uang masih tetap Rp 900.000
+        val spentExactAllowance = BudgetCalculator.calculate(
+            budget = budget,
+            totalExpensesMonth = 100_000.0,
+            todayExpenses = 100_000.0,
+            daysUntilPayday = 10,
+            elapsedDays = 1,
+            expensesSinceBalanceSet = 100_000.0
+        )
+        assertEquals(0.0, spentExactAllowance.remainingToday, 0.01)
+        assertEquals(900_000.0, spentExactAllowance.sisaUang, 0.01)
+        assertEquals(100_000.0, spentExactAllowance.jatahHarian, 0.01)
+    }
+
+    @Test
+    fun spendingBeyondDailyAllowance_deductsOnlyExcessFromSisaUang() {
+        val budget = sampleBudget(total = 1_000_000.0, current = 1_000_000.0, brankas = 0.0)
+
+        // Jatah hari ini 100.000, tapi belanja 130.000 -> kelebihan 30.000 baru memotong sisa uang (900k -> 870k)
+        val overspent = BudgetCalculator.calculate(
+            budget = budget,
+            totalExpensesMonth = 130_000.0,
+            todayExpenses = 130_000.0,
+            daysUntilPayday = 10,
+            elapsedDays = 1,
+            expensesSinceBalanceSet = 130_000.0
+        )
+        assertEquals(0.0, overspent.remainingToday, 0.01)
+        assertEquals(870_000.0, overspent.sisaUang, 0.01)
+        assertEquals(870_000.0 / 9.0, overspent.jatahHarian, 0.01)
+    }
+
+    @Test
+    fun lastDayBeforePayday_allocatesAllToTodayAndKeepsStatusAccurate() {
+        val budget = sampleBudget(total = 100_000.0, current = 100_000.0, brankas = 0.0)
+
+        val lastDay = BudgetCalculator.calculate(
+            budget = budget,
+            totalExpensesMonth = 20_000.0,
+            todayExpenses = 20_000.0,
+            daysUntilPayday = 1,
+            elapsedDays = 30,
+            expensesSinceBalanceSet = 20_000.0
+        )
+        assertEquals(80_000.0, lastDay.remainingToday, 0.01)
+        assertEquals(0.0, lastDay.sisaUang, 0.01)
+        assertEquals(100_000.0, lastDay.jatahHarian, 0.01)
+        assertEquals(FinancialStatus.SULTAN, lastDay.status)
+    }
+
+    @Test
+    fun midMonthIncome_boostsAllowanceAndSisaUangWithoutResettingBudget() {
+        val budget = sampleBudget(total = 1_000_000.0, current = 1_000_000.0, brankas = 0.0)
+
+        // Belanja 30.000 lalu dapat pemasukan tambahan 200.000 tanpa ubah totalBudget
+        val withIncome = BudgetCalculator.calculate(
+            budget = budget,
+            totalExpensesMonth = 30_000.0,
+            todayExpenses = 30_000.0,
+            daysUntilPayday = 10,
+            elapsedDays = 1,
+            expensesSinceBalanceSet = 30_000.0,
+            incomesSinceBalanceSet = 200_000.0
+        )
+        // Total awal hari efektif = 1.200.000 / 10 = 120.000/hr
+        // Sisa jatah hari ini = 120.000 - 30.000 = 90.000 ; Sisa uang saku = 1.080.000 ; Jatah harian = 120.000
+        assertEquals(90_000.0, withIncome.remainingToday, 0.01)
+        assertEquals(1_080_000.0, withIncome.sisaUang, 0.01)
+        assertEquals(120_000.0, withIncome.jatahHarian, 0.01)
+        assertEquals(FinancialStatus.SULTAN, withIncome.status)
     }
 }

@@ -41,9 +41,8 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.widget.ImageViewCompat
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavOptions
 import com.bumbuhabang.kossaku.R
+import com.bumbuhabang.kossaku.ui.PageTransitionNavigator
 import java.lang.ref.WeakReference
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -496,24 +495,7 @@ class LiquidGlassNavBar @JvmOverloads constructor(
             return
         }
 
-        val startDestId = navController.graph.findStartDestination().id
-        if (tab.destinationId == startDestId) {
-            val popped = navController.popBackStack(startDestId, inclusive = false, saveState = true) ||
-                navController.popBackStack(startDestId, inclusive = false)
-            if (popped) {
-                return
-            }
-        }
-
-        val options = NavOptions.Builder()
-            .setLaunchSingleTop(true)
-            .setRestoreState(true)
-            .setPopUpTo(startDestId, inclusive = false, saveState = true)
-            .build()
-
-        runCatching {
-            navController.navigate(tab.destinationId, null, options)
-        }
+        PageTransitionNavigator.navigateToTab(navController, tab.destinationId)
     }
 
     private fun selectTab(index: Int, animate: Boolean, overshoot: Float = 0.7f) {
