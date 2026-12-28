@@ -902,13 +902,12 @@
                             </LinearLayout>
                         </LinearLayout>
 
-                        <!-- Warning Banner (only shown on Waspada / Darurat) -->
+                        <!-- Warning Banner (only shown on Waspada / Darurat / Saldo Habis) -->
                         <LinearLayout
                             android:id="@+id/cardWarningBanner"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical"
+                            android:orientation="vertical"
                             android:background="@drawable/bg_warning_banner"
                             android:paddingHorizontal="14dp"
                             android:paddingVertical="10dp"
@@ -917,22 +916,52 @@
 
                             <TextView
                                 android:id="@+id/tvWarningText"
-                                android:layout_width="0dp"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
                                 android:text="Jatah harian mulai ketat. Cek rekomendasi menu hemat."
                                 android:textSize="12sp"
                                 android:textColor="@color/warning_text" />
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnGoMenuHemat"
-                                style="@style/Widget.Material3.Button.TextButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="32dp"
-                                android:text="Menu Hemat"
-                                android:textSize="12sp"
-                                android:textStyle="bold"
-                                android:textColor="@color/wondr_orange" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="end|center_vertical"
+                                android:layout_marginTop="6dp">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnGoMenuHemat"
+                                    style="@style/Widget.Material3.Button.TextButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="34dp"
+                                    android:minHeight="34dp"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:text="Menu Hemat"
+                                    android:textAllCaps="false"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold"
+                                    android:textColor="@color/wondr_orange" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnUseEmergencyBrankas"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="34dp"
+                                    android:minHeight="34dp"
+                                    android:layout_marginStart="6dp"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:paddingHorizontal="12dp"
+                                    android:text="Pakai Brankas"
+                                    android:textAllCaps="false"
+                                    android:fontFamily="@font/nunito_semibold"
+                                    android:textStyle="bold"
+                                    android:textSize="11.5sp"
+                                    android:textColor="@color/white"
+                                    android:visibility="gone"
+                                    app:backgroundTint="@color/primary"
+                                    app:cornerRadius="999dp" />
+                            </LinearLayout>
                         </LinearLayout>
 
                         <!-- Kartu Pengeluaran & Pemasukan Siklus / Bulan Ini -->
@@ -1425,6 +1454,55 @@
                                 android:paddingHorizontal="10dp" />
                         </LinearLayout>
 
+                        <!-- Filter Periode Waktu (UC-08: Harian / Mingguan / Bulanan) -->
+                        <HorizontalScrollView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:scrollbars="none"
+                            android:clipToPadding="false"
+                            android:paddingHorizontal="20dp"
+                            android:paddingBottom="6dp">
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/chipGroupTxPeriod"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:singleLine="true"
+                                app:singleSelection="true"
+                                app:selectionRequired="true"
+                                app:chipSpacingHorizontal="8dp">
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipPeriodAll"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checked="true"
+                                    android:text="Semua Waktu" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipPeriodToday"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Hari Ini" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipPeriodWeek"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Minggu Ini" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipPeriodCycle"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Siklus / Bulan Ini" />
+                            </com.google.android.material.chip.ChipGroup>
+                        </HorizontalScrollView>
+
                         <HorizontalScrollView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -1507,6 +1585,40 @@
                                     android:text="Lainnya" />
                             </com.google.android.material.chip.ChipGroup>
                         </HorizontalScrollView>
+
+                        <!-- Ringkasan Rekap Periode & Filter Aktif -->
+                        <LinearLayout
+                            android:id="@+id/cardHistoryPeriodRecap"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_ks_item_card"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="10dp"
+                            android:layout_marginHorizontal="20dp"
+                            android:layout_marginBottom="10dp">
+
+                            <TextView
+                                android:id="@+id/tvHistoryRecapLabel"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Rekap Semua"
+                                android:fontFamily="@font/nunito_semibold"
+                                android:textSize="12sp"
+                                android:textColor="@color/text_secondary" />
+
+                            <TextView
+                                android:id="@+id/tvHistoryRecapAmount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Keluar Rp 0"
+                                android:fontFamily="@font/nunito_semibold"
+                                android:textStyle="bold"
+                                android:textSize="12.5sp"
+                                android:textColor="@color/on_surface" />
+                        </LinearLayout>
                     </LinearLayout>
 
                     <View

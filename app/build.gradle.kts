@@ -77,6 +77,11 @@ dependencies {
     // WorkManager (Daily Reminder)
     implementation("androidx.work:work-runtime-ktx:2.9.0")
 
+    // Google Sign-In API (Android Credential Manager + Google Identity Services)
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+
     // Testing
     testImplementation("junit:junit:4.13.2")
 }

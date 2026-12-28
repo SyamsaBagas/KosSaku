@@ -146,6 +146,19 @@
                             android:textColor="@color/on_surface" />
 
                         <TextView
+                            android:id="@+id/tvSettingsAccountEmail"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text=""
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="11.5sp"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textColor="@color/primary"
+                            android:visibility="gone"
+                            android:layout_marginTop="1dp" />
+
+                        <TextView
                             android:id="@+id/tvSettingsNotePreview"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -155,6 +168,20 @@
                             android:ellipsize="end"
                             android:textColor="@color/text_secondary"
                             android:layout_marginTop="1dp" />
+
+                        <TextView
+                            android:id="@+id/tvSettingsAccountBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Mahasiswa Perantau"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="10.5sp"
+                            android:textColor="@color/ks_on_sun"
+                            android:background="@drawable/bg_wondr_promo_lime_pill"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="2dp"
+                            android:layout_marginTop="4dp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -507,6 +534,63 @@
                     android:background="@color/border_soft" />
 
                 <LinearLayout
+                    android:id="@+id/rowSettingsDemoData"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="14dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_pie_chart"
+                        app:tint="@color/primary"
+                        android:importantForAccessibility="no" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginStart="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Isi Data Simulasi Expo (7 Hari)"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="14sp"
+                            android:textColor="@color/primary" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Muat contoh anggaran, grafik tren 7 hari, brankas &amp; target untuk demo"
+                            android:textSize="11.5sp"
+                            android:textColor="@color/text_secondary" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="›"
+                        android:textSize="18sp"
+                        android:textColor="@color/primary" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:background="@color/border_soft" />
+
+                <LinearLayout
                     android:id="@+id/rowSettingsResetData"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -545,6 +629,63 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Kembalikan saldo ke Rp 0, hapus transaksi &amp; tampilkan panduan awal"
+                            android:textSize="11.5sp"
+                            android:textColor="@color/text_secondary" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="›"
+                        android:textSize="18sp"
+                        android:textColor="@color/expense_red" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:background="@color/border_soft" />
+
+                <LinearLayout
+                    android:id="@+id/rowSettingsLogout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="14dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_user_circle"
+                        app:tint="@color/expense_red"
+                        android:importantForAccessibility="no" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginStart="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Keluar / Ganti Akun (Logout)"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="14sp"
+                            android:textColor="@color/expense_red" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Data akun ini tetap tersimpan aman saat kamu masuk kembali"
                             android:textSize="11.5sp"
                             android:textColor="@color/text_secondary" />
                     </LinearLayout>

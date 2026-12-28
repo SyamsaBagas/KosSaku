@@ -42,6 +42,21 @@ object DateUtils {
         }.timeInMillis
     }
 
+    /** Awal minggu berjalan (Senin pukul 00:00:00). */
+    fun getStartOfWeek(nowMillis: Long = System.currentTimeMillis()): Long {
+        val cal = Calendar.getInstance().apply {
+            timeInMillis = getStartOfDayFor(nowMillis)
+        }
+        val daysFromMonday = when (cal.get(Calendar.DAY_OF_WEEK)) {
+            Calendar.SUNDAY -> 6
+            else -> cal.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY
+        }
+        if (daysFromMonday > 0) {
+            cal.add(Calendar.DAY_OF_YEAR, -daysFromMonday)
+        }
+        return cal.timeInMillis
+    }
+
     fun getEndOfDay(): Long {
         return Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, 23)

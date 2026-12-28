@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.TimePickerDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Paint
@@ -23,6 +24,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.IdRes
 import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
@@ -38,6 +41,7 @@ import com.bumbuhabang.kossaku.data.model.FinancialStatus
 import com.bumbuhabang.kossaku.data.model.LeftoverChoice
 import com.bumbuhabang.kossaku.data.model.SavingsTarget
 import com.bumbuhabang.kossaku.data.model.Transaction
+import com.bumbuhabang.kossaku.data.model.UserPersonaType
 import com.bumbuhabang.kossaku.databinding.DialogAddTransactionBinding
 import com.bumbuhabang.kossaku.databinding.DialogSettingsBinding
 import com.bumbuhabang.kossaku.databinding.DialogSetupBudgetBinding
@@ -47,6 +51,8 @@ import com.bumbuhabang.kossaku.databinding.ItemCategoryBreakdownBinding
 import com.bumbuhabang.kossaku.ui.PageTransitionNavigator
 import com.bumbuhabang.kossaku.ui.UiDraftViewModel
 import com.bumbuhabang.kossaku.ui.UiMotion
+import com.bumbuhabang.kossaku.ui.auth.AuthActivity
+import com.bumbuhabang.kossaku.ui.brankas.BrankasEmergencyDialog
 import com.bumbuhabang.kossaku.ui.transaction.TransactionAdapter
 import com.bumbuhabang.kossaku.util.AppPreferences
 import com.bumbuhabang.kossaku.util.BudgetCalculator
@@ -58,6 +64,7 @@ import com.bumbuhabang.kossaku.util.ReportExporter
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.datepicker.CalendarConstraints
+import com.google.android.material.datepicker.DateValidatorPointBackward
 import com.google.android.material.datepicker.DateValidatorPointForward
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -83,6 +90,7 @@ class DashboardFragment : Fragment() {
 
     private var allTransactionsCache: List<Transaction> = emptyList()
     private var selectedTxFilter: String = "all"
+    private var selectedTxPeriod: String = "all"
     private var txSearchQuery: String = ""
     private var showAllTransactions: Boolean = true
     private var currentDashboardTab: DashboardTab = DashboardTab.TRANSAKSI
@@ -217,6 +225,7 @@ class DashboardFragment : Fragment() {
             DashboardTab.TRANSAKSI
         }
         selectedTxFilter = uiDraftViewModel.txFilter
+        selectedTxPeriod = uiDraftViewModel.txPeriodFilter
         txSearchQuery = uiDraftViewModel.txSearchQuery
         showAllTransactions = uiDraftViewModel.showAllTransactions
         binding.layoutHistorySearchBox.visibility =
@@ -268,6 +277,7 @@ class DashboardFragment : Fragment() {
             binding.rowOnboardStep3,
             binding.btnEmptyInsightAction,
             binding.btnEmptyHistoryAction,
+            binding.btnUseEmergencyBrankas,
             binding.fabAddExpense
         )
     }
@@ -285,11 +295,12 @@ class DashboardFragment : Fragment() {
             binding.tvProfileNote.visibility = View.GONE
         }
 
-        val photoFile = photoPath?.let { File(it) }?.takeIf { it.exists() }
-        if (photoFile != null) {
+        val isRemotePhoto = photoPath?.startsWith("http", ignoreCase = true) == true
+        val photoFile = if (!isRemotePhoto) photoPath?.let { File(it) }?.takeIf { it.exists() } else null
+        if (isRemotePhoto || photoFile != null) {
             binding.ivHeaderAvatarPlaceholder.visibility = View.GONE
             binding.ivHeaderAvatarPhoto.visibility = View.VISIBLE
-            binding.ivHeaderAvatarPhoto.load(photoFile) {
+            binding.ivHeaderAvatarPhoto.load(if (isRemotePhoto) photoPath else photoFile) {
                 crossfade(true)
             }
         } else {
@@ -398,6 +409,14 @@ class DashboardFragment : Fragment() {
 
     private fun setupTransactionFilters() {
         binding.etSearchTransactions.setText(txSearchQuery)
+        val initialPeriodChipId = when (selectedTxPeriod) {
+            "today" -> R.id.chipPeriodToday
+            "week" -> R.id.chipPeriodWeek
+            "cycle" -> R.id.chipPeriodCycle
+            else -> R.id.chipPeriodAll
+        }
+        binding.chipGroupTxPeriod.check(initialPeriodChipId)
+
         val initialChipId = when (selectedTxFilter) {
             "makan" -> R.id.chipFilterMakan
             "jajan" -> R.id.chipFilterJajan
@@ -410,6 +429,17 @@ class DashboardFragment : Fragment() {
             else -> R.id.chipFilterAll
         }
         binding.chipGroupTxFilter.check(initialChipId)
+
+        binding.chipGroupTxPeriod.setOnCheckedStateChangeListener { _, checkedIds ->
+            selectedTxPeriod = when (checkedIds.firstOrNull()) {
+                R.id.chipPeriodToday -> "today"
+                R.id.chipPeriodWeek -> "week"
+                R.id.chipPeriodCycle -> "cycle"
+                else -> "all"
+            }
+            uiDraftViewModel.txPeriodFilter = selectedTxPeriod
+            renderFilteredTransactions()
+        }
 
         binding.etSearchTransactions.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -461,7 +491,18 @@ class DashboardFragment : Fragment() {
         val hasAny = allTransactionsCache.isNotEmpty()
         binding.layoutTransactionControls.visibility = if (hasAny) View.VISIBLE else View.GONE
 
+        val todayStart = DateUtils.getStartOfDay()
+        val weekStart = DateUtils.getStartOfWeek()
+        val cycleStart = viewModel.latestBudget.value?.cycleStartAt?.takeIf { it > 0L }
+            ?: DateUtils.getStartOfMonth()
+
         val filtered = allTransactionsCache.filter { tx ->
+            val matchesPeriod = when (selectedTxPeriod) {
+                "today" -> tx.date >= todayStart
+                "week" -> tx.date >= weekStart
+                "cycle" -> tx.date >= cycleStart
+                else -> true
+            }
             val matchesCategory = when (selectedTxFilter) {
                 "all" -> true
                 "income" -> !tx.isExpense
@@ -470,7 +511,23 @@ class DashboardFragment : Fragment() {
             val matchesQuery = txSearchQuery.isBlank() ||
                 tx.description.contains(txSearchQuery, ignoreCase = true) ||
                 TransactionAdapter.getCategoryLabel(tx.category).contains(txSearchQuery, ignoreCase = true)
-            matchesCategory && matchesQuery
+            matchesPeriod && matchesCategory && matchesQuery
+        }
+
+        val periodLabel = when (selectedTxPeriod) {
+            "today" -> "Hari Ini"
+            "week" -> "Minggu Ini"
+            "cycle" -> "Siklus Ini"
+            else -> "Semua Waktu"
+        }
+        val totalExpenseFiltered = filtered.asSequence().filter { it.isExpense }.sumOf { it.amount }
+        val totalIncomeFiltered = filtered.asSequence().filter { !it.isExpense }.sumOf { it.amount }
+        binding.tvHistoryRecapLabel.text = "Rekap $periodLabel (${filtered.size})"
+        binding.tvHistoryRecapAmount.text = when {
+            selectedTxFilter == "income" -> "Masuk +${CurrencyFormatter.format(totalIncomeFiltered)}"
+            totalIncomeFiltered > 0.0 && selectedTxFilter == "all" ->
+                "Keluar ${CurrencyFormatter.format(totalExpenseFiltered)} • +${formatCompactRupiah(totalIncomeFiltered)}"
+            else -> "Keluar ${CurrencyFormatter.format(totalExpenseFiltered)}"
         }
 
         val visibleLimit = 10
@@ -731,6 +788,13 @@ class DashboardFragment : Fragment() {
     }
 
     private fun observeData() {
+        viewModel.currentUser.observe(viewLifecycleOwner) { user ->
+            if (user != null) {
+                AppPreferences.syncSessionFromUser(requireContext(), user)
+                renderProfileHeader()
+            }
+        }
+
         viewModel.latestBudget.observe(viewLifecycleOwner) { budget ->
             if (budget != null) {
                 UiMotion.stopGentlePulse(binding.btnHeroSetupCta)
@@ -744,7 +808,9 @@ class DashboardFragment : Fragment() {
 
                 viewModel.calculateFinancials(budget)
             } else {
+                viewModel.clearCalculatedStateForEmptyBudget()
                 binding.cardWarningBanner.visibility = View.GONE
+                binding.btnUseEmergencyBrankas.visibility = View.GONE
                 binding.layoutStatusCard.setBackgroundResource(R.drawable.bg_status_card)
                 binding.tvStatusLabel.text = "BELUM DIATUR"
                 binding.tvStatusLabel.setTextColor(
@@ -777,6 +843,7 @@ class DashboardFragment : Fragment() {
         viewModel.sisaUang.observe(viewLifecycleOwner) {
             if (viewModel.latestBudget.value != null) {
                 renderSisaUangText()
+                updateWarningAndBrankasBanner()
             }
         }
 
@@ -811,6 +878,9 @@ class DashboardFragment : Fragment() {
 
         viewModel.remainingToday.observe(viewLifecycleOwner) { remaining ->
             updateTodayAllowanceCard(remaining)
+            if (viewModel.latestBudget.value != null) {
+                updateWarningAndBrankasBanner()
+            }
         }
 
         viewModel.spentMonth.observe(viewLifecycleOwner) {
@@ -978,6 +1048,80 @@ class DashboardFragment : Fragment() {
                 binding.tvWarningText.text = "Status darurat. Prioritaskan menu hemat dan tahan belanja tambahan."
             }
         }
+        updateWarningAndBrankasBanner()
+    }
+
+    private fun updateWarningAndBrankasBanner() {
+        val budget = viewModel.latestBudget.value
+        if (budget == null) {
+            binding.cardWarningBanner.visibility = View.GONE
+            binding.btnUseEmergencyBrankas.visibility = View.GONE
+            return
+        }
+
+        val status = viewModel.status.value ?: FinancialStatus.SULTAN
+        val remainingToday = viewModel.remainingToday.value ?: 0.0
+        val sisaUang = viewModel.sisaUang.value ?: 0.0
+        val totalSpendable = sisaUang + remainingToday
+        val brankasAvailable = budget.brankasAmount
+
+        val canUseEmergencyBrankas = brankasAvailable > 0.0 &&
+            (totalSpendable <= 0.0 || remainingToday <= 0.0 || status == FinancialStatus.DARURAT)
+
+        binding.btnUseEmergencyBrankas.visibility =
+            if (canUseEmergencyBrankas) View.VISIBLE else View.GONE
+
+        when {
+            totalSpendable <= 0.0 && brankasAvailable > 0.0 -> {
+                binding.cardWarningBanner.visibility = View.VISIBLE
+                binding.tvWarningText.text =
+                    "Uang saku habis (Rp 0)! Kamu masih punya ${CurrencyFormatter.format(brankasAvailable)} di Brankas yang bisa dipakai."
+            }
+            remainingToday <= 0.0 && brankasAvailable > 0.0 -> {
+                binding.cardWarningBanner.visibility = View.VISIBLE
+                binding.tvWarningText.text =
+                    "Jatah hari ini sudah habis. Cek Menu Hemat atau pakai dana Brankas (${CurrencyFormatter.format(brankasAvailable)}) jika mendesak."
+            }
+            status == FinancialStatus.DARURAT -> {
+                binding.cardWarningBanner.visibility = View.VISIBLE
+                binding.tvWarningText.text = if (brankasAvailable > 0.0) {
+                    "Status darurat. Prioritaskan Menu Hemat atau cairkan sebagian dana Brankas."
+                } else {
+                    "Status darurat. Prioritaskan menu hemat dan tahan belanja tambahan."
+                }
+            }
+            status == FinancialStatus.WASPADA -> {
+                binding.cardWarningBanner.visibility = View.VISIBLE
+                binding.tvWarningText.text = "Jatah harian mulai ketat. Cek rekomendasi menu hemat."
+            }
+            else -> {
+                binding.cardWarningBanner.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun showEmergencyBrankasDisburseDialog(suggestedAmount: Double? = null) {
+        val budget = viewModel.latestBudget.value ?: return
+        BrankasEmergencyDialog.showDisburseDialog(
+            context = requireContext(),
+            availableBrankas = budget.brankasAmount,
+            isBrankasLocked = budget.isBrankasLocked,
+            suggestedAmount = suggestedAmount
+        ) { amount, mode ->
+            viewModel.useBrankasForSpending(amount, mode) { actual ->
+                if (!isAdded) return@useBrankasForSpending
+                val modeMsg = if (mode == BudgetCalculator.BrankasDisbursementMode.FOR_TODAY) {
+                    "ditambahkan ke jatah hari ini"
+                } else {
+                    "dibagi rata ke sisa hari siklus"
+                }
+                Toast.makeText(
+                    requireContext(),
+                    "${CurrencyFormatter.format(actual)} dari Brankas $modeMsg",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
     }
 
     private fun setupClickListeners() {
@@ -1021,6 +1165,7 @@ class DashboardFragment : Fragment() {
                 showAddTransactionDialog(null)
             } else {
                 binding.etSearchTransactions.setText("")
+                binding.chipGroupTxPeriod.check(R.id.chipPeriodAll)
                 binding.chipGroupTxFilter.check(R.id.chipFilterAll)
             }
         }
@@ -1062,6 +1207,9 @@ class DashboardFragment : Fragment() {
 
         binding.btnGoMenuHemat.setOnClickListener {
             navigateToTopLevelTab(R.id.nav_menu)
+        }
+        binding.btnUseEmergencyBrankas.setOnClickListener {
+            showEmergencyBrankasDisburseDialog()
         }
         binding.btnDailyReminder.setOnClickListener { showDailyReminderDialog() }
         binding.btnHeaderReminderGroup.setOnClickListener { showDailyReminderDialog() }
@@ -1251,11 +1399,12 @@ class DashboardFragment : Fragment() {
         }
 
         fun renderSettingsAvatar(path: String?) {
-            val file = path?.let { File(it) }?.takeIf { it.exists() }
-            if (file != null) {
+            val isRemote = path?.startsWith("http", ignoreCase = true) == true
+            val file = if (!isRemote) path?.let { File(it) }?.takeIf { it.exists() } else null
+            if (isRemote || file != null) {
                 sheetBinding.ivSettingsAvatarPlaceholder.visibility = View.GONE
                 sheetBinding.ivSettingsAvatarPhoto.visibility = View.VISIBLE
-                sheetBinding.ivSettingsAvatarPhoto.load(file) {
+                sheetBinding.ivSettingsAvatarPhoto.load(if (isRemote) path else file) {
                     crossfade(true)
                 }
                 sheetBinding.btnRemoveProfilePhoto.visibility = View.VISIBLE
@@ -1273,6 +1422,19 @@ class DashboardFragment : Fragment() {
         sheetBinding.etProfileNote.setSelection(draft.profileNoteText.length)
         updatePreview(draft.profileNameText, draft.profileNoteText)
         renderSettingsAvatar(draft.profilePhotoPath)
+
+        val accountEmail = AppPreferences.getCurrentUserEmail(ctx)
+        val accountProvider = AppPreferences.getCurrentUserProvider(ctx)
+        val accountPersona = AppPreferences.getCurrentUserType(ctx)
+        if (accountEmail.isNotBlank()) {
+            sheetBinding.tvSettingsAccountEmail.text = accountEmail
+            sheetBinding.tvSettingsAccountEmail.visibility = View.VISIBLE
+        } else {
+            sheetBinding.tvSettingsAccountEmail.visibility = View.GONE
+        }
+        val providerLabel = if (accountProvider == "GOOGLE") "Akun Google" else "Akun Email"
+        sheetBinding.tvSettingsAccountBadge.text =
+            "$providerLabel • ${UserPersonaType.label(accountPersona)}"
 
         onPhotoSelectedCallback = { savedPath ->
             val prevPath = draft.profilePhotoPath
@@ -1331,11 +1493,14 @@ class DashboardFragment : Fragment() {
 
         sheetBinding.btnSaveProfile.setOnClickListener {
             saved = true
-            AppPreferences.setProfileName(ctx, sheetBinding.etProfileName.text?.toString().orEmpty())
-            AppPreferences.setProfileNote(ctx, sheetBinding.etProfileNote.text?.toString().orEmpty())
+            val newName = sheetBinding.etProfileName.text?.toString().orEmpty()
+            val newNote = sheetBinding.etProfileNote.text?.toString().orEmpty()
+            AppPreferences.setProfileName(ctx, newName)
+            AppPreferences.setProfileNote(ctx, newNote)
             val oldPhoto = draft.originalProfilePhotoPath
             val newPhoto = draft.profilePhotoPath
             AppPreferences.setProfilePhotoPath(ctx, newPhoto)
+            viewModel.updateUserProfile(newName, newNote, newPhoto)
             if (!oldPhoto.isNullOrBlank() && oldPhoto != newPhoto) {
                 ImageStorageHelper.deleteImageIfExists(oldPhoto)
             }
@@ -1359,6 +1524,30 @@ class DashboardFragment : Fragment() {
             showExportReportDialog()
         }
 
+        sheetBinding.rowSettingsDemoData.setOnClickListener {
+            MaterialAlertDialogBuilder(ctx)
+                .setTitle("Muat Data Simulasi Expo?")
+                .setMessage(
+                    "Aplikasi akan diisi dengan contoh data realistis anak kos selama 7 hari terakhir (uang saku Rp 1,5 juta, brankas terkunci, grafik tren 7 hari, komposisi kategori, dan 2 target barang).\n\nKamu bisa mengosongkannya kembali kapan saja lewat tombol Reset Data Saku."
+                )
+                .setNegativeButton(R.string.batal, null)
+                .setPositiveButton("Muat Data Demo") { _, _ ->
+                    AppPreferences.setOnboardingDismissed(ctx, true)
+                    viewModel.seedExpoDemoData {
+                        if (isAdded && _binding != null) {
+                            renderOnboardingGuide()
+                            Toast.makeText(
+                                requireContext(),
+                                "Data simulasi 7 hari berhasil dimuat!",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                    sheet.dismiss()
+                }
+                .show()
+        }
+
         sheetBinding.rowSettingsResetData.setOnClickListener {
             MaterialAlertDialogBuilder(ctx)
                 .setTitle("Reset Data Saku?")
@@ -1369,11 +1558,14 @@ class DashboardFragment : Fragment() {
                 .setPositiveButton("Ya, Reset ke Awal") { _, _ ->
                     AppPreferences.setOnboardingDismissed(ctx, false)
                     uiDraftViewModel.txFilter = "all"
+                    uiDraftViewModel.txPeriodFilter = "all"
                     uiDraftViewModel.txSearchQuery = ""
                     uiDraftViewModel.isTxSearchVisible = false
                     selectedTxFilter = "all"
+                    selectedTxPeriod = "all"
                     txSearchQuery = ""
                     binding.etSearchTransactions.setText("")
+                    binding.chipGroupTxPeriod.check(R.id.chipPeriodAll)
                     binding.chipGroupTxFilter.check(R.id.chipFilterAll)
                     binding.layoutHistorySearchBox.visibility = View.GONE
 
@@ -1389,6 +1581,37 @@ class DashboardFragment : Fragment() {
                         }
                     }
                     sheet.dismiss()
+                }
+                .show()
+        }
+
+        sheetBinding.rowSettingsLogout.setOnClickListener {
+            val emailInfo = AppPreferences.getCurrentUserEmail(ctx)
+                .takeIf { it.isNotBlank() }
+                ?.let { " ($it)" }
+                .orEmpty()
+            MaterialAlertDialogBuilder(ctx)
+                .setTitle("Keluar dari Akun?")
+                .setMessage(
+                    "Keluar dari akun saat ini$emailInfo?\n\nSeluruh data uang saku, transaksi, brankas, dan target akun ini tetap tersimpan aman dan akan kembali saat kamu masuk lagi."
+                )
+                .setNegativeButton(R.string.batal, null)
+                .setPositiveButton("Keluar Akun") { _, _ ->
+                    sheet.dismiss()
+                    val appCtx = requireContext().applicationContext
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        runCatching {
+                            CredentialManager.create(appCtx)
+                                .clearCredentialState(ClearCredentialStateRequest())
+                        }
+                        AppPreferences.clearCurrentUserSession(appCtx)
+                        if (!isAdded) return@launch
+                        val intent = Intent(requireContext(), AuthActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        }
+                        startActivity(intent)
+                        requireActivity().finish()
+                    }
                 }
                 .show()
         }
@@ -1435,6 +1658,9 @@ class DashboardFragment : Fragment() {
         sheet.setContentView(sheetBinding.root)
         configureBottomSheet(sheet)
 
+        val todayStart = DateUtils.getStartOfDay()
+        val yesterdayStart = DateUtils.getStartOfPreviousDay(todayStart)
+
         val draft = restoringDraft ?: UiDraftViewModel.DashboardDialogDraft.AddTransaction(
             editingTxId = editing?.id,
             isExpense = editing?.isExpense ?: defaultIsExpense,
@@ -1442,6 +1668,7 @@ class DashboardFragment : Fragment() {
             descriptionText = editing?.description.orEmpty(),
             expenseCategory = if (editing != null && editing.isExpense) editing.category else "makan",
             incomeCategory = if (editing != null && !editing.isExpense) editing.category else "kiriman",
+            selectedDateMillis = editing?.let { DateUtils.getStartOfDayFor(it.date) } ?: todayStart,
             imagePath = initialImagePath ?: editing?.imagePath,
             originalImagePath = editing?.imagePath
         )
@@ -1450,9 +1677,102 @@ class DashboardFragment : Fragment() {
         var isExpense = draft.isExpense
         var selectedExpenseCategory = draft.expenseCategory
         var selectedIncomeCategory = draft.incomeCategory
+        var selectedDateStart: Long = draft.selectedDateMillis?.let { DateUtils.getStartOfDayFor(it) } ?: todayStart
         val originalImagePath = draft.originalImagePath
         var attachedImagePath: String? = draft.imagePath
         var isSaved = false
+
+        fun syncDateChipsUI() {
+            when (selectedDateStart) {
+                todayStart -> {
+                    sheetBinding.chipDateCustom.text = "Pilih tanggal"
+                    if (!sheetBinding.chipDateToday.isChecked) {
+                        sheetBinding.chipDateToday.isChecked = true
+                    }
+                }
+                yesterdayStart -> {
+                    sheetBinding.chipDateCustom.text = "Pilih tanggal"
+                    if (!sheetBinding.chipDateYesterday.isChecked) {
+                        sheetBinding.chipDateYesterday.isChecked = true
+                    }
+                }
+                else -> {
+                    sheetBinding.chipDateCustom.text = DateUtils.formatDate(selectedDateStart)
+                    if (!sheetBinding.chipDateCustom.isChecked) {
+                        sheetBinding.chipDateCustom.isChecked = true
+                    }
+                }
+            }
+        }
+        syncDateChipsUI()
+
+        sheetBinding.chipDateToday.setOnClickListener {
+            selectedDateStart = todayStart
+            draft.selectedDateMillis = selectedDateStart
+            syncDateChipsUI()
+        }
+        sheetBinding.chipDateYesterday.setOnClickListener {
+            selectedDateStart = yesterdayStart
+            draft.selectedDateMillis = selectedDateStart
+            syncDateChipsUI()
+        }
+        sheetBinding.chipDateCustom.setOnClickListener {
+            val utcZone = TimeZone.getTimeZone("UTC")
+            val localToday = Calendar.getInstance().apply { timeInMillis = todayStart }
+            val todayUtcMillis = Calendar.getInstance(utcZone).apply {
+                clear()
+                set(
+                    localToday.get(Calendar.YEAR),
+                    localToday.get(Calendar.MONTH),
+                    localToday.get(Calendar.DAY_OF_MONTH)
+                )
+            }.timeInMillis
+
+            val localSelected = Calendar.getInstance().apply { timeInMillis = selectedDateStart }
+            val selectedUtcMillis = Calendar.getInstance(utcZone).apply {
+                clear()
+                set(
+                    localSelected.get(Calendar.YEAR),
+                    localSelected.get(Calendar.MONTH),
+                    localSelected.get(Calendar.DAY_OF_MONTH)
+                )
+            }.timeInMillis
+
+            val constraints = CalendarConstraints.Builder()
+                .setEnd(todayUtcMillis)
+                .setValidator(DateValidatorPointBackward.before(todayUtcMillis + 12L * 60L * 60L * 1000L))
+                .build()
+
+            val picker = MaterialDatePicker.Builder.datePicker()
+                .setTitleText("Pilih Tanggal Transaksi")
+                .setSelection(minOf(selectedUtcMillis, todayUtcMillis))
+                .setCalendarConstraints(constraints)
+                .build()
+
+            var picked = false
+            picker.addOnPositiveButtonClickListener { utcSelection ->
+                picked = true
+                val utcCal = Calendar.getInstance(utcZone).apply { timeInMillis = utcSelection }
+                val chosenLocal = Calendar.getInstance().apply {
+                    set(Calendar.YEAR, utcCal.get(Calendar.YEAR))
+                    set(Calendar.MONTH, utcCal.get(Calendar.MONTH))
+                    set(Calendar.DAY_OF_MONTH, utcCal.get(Calendar.DAY_OF_MONTH))
+                    set(Calendar.HOUR_OF_DAY, 0)
+                    set(Calendar.MINUTE, 0)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+                selectedDateStart = chosenLocal.timeInMillis
+                draft.selectedDateMillis = selectedDateStart
+                syncDateChipsUI()
+            }
+            picker.addOnDismissListener {
+                if (!picked) {
+                    syncDateChipsUI()
+                }
+            }
+            picker.show(parentFragmentManager, "tx_date_picker")
+        }
 
         fun updateIncomeImpactPreview() {
             if (isExpense || editing != null) {
@@ -1669,9 +1989,24 @@ class DashboardFragment : Fragment() {
 
             val finalCategory = if (isExpense) selectedExpenseCategory else selectedIncomeCategory
             val finalDesc = description.ifBlank { TransactionAdapter.getCategoryLabel(finalCategory) }
+            val refTimeCal = Calendar.getInstance().apply {
+                timeInMillis = editing?.date ?: System.currentTimeMillis()
+            }
+            val finalTimestamp = if (selectedDateStart == todayStart && editing == null) {
+                System.currentTimeMillis()
+            } else if (editing != null && DateUtils.getStartOfDayFor(editing.date) == selectedDateStart) {
+                editing.date
+            } else {
+                Calendar.getInstance().apply {
+                    timeInMillis = selectedDateStart
+                    set(Calendar.HOUR_OF_DAY, refTimeCal.get(Calendar.HOUR_OF_DAY))
+                    set(Calendar.MINUTE, refTimeCal.get(Calendar.MINUTE))
+                    set(Calendar.SECOND, refTimeCal.get(Calendar.SECOND))
+                }.timeInMillis
+            }
 
-            isSaved = true
             if (editing != null) {
+                isSaved = true
                 if (originalImagePath != null && originalImagePath != attachedImagePath) {
                     ImageStorageHelper.deleteImageIfExists(originalImagePath)
                 }
@@ -1680,25 +2015,67 @@ class DashboardFragment : Fragment() {
                         amount = amount,
                         category = finalCategory,
                         description = finalDesc,
+                        date = finalTimestamp,
                         imagePath = attachedImagePath,
                         isExpense = isExpense
                     )
                 )
                 Toast.makeText(requireContext(), "Transaksi berhasil diperbarui", Toast.LENGTH_SHORT).show()
+                sheet.dismiss()
             } else {
-                viewModel.addTransaction(
-                    Transaction(
-                        amount = amount,
-                        category = finalCategory,
-                        description = finalDesc,
-                        imagePath = attachedImagePath,
-                        isExpense = isExpense
-                    )
+                val newTx = Transaction(
+                    amount = amount,
+                    category = finalCategory,
+                    description = finalDesc,
+                    date = finalTimestamp,
+                    imagePath = attachedImagePath,
+                    isExpense = isExpense
                 )
+                val budget = viewModel.latestBudget.value
+                val totalSpendable = (viewModel.sisaUang.value ?: 0.0) + (viewModel.remainingToday.value ?: 0.0)
+                val brankasAvailable = budget?.brankasAmount ?: 0.0
+
+                if (isExpense &&
+                    budget != null &&
+                    selectedDateStart == todayStart &&
+                    amount > totalSpendable &&
+                    brankasAvailable > 0.0
+                ) {
+                    BrankasEmergencyDialog.showShortfallPrompt(
+                        context = requireContext(),
+                        expenseDesc = finalDesc,
+                        expenseAmount = amount,
+                        totalSpendable = totalSpendable,
+                        availableBrankas = brankasAvailable,
+                        onCoverFromBrankas = { coverAmount ->
+                            isSaved = true
+                            viewModel.addTransactionWithBrankasCover(newTx, coverAmount)
+                            Toast.makeText(
+                                requireContext(),
+                                "Pengeluaran dicatat memakai ${CurrencyFormatter.format(coverAmount)} dari Brankas",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            sheet.dismiss()
+                        },
+                        onOpenCustomDisburse = { suggested ->
+                            showEmergencyBrankasDisburseDialog(suggestedAmount = maxOf(suggested, amount))
+                        },
+                        onRecordAnyway = {
+                            isSaved = true
+                            viewModel.addTransaction(newTx)
+                            Toast.makeText(requireContext(), "Pengeluaran berhasil dicatat", Toast.LENGTH_SHORT).show()
+                            sheet.dismiss()
+                        }
+                    )
+                    return@setOnClickListener
+                }
+
+                isSaved = true
+                viewModel.addTransaction(newTx)
                 val msg = if (isExpense) "Pengeluaran berhasil dicatat" else "Pemasukan berhasil dicatat"
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                sheet.dismiss()
             }
-            sheet.dismiss()
         }
 
         captureActiveDialogDraft = {
@@ -1707,6 +2084,7 @@ class DashboardFragment : Fragment() {
             draft.descriptionText = sheetBinding.etDescription.text?.toString().orEmpty()
             draft.expenseCategory = selectedExpenseCategory
             draft.incomeCategory = selectedIncomeCategory
+            draft.selectedDateMillis = selectedDateStart
             draft.imagePath = attachedImagePath
         }
         activeDialog = sheet

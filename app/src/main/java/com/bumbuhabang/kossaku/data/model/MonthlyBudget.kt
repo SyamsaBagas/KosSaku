@@ -28,6 +28,7 @@ object CycleType {
 data class MonthlyBudget(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
+    val userId: Long = 1L,
     val totalBudget: Double,
     val currentBalance: Double = totalBudget,
     val balanceSetAt: Long = System.currentTimeMillis(),

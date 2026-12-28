@@ -2,26 +2,93 @@ package com.bumbuhabang.kossaku.util
 
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
+import com.bumbuhabang.kossaku.data.model.UserAccount
+import com.bumbuhabang.kossaku.data.model.UserPersonaType
 
 object AppPreferences {
 
     private const val PREFS_NAME = "kossaku_app_prefs"
     private const val KEY_DARK_MODE = "dark_mode_enabled"
+    private const val KEY_CURRENT_USER_ID = "logged_in_user_id"
+    private const val KEY_CURRENT_USER_EMAIL = "logged_in_user_email"
+    private const val KEY_CURRENT_USER_PROVIDER = "logged_in_user_provider"
+    private const val KEY_CURRENT_USER_TYPE = "logged_in_user_type"
     private const val KEY_PROFILE_NAME = "profile_name"
     private const val KEY_PROFILE_NOTE = "profile_note"
     private const val KEY_PROFILE_PHOTO_PATH = "profile_photo_path"
     private const val KEY_ONBOARDING_DISMISSED = "onboarding_guide_dismissed"
     private const val DEFAULT_PROFILE_NAME = "Anak Kos"
 
-    fun isOnboardingDismissed(context: Context): Boolean {
+    fun getCurrentUserId(context: Context): Long {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_ONBOARDING_DISMISSED, false)
+            .getLong(KEY_CURRENT_USER_ID, -1L)
+    }
+
+    fun isLoggedIn(context: Context): Boolean = getCurrentUserId(context) > 0L
+
+    fun syncSessionFromUser(context: Context, user: UserAccount) {
+        val defaultNote = user.campusOrNote.ifBlank { UserPersonaType.label(user.userType) }
+        val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+        editor.putLong(KEY_CURRENT_USER_ID, user.id)
+        editor.putString(KEY_CURRENT_USER_EMAIL, user.email)
+        editor.putString(KEY_CURRENT_USER_PROVIDER, user.authProvider)
+        editor.putString(KEY_CURRENT_USER_TYPE, user.userType)
+        editor.putString(scopedKey(KEY_PROFILE_NAME, user.id), user.name.ifBlank { DEFAULT_PROFILE_NAME })
+        editor.putString(scopedKey(KEY_PROFILE_NOTE, user.id), defaultNote)
+        if (!user.photoPath.isNullOrBlank()) {
+            editor.putString(scopedKey(KEY_PROFILE_PHOTO_PATH, user.id), user.photoPath)
+        } else {
+            editor.remove(scopedKey(KEY_PROFILE_PHOTO_PATH, user.id))
+        }
+        editor.commit()
+    }
+
+    fun clearCurrentUserSession(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .remove(KEY_CURRENT_USER_ID)
+            .remove(KEY_CURRENT_USER_EMAIL)
+            .remove(KEY_CURRENT_USER_PROVIDER)
+            .remove(KEY_CURRENT_USER_TYPE)
+            .commit()
+    }
+
+    fun getCurrentUserEmail(context: Context): String {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_CURRENT_USER_EMAIL, "")
+            ?.trim()
+            .orEmpty()
+    }
+
+    fun getCurrentUserProvider(context: Context): String {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_CURRENT_USER_PROVIDER, "EMAIL")
+            ?.trim()
+            .orEmpty()
+    }
+
+    fun getCurrentUserType(context: Context): String {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_CURRENT_USER_TYPE, UserPersonaType.MAHASISWA_PERANTAU)
+            ?.trim()
+            .orEmpty()
+    }
+
+    private fun scopedKey(base: String, userId: Long): String {
+        return if (userId > 0L) "${base}_u$userId" else base
+    }
+
+    fun isOnboardingDismissed(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val uid = getCurrentUserId(context)
+        return prefs.getBoolean(scopedKey(KEY_ONBOARDING_DISMISSED, uid), false)
     }
 
     fun setOnboardingDismissed(context: Context, dismissed: Boolean) {
+        val uid = getCurrentUserId(context)
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
-            .putBoolean(KEY_ONBOARDING_DISMISSED, dismissed)
+            .putBoolean(scopedKey(KEY_ONBOARDING_DISMISSED, uid), dismissed)
             .apply()
     }
 
@@ -48,47 +115,56 @@ object AppPreferences {
     }
 
     fun getProfileName(context: Context): String {
-        val saved = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_PROFILE_NAME, DEFAULT_PROFILE_NAME)
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val uid = getCurrentUserId(context)
+        val saved = prefs.getString(scopedKey(KEY_PROFILE_NAME, uid), null)
+            ?: prefs.getString(KEY_PROFILE_NAME, DEFAULT_PROFILE_NAME)
         return saved?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_PROFILE_NAME
     }
 
     fun setProfileName(context: Context, name: String) {
         val cleaned = name.trim().ifBlank { DEFAULT_PROFILE_NAME }
+        val uid = getCurrentUserId(context)
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
-            .putString(KEY_PROFILE_NAME, cleaned)
+            .putString(scopedKey(KEY_PROFILE_NAME, uid), cleaned)
             .apply()
     }
 
     fun getProfileNote(context: Context): String {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_PROFILE_NOTE, "")
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val uid = getCurrentUserId(context)
+        return (prefs.getString(scopedKey(KEY_PROFILE_NOTE, uid), null)
+            ?: prefs.getString(KEY_PROFILE_NOTE, ""))
             ?.trim()
             .orEmpty()
     }
 
     fun setProfileNote(context: Context, note: String) {
+        val uid = getCurrentUserId(context)
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
-            .putString(KEY_PROFILE_NOTE, note.trim())
+            .putString(scopedKey(KEY_PROFILE_NOTE, uid), note.trim())
             .apply()
     }
 
     fun getProfilePhotoPath(context: Context): String? {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_PROFILE_PHOTO_PATH, null)
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val uid = getCurrentUserId(context)
+        return prefs.getString(scopedKey(KEY_PROFILE_PHOTO_PATH, uid), null)
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
     }
 
     fun setProfilePhotoPath(context: Context, path: String?) {
         val cleaned = path?.trim()?.takeIf { it.isNotEmpty() }
+        val uid = getCurrentUserId(context)
+        val key = scopedKey(KEY_PROFILE_PHOTO_PATH, uid)
         val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
         if (cleaned != null) {
-            editor.putString(KEY_PROFILE_PHOTO_PATH, cleaned)
+            editor.putString(key, cleaned)
         } else {
-            editor.remove(KEY_PROFILE_PHOTO_PATH)
+            editor.remove(key)
         }
         editor.apply()
     }

@@ -150,4 +150,69 @@ object BudgetCalculator {
             currentBalance = budget.currentBalance - moved
         )
     }
+
+    enum class BrankasDisbursementMode {
+        /** Seluruh dana brankas yang diambil langsung ditambahkan ke jatah hari ini. */
+        FOR_TODAY,
+        /** Dana brankas yang diambil dibagi rata ke hari ini & sisa hari siklus. */
+        SPREAD_EVENLY
+    }
+
+    /**
+     * Mencairkan sebagian atau seluruh [budget.brankasAmount] kembali ke uang saku siap pakai
+     * saat uang saku pengguna menipis atau habis, tanpa mengubah total fisik uang ([MonthlyBudget.currentBalance]).
+     */
+    fun applyBrankasToSpendable(
+        budget: MonthlyBudget,
+        withdrawAmount: Double,
+        mode: BrankasDisbursementMode,
+        todayStart: Long,
+        daysUntilPayday: Int,
+        todayExpenses: Double,
+        expensesSinceBalanceSet: Double,
+        incomesSinceBalanceSet: Double
+    ): MonthlyBudget {
+        val actualWithdraw = withdrawAmount.coerceIn(0.0, budget.brankasAmount.coerceAtLeast(0.0))
+        if (actualWithdraw <= 0.0) return budget
+
+        val safeDays = daysUntilPayday.coerceAtLeast(1)
+        val oldCarry = if (budget.carryOverDate == todayStart) budget.carryOverAmount else 0.0
+        val oldProtected = budget.brankasAmount + budget.fixedCostAmount
+        val oldRawRemaining =
+            budget.currentBalance + incomesSinceBalanceSet - expensesSinceBalanceSet - oldProtected
+        val oldTodayStartRemaining = (oldRawRemaining + todayExpenses).coerceAtLeast(0.0)
+        val oldTodayAllowance = dayAllowance(oldTodayStartRemaining, safeDays, oldCarry)
+        val oldRemainingToday = (oldTodayAllowance - todayExpenses).coerceAtLeast(0.0)
+        val oldAllocatedToday = maxOf(oldTodayAllowance, todayExpenses)
+        val oldSisaUang = (oldTodayStartRemaining - oldAllocatedToday).coerceAtLeast(0.0)
+
+        val newBrankas = (budget.brankasAmount - actualWithdraw).coerceAtLeast(0.0)
+        if (safeDays <= 1) {
+            return budget.copy(brankasAmount = newBrankas)
+        }
+
+        val priorDeficit = (-oldRawRemaining).coerceAtLeast(0.0)
+        val netAddedSpendable = (actualWithdraw - priorDeficit).coerceAtLeast(0.0)
+
+        val targetRemainingToday: Double
+        val targetSisaUang: Double
+        if (mode == BrankasDisbursementMode.FOR_TODAY) {
+            targetRemainingToday = oldRemainingToday + netAddedSpendable
+            targetSisaUang = oldSisaUang
+        } else {
+            val todayShare = netAddedSpendable / safeDays
+            targetRemainingToday = oldRemainingToday + todayShare
+            targetSisaUang = oldSisaUang + (netAddedSpendable - todayShare)
+        }
+
+        val newTodayStart = todayExpenses + targetRemainingToday + targetSisaUang
+        val computedCarry = ((todayExpenses + targetRemainingToday) - (targetSisaUang / (safeDays - 1)))
+            .coerceIn(0.0, newTodayStart)
+
+        return budget.copy(
+            brankasAmount = newBrankas,
+            carryOverAmount = computedCarry,
+            carryOverDate = todayStart
+        )
+    }
 }

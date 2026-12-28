@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 data class Transaction(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
+    val userId: Long = 1L,
     val amount: Double,
     val category: String,
     val description: String,

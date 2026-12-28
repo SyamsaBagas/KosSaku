@@ -11,6 +11,7 @@ class UiDraftViewModel : ViewModel() {
     // Dashboard screen state
     var dashboardTabIndex: Int = 1 // 0=INSIGHT, 1=TRANSAKSI, 2=RIWAYAT
     var txFilter: String = "all"
+    var txPeriodFilter: String = "all"
     var txSearchQuery: String = ""
     var isTxSearchVisible: Boolean = false
     var showAllTransactions: Boolean = true
@@ -23,6 +24,7 @@ class UiDraftViewModel : ViewModel() {
             var descriptionText: String = "",
             var expenseCategory: String = "makan",
             var incomeCategory: String = "kiriman",
+            var selectedDateMillis: Long? = null,
             var imagePath: String? = null,
             var originalImagePath: String? = null
         ) : DashboardDialogDraft()

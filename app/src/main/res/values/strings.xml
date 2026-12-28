@@ -38,4 +38,7 @@
     <string name="target_title">Target Tabungan</string>
     <string name="belum_ada_data">Belum ada catatan pengeluaran.\nKetuk tombol + untuk mulai mencatat.</string>
     <string name="belum_atur_budget">Atur nominal uang dan jadwal kiriman untuk melihat jatah harian.</string>
+
+    <!-- Web Client ID OAuth 2.0 dari Google Cloud Console untuk Google Sign-In API -->
+    <string name="google_web_client_id" translatable="false">1069648083117-nb9ijf967fllsipd88v7doc031hmrot4.apps.googleusercontent.com</string>
 </resources>

@@ -3,11 +3,13 @@ package com.bumbuhabang.kossaku.ui.menu
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
+import com.bumbuhabang.kossaku.R
 import com.bumbuhabang.kossaku.data.model.MenuItem
 import com.bumbuhabang.kossaku.databinding.ItemMenuBinding
 import com.bumbuhabang.kossaku.ui.UiMotion
@@ -20,6 +22,17 @@ class MenuAdapter(
 ) : ListAdapter<MenuItem, MenuAdapter.ViewHolder>(DiffCallback) {
 
     private var lastAnimatedPosition = -1
+    private var remainingAllowance: Double = 0.0
+    private var hasBudgetConfigured: Boolean = false
+
+    fun updateAllowanceContext(remaining: Double, hasBudget: Boolean) {
+        val changed = remainingAllowance != remaining || hasBudgetConfigured != hasBudget
+        remainingAllowance = remaining
+        hasBudgetConfigured = hasBudget
+        if (changed && itemCount > 0) {
+            notifyItemRangeChanged(0, itemCount)
+        }
+    }
 
     override fun submitList(list: List<MenuItem>?) {
         lastAnimatedPosition = -1
@@ -68,6 +81,26 @@ class MenuAdapter(
                 binding.tvMenuTag.text = "Hemat"
             } else {
                 binding.tvMenuTag.visibility = View.GONE
+            }
+
+            if (hasBudgetConfigured) {
+                binding.tvMenuFitBadge.visibility = View.VISIBLE
+                val ctx = binding.root.context
+                if (menu.price <= remainingAllowance) {
+                    binding.tvMenuFitBadge.text = "Muat jatah"
+                    binding.tvMenuFitBadge.setBackgroundResource(R.drawable.bg_category_chip)
+                    binding.tvMenuFitBadge.setTextColor(
+                        ContextCompat.getColor(ctx, R.color.income_green)
+                    )
+                } else {
+                    binding.tvMenuFitBadge.text = "Lewat jatah"
+                    binding.tvMenuFitBadge.setBackgroundResource(R.drawable.bg_warning_banner)
+                    binding.tvMenuFitBadge.setTextColor(
+                        ContextCompat.getColor(ctx, R.color.expense_red)
+                    )
+                }
+            } else {
+                binding.tvMenuFitBadge.visibility = View.GONE
             }
 
             if (menu.customId != null) {

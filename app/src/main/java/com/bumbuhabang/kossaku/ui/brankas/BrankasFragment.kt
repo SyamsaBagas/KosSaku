@@ -17,6 +17,7 @@ import com.bumbuhabang.kossaku.ui.UiDraftViewModel
 import com.bumbuhabang.kossaku.ui.UiMotion
 import com.bumbuhabang.kossaku.ui.dashboard.DashboardViewModel
 import com.bumbuhabang.kossaku.ui.target.TargetViewModel
+import com.bumbuhabang.kossaku.util.BudgetCalculator
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
 import com.bumbuhabang.kossaku.util.DateUtils
 
@@ -47,6 +48,7 @@ class BrankasFragment : Fragment() {
             binding.tileBrankasToggle,
             binding.tileBrankasEdit,
             binding.tileBrankasMove,
+            binding.tileBrankasUseSaku,
             binding.btnBrankasGoSetup
         )
         observeData()
@@ -57,6 +59,8 @@ class BrankasFragment : Fragment() {
         binding.tileBrankasEdit.setOnClickListener { showEditBrankasDialog() }
         binding.btnMoveToTarget.setOnClickListener { handleMoveToTarget() }
         binding.tileBrankasMove.setOnClickListener { handleMoveToTarget() }
+        binding.btnUseBrankasToSaku.setOnClickListener { handleUseBrankasToSaku() }
+        binding.tileBrankasUseSaku.setOnClickListener { handleUseBrankasToSaku() }
         binding.btnBrankasGoSetup.setOnClickListener {
             uiDraftViewModel.pendingOpenSetupBudget = true
             PageTransitionNavigator.navigateToTab(findNavController(), R.id.nav_dashboard)
@@ -98,6 +102,8 @@ class BrankasFragment : Fragment() {
                 val canMove = budget.brankasAmount > 0
                 binding.btnMoveToTarget.isEnabled = canMove
                 binding.tileBrankasMove.alpha = if (canMove) 1.0f else 0.45f
+                binding.btnUseBrankasToSaku.isEnabled = canMove
+                binding.tileBrankasUseSaku.alpha = if (canMove) 1.0f else 0.45f
                 dashboardViewModel.calculateFinancials(budget)
 
                 val draft = uiDraftViewModel.activeEditBrankasDraft
@@ -115,6 +121,8 @@ class BrankasFragment : Fragment() {
                 binding.tvBrankasStatus.text = "Atur uang & siklus terlebih dahulu di Ringkasan"
                 binding.btnMoveToTarget.isEnabled = false
                 binding.tileBrankasMove.alpha = 0.45f
+                binding.btnUseBrankasToSaku.isEnabled = false
+                binding.tileBrankasUseSaku.alpha = 0.45f
             }
         }
 
@@ -273,6 +281,42 @@ class BrankasFragment : Fragment() {
             }
             .setNegativeButton(R.string.batal, null)
             .show()
+    }
+
+    private fun handleUseBrankasToSaku() {
+        val budget = dashboardViewModel.latestBudget.value
+        if (budget == null) {
+            Toast.makeText(
+                requireContext(),
+                "Atur uang & siklus terlebih dahulu di Ringkasan",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        if (budget.brankasAmount <= 0.0) {
+            Toast.makeText(requireContext(), "Dana brankas kosong", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        BrankasEmergencyDialog.showDisburseDialog(
+            context = requireContext(),
+            availableBrankas = budget.brankasAmount,
+            isBrankasLocked = budget.isBrankasLocked
+        ) { amount, mode ->
+            dashboardViewModel.useBrankasForSpending(amount, mode) { actual ->
+                if (!isAdded) return@useBrankasForSpending
+                val modeMsg = if (mode == BudgetCalculator.BrankasDisbursementMode.FOR_TODAY) {
+                    "ditambahkan ke jatah hari ini"
+                } else {
+                    "dibagi rata ke sisa hari siklus"
+                }
+                Toast.makeText(
+                    requireContext(),
+                    "${CurrencyFormatter.format(actual)} dari Brankas $modeMsg",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
     }
 
     override fun onDestroyView() {

@@ -13,6 +13,7 @@ import com.bumbuhabang.kossaku.data.model.LeftoverChoice
 import com.bumbuhabang.kossaku.data.model.MonthlyBudget
 import com.bumbuhabang.kossaku.data.model.SavingsTarget
 import com.bumbuhabang.kossaku.data.model.Transaction
+import com.bumbuhabang.kossaku.data.model.UserAccount
 import com.bumbuhabang.kossaku.data.repository.KosSakuRepository
 import com.bumbuhabang.kossaku.util.BudgetCalculator
 import com.bumbuhabang.kossaku.util.DateUtils
@@ -38,6 +39,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private val repository: KosSakuRepository =
         (application as KosSakuApp).repository
 
+    val currentUser: LiveData<UserAccount?> = repository.currentUser
     val latestBudget: LiveData<MonthlyBudget?> = repository.getLatestBudget()
     val allTransactions: LiveData<List<Transaction>> = repository.allTransactions
     val recentExpenses: LiveData<List<Transaction>> = repository.recentExpenses
@@ -215,6 +217,97 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             repository.insertTransaction(transaction)
             repository.getLatestBudgetSync()?.let { calculateFinancials(it) }
         }
+    }
+
+    /**
+     * Mencatat pengeluaran sekaligus mencairkan [coverFromBrankas] dari Brankas ke jatah hari ini
+     * untuk menutupi kekurangan saat uang saku pengguna habis atau tidak cukup.
+     */
+    fun addTransactionWithBrankasCover(transaction: Transaction, coverFromBrankas: Double) {
+        viewModelScope.launch {
+            val budget = repository.getLatestBudgetSync()
+            if (budget != null && coverFromBrankas > 0.0 && budget.brankasAmount > 0.0) {
+                val updatedBudget = disburseBrankasInternal(
+                    budget = budget,
+                    withdrawAmount = coverFromBrankas,
+                    mode = BudgetCalculator.BrankasDisbursementMode.FOR_TODAY
+                )
+                repository.updateBudget(updatedBudget)
+            }
+            repository.insertTransaction(transaction)
+            repository.getLatestBudgetSync()?.let { calculateFinancials(it) }
+        }
+    }
+
+    /**
+     * Mencairkan sejumlah dana dari Brankas ke Saku Utama (baik khusus untuk jatah hari ini
+     * maupun dibagi rata ke sisa hari siklus).
+     */
+    fun useBrankasForSpending(
+        withdrawAmount: Double,
+        mode: BudgetCalculator.BrankasDisbursementMode,
+        onDone: ((Double) -> Unit)? = null
+    ) {
+        viewModelScope.launch {
+            val budget = repository.getLatestBudgetSync() ?: return@launch
+            val actual = withdrawAmount.coerceIn(0.0, budget.brankasAmount.coerceAtLeast(0.0))
+            if (actual <= 0.0) return@launch
+            val updated = disburseBrankasInternal(budget, actual, mode)
+            repository.updateBudget(updated)
+            calculateFinancials(updated)
+            onDone?.invoke(actual)
+        }
+    }
+
+    private suspend fun disburseBrankasInternal(
+        budget: MonthlyBudget,
+        withdrawAmount: Double,
+        mode: BudgetCalculator.BrankasDisbursementMode
+    ): MonthlyBudget {
+        val startOfDay = DateUtils.getStartOfDay()
+        val endOfDay = DateUtils.getEndOfDay()
+        val cycleStart = budget.cycleStartAt.takeIf { it > 0L } ?: DateUtils.getStartOfMonth()
+        val balanceAnchor = budget.balanceSetAt.takeIf { it > 0L } ?: cycleStart
+        val expensesSinceBalanceSet = repository.getTotalExpensesSince(balanceAnchor)
+        val incomesSinceBalanceSet = repository.getTotalIncomeSince(balanceAnchor)
+        val todayWindowStart = maxOf(startOfDay, balanceAnchor)
+        val todayExpenses = repository.getTotalExpensesBetweenSync(todayWindowStart, endOfDay)
+        val daysUntilPayday = DateUtils.getDaysUntil(budget.nextPayday).coerceAtLeast(1)
+
+        return BudgetCalculator.applyBrankasToSpendable(
+            budget = budget,
+            withdrawAmount = withdrawAmount,
+            mode = mode,
+            todayStart = startOfDay,
+            daysUntilPayday = daysUntilPayday,
+            todayExpenses = todayExpenses,
+            expensesSinceBalanceSet = expensesSinceBalanceSet,
+            incomesSinceBalanceSet = incomesSinceBalanceSet
+        )
+    }
+
+    fun updateUserProfile(name: String, note: String, photoPath: String?) {
+        viewModelScope.launch {
+            repository.updateCurrentUserProfile(name, note, photoPath)
+        }
+    }
+
+    fun clearCalculatedStateForEmptyBudget() {
+        calcJob?.cancel()
+        calcJob = null
+        latestCalcContext = null
+        _pendingLeftover.value = null
+        _liveTotalMoney.value = null
+        _sisaUang.value = 0.0
+        _jatahHarian.value = 0.0
+        _sisaHariKiriman.value = 0
+        _estimasiBertahan.value = 0
+        _spentToday.value = 0.0
+        _remainingToday.value = 0.0
+        _spentMonth.value = 0.0
+        _incomeCycle.value = 0.0
+        _categoryBreakdown.value = emptyList()
+        _status.value = FinancialStatus.SULTAN
     }
 
     fun updateTransaction(transaction: Transaction) {
@@ -467,6 +560,107 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             _categoryBreakdown.value = emptyList()
             _status.value = FinancialStatus.SULTAN
 
+            onCompleted?.invoke()
+        }
+    }
+
+    /**
+     * Mengisi data simulasi anak kos selama 7 hari terakhir (anggaran, transaksi 7 hari,
+     * pemasukan sampingan, brankas terkunci, target barang, dan menu custom) untuk demo Expo PAB.
+     */
+    fun seedExpoDemoData(onCompleted: (() -> Unit)? = null) {
+        calcJob?.cancel()
+        calcJob = null
+        latestCalcContext = null
+
+        viewModelScope.launch {
+            val oldImages = repository.clearAllFinancialData()
+            oldImages.forEach { ImageStorageHelper.deleteImageIfExists(it) }
+
+            val dayMillis = 24L * 60L * 60L * 1000L
+            val hourMillis = 60L * 60L * 1000L
+            val todayStart = DateUtils.getStartOfDay()
+            val cycleStart = todayStart - 6L * dayMillis
+            val nextPayday = DateUtils.addDaysFrom(24)
+            val month = DateUtils.getCurrentMonth()
+            val year = DateUtils.getCurrentYear()
+
+            val demoBudget = MonthlyBudget(
+                totalBudget = 1_500_000.0,
+                currentBalance = 1_500_000.0,
+                balanceSetAt = cycleStart,
+                cycleType = com.bumbuhabang.kossaku.data.model.CycleType.BULANAN,
+                cycleIntervalDays = 30,
+                cycleStartAt = cycleStart,
+                brankasAmount = 250_000.0,
+                fixedCostAmount = 150_000.0,
+                isBrankasLocked = true,
+                paydayDay = 1,
+                month = month,
+                year = year,
+                nextPayday = nextPayday,
+                leftoverCheckedDay = todayStart,
+                createdAt = cycleStart
+            )
+            repository.insertBudget(demoBudget)
+
+            val demoTransactions = listOf(
+                // H-6 (Total 22rb - Aman)
+                Transaction(amount = 8_000.0, category = "makan", description = "Sarapan Nasi Uduk", date = cycleStart + 8L * hourMillis, isExpense = true),
+                Transaction(amount = 14_000.0, category = "makan", description = "Pecel Lele Lamongan", date = cycleStart + 19L * hourMillis, isExpense = true),
+                // H-5 (Total 35rb - Aman)
+                Transaction(amount = 15_000.0, category = "makan", description = "Ayam Geprek Kampus", date = todayStart - 5L * dayMillis + 13L * hourMillis, isExpense = true),
+                Transaction(amount = 20_000.0, category = "transport", description = "Isi Bensin Pertalite", date = todayStart - 5L * dayMillis + 17L * hourMillis, isExpense = true),
+                // H-4 (Total 52rb - Lewat jatah harian, memperlihatkan indikator warna merah grafik)
+                Transaction(amount = 16_000.0, category = "makan", description = "Nasi Padang Rendang", date = todayStart - 4L * dayMillis + 12L * hourMillis, isExpense = true),
+                Transaction(amount = 21_000.0, category = "jajan", description = "Es Kopi Susu & Croissant", date = todayStart - 4L * dayMillis + 16L * hourMillis, isExpense = true),
+                Transaction(amount = 15_000.0, category = "laundry", description = "Laundry Kiloan 3kg", date = todayStart - 4L * dayMillis + 20L * hourMillis, isExpense = true),
+                // H-3 (Total 37rb + Pemasukan Freelance 120rb)
+                Transaction(amount = 12_000.0, category = "makan", description = "Mie Ayam Bakso", date = todayStart - 3L * dayMillis + 13L * hourMillis, isExpense = true),
+                Transaction(amount = 25_000.0, category = "pulsa", description = "Paket Kuota Internet", date = todayStart - 3L * dayMillis + 15L * hourMillis, isExpense = true),
+                Transaction(amount = 120_000.0, category = "freelance", description = "Desain Poster Acara UKM", date = todayStart - 3L * dayMillis + 18L * hourMillis, isExpense = false),
+                // H-2 (Total 26rb - Aman)
+                Transaction(amount = 12_000.0, category = "makan", description = "Soto Ayam Kuah", date = todayStart - 2L * dayMillis + 12L * hourMillis, isExpense = true),
+                Transaction(amount = 14_000.0, category = "transport", description = "Ojek Online ke Kampus", date = todayStart - 2L * dayMillis + 16L * hourMillis, isExpense = true),
+                // H-1 / Kemarin (Total 22rb - Aman)
+                Transaction(amount = 14_000.0, category = "makan", description = "Nasi Warteg Komplit", date = todayStart - 1L * dayMillis + 13L * hourMillis, isExpense = true),
+                Transaction(amount = 8_000.0, category = "jajan", description = "Gorengan & Es Teh", date = todayStart - 1L * dayMillis + 19L * hourMillis, isExpense = true),
+                // Hari ini (Total 10rb - Hari Ini kuning, sisa jatah hari ini masih longgar)
+                Transaction(amount = 10_000.0, category = "makan", description = "Sarapan Bubur Ayam", date = todayStart + 8L * hourMillis, isExpense = true)
+            )
+            demoTransactions.forEach { repository.insertTransaction(it) }
+
+            repository.insertTarget(
+                SavingsTarget(
+                    name = "TWS Noise Cancelling",
+                    targetAmount = 350_000.0,
+                    savedAmount = 210_000.0,
+                    iconEmoji = "Audio",
+                    isCompleted = false
+                )
+            )
+            repository.insertTarget(
+                SavingsTarget(
+                    name = "SSD NVMe 1TB Kuliah",
+                    targetAmount = 900_000.0,
+                    savedAmount = 450_000.0,
+                    iconEmoji = "Elektronik",
+                    isCompleted = false
+                )
+            )
+
+            repository.insertCustomMenu(
+                CustomMenuItem(
+                    name = "Nasi Ayam Bakar Warung Pojok",
+                    price = 13_000.0,
+                    category = "makan_malam",
+                    isTanggalTua = false
+                )
+            )
+
+            leftoverSuppressedDay = todayStart
+            _pendingLeftover.value = null
+            repository.getLatestBudgetSync()?.let { calculateFinancials(it) }
             onCompleted?.invoke()
         }
     }

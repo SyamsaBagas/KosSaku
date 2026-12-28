@@ -7,7 +7,10 @@ import com.bumbuhabang.kossaku.data.model.MonthlyBudget
 import com.bumbuhabang.kossaku.util.BudgetCalculator
 import com.bumbuhabang.kossaku.util.DateUtils
 import com.bumbuhabang.kossaku.util.MenuDataProvider
+import com.bumbuhabang.kossaku.util.PasswordHasher
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -495,5 +498,128 @@ class KosSakuLogicTest {
             hasBudgetConfigured = false
         )
         assertTrue(unconfiguredBudget.isNotEmpty())
+    }
+
+    @Test
+    fun getStartOfWeek_returnsMondayMidnightAccurately() {
+        val sundayCal = java.util.Calendar.getInstance().apply {
+            set(2026, java.util.Calendar.DECEMBER, 27, 15, 30, 0) // Minggu, 27 Des 2026
+            set(java.util.Calendar.MILLISECOND, 0)
+        }
+        val mondayStart = DateUtils.getStartOfWeek(sundayCal.timeInMillis)
+        val resultCal = java.util.Calendar.getInstance().apply { timeInMillis = mondayStart }
+        assertEquals(java.util.Calendar.MONDAY, resultCal.get(java.util.Calendar.DAY_OF_WEEK))
+        assertEquals(21, resultCal.get(java.util.Calendar.DAY_OF_MONTH))
+        assertEquals(0, resultCal.get(java.util.Calendar.HOUR_OF_DAY))
+    }
+
+    @Test
+    fun passwordHasher_saltsAndVerifiesAccurately() {
+        val hash1 = PasswordHasher.hashPassword("kossaku123")
+        val hash2 = PasswordHasher.hashPassword("kossaku123")
+        assertNotEquals(hash1, hash2) // Salt acak menghasilkan hash berbeda
+        assertTrue(PasswordHasher.verifyPassword("kossaku123", hash1))
+        assertTrue(PasswordHasher.verifyPassword("kossaku123", hash2))
+        assertFalse(PasswordHasher.verifyPassword("salah123", hash1))
+        assertFalse(PasswordHasher.verifyPassword("kossaku123", ""))
+    }
+
+    @Test
+    fun applyBrankasToSpendable_forTodayAndSpreadEvenlyWhenMoneyRunsOut() {
+        val today = DateUtils.getStartOfDay()
+        // Total uang fisik 150.000: Brankas 100.000, uang saku 50.000.
+        // Hari ini sudah belanja habis seluruh 50.000 -> remainingToday = 0, sisaUang = 0.
+        val exhaustedBudget = sampleBudget(total = 150_000.0, current = 150_000.0, brankas = 100_000.0)
+
+        val before = BudgetCalculator.calculate(
+            budget = exhaustedBudget,
+            totalExpensesMonth = 50_000.0,
+            todayExpenses = 50_000.0,
+            daysUntilPayday = 10,
+            elapsedDays = 1,
+            expensesSinceBalanceSet = 50_000.0
+        )
+        assertEquals(0.0, before.remainingToday, 0.01)
+        assertEquals(0.0, before.sisaUang, 0.01)
+
+        // Opsi 1: Cairkan Rp 40.000 dari Brankas khusus untuk Jatah Hari Ini
+        val forTodayBudget = BudgetCalculator.applyBrankasToSpendable(
+            budget = exhaustedBudget,
+            withdrawAmount = 40_000.0,
+            mode = BudgetCalculator.BrankasDisbursementMode.FOR_TODAY,
+            todayStart = today,
+            daysUntilPayday = 10,
+            todayExpenses = 50_000.0,
+            expensesSinceBalanceSet = 50_000.0,
+            incomesSinceBalanceSet = 0.0
+        )
+        assertEquals(60_000.0, forTodayBudget.brankasAmount, 0.01)
+        val afterForToday = BudgetCalculator.calculate(
+            budget = forTodayBudget,
+            totalExpensesMonth = 50_000.0,
+            todayExpenses = 50_000.0,
+            daysUntilPayday = 10,
+            elapsedDays = 1,
+            expensesSinceBalanceSet = 50_000.0,
+            todayCarryOver = forTodayBudget.carryOverAmount
+        )
+        assertEquals(40_000.0, afterForToday.remainingToday, 0.01)
+        assertEquals(0.0, afterForToday.sisaUang, 0.01)
+
+        // Opsi 2: Cairkan Rp 100.000 dari Brankas dibagi rata ke 10 hari tersisa (+10.000/hari)
+        val spreadBudget = BudgetCalculator.applyBrankasToSpendable(
+            budget = exhaustedBudget,
+            withdrawAmount = 100_000.0,
+            mode = BudgetCalculator.BrankasDisbursementMode.SPREAD_EVENLY,
+            todayStart = today,
+            daysUntilPayday = 10,
+            todayExpenses = 50_000.0,
+            expensesSinceBalanceSet = 50_000.0,
+            incomesSinceBalanceSet = 0.0
+        )
+        assertEquals(0.0, spreadBudget.brankasAmount, 0.01)
+        val afterSpread = BudgetCalculator.calculate(
+            budget = spreadBudget,
+            totalExpensesMonth = 50_000.0,
+            todayExpenses = 50_000.0,
+            daysUntilPayday = 10,
+            elapsedDays = 1,
+            expensesSinceBalanceSet = 50_000.0,
+            todayCarryOver = spreadBudget.carryOverAmount
+        )
+        assertEquals(10_000.0, afterSpread.remainingToday, 0.01)
+        assertEquals(90_000.0, afterSpread.sisaUang, 0.01)
+        assertEquals(10_000.0, afterSpread.jatahHarian, 0.01)
+    }
+
+    @Test
+    fun shortfallCoverFromBrankas_coversExactDeficitWithoutLeaking() {
+        val today = DateUtils.getStartOfDay()
+        // Sisa uang saku tinggal Rp 5.000 (total 205.000 - brankas 200.000), mau makan Rp 20.000 (kurang Rp 15.000)
+        val budget = sampleBudget(total = 205_000.0, current = 205_000.0, brankas = 200_000.0)
+        val coveredBudget = BudgetCalculator.applyBrankasToSpendable(
+            budget = budget,
+            withdrawAmount = 15_000.0,
+            mode = BudgetCalculator.BrankasDisbursementMode.FOR_TODAY,
+            todayStart = today,
+            daysUntilPayday = 5,
+            todayExpenses = 0.0,
+            expensesSinceBalanceSet = 0.0,
+            incomesSinceBalanceSet = 0.0
+        )
+        assertEquals(185_000.0, coveredBudget.brankasAmount, 0.01)
+
+        // Setelah transaksi Rp 20.000 dicatat: sisa uang & jatah hari ini tepat Rp 0, brankas sisa Rp 185.000
+        val afterExpense = BudgetCalculator.calculate(
+            budget = coveredBudget,
+            totalExpensesMonth = 20_000.0,
+            todayExpenses = 20_000.0,
+            daysUntilPayday = 5,
+            elapsedDays = 1,
+            expensesSinceBalanceSet = 20_000.0,
+            todayCarryOver = coveredBudget.carryOverAmount
+        )
+        assertEquals(0.0, afterExpense.remainingToday, 0.01)
+        assertEquals(0.0, afterExpense.sisaUang, 0.01)
     }
 }

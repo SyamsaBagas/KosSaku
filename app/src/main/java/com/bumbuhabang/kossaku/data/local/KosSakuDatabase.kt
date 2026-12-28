@@ -10,10 +10,17 @@ import com.bumbuhabang.kossaku.data.model.CustomMenuItem
 import com.bumbuhabang.kossaku.data.model.MonthlyBudget
 import com.bumbuhabang.kossaku.data.model.SavingsTarget
 import com.bumbuhabang.kossaku.data.model.Transaction
+import com.bumbuhabang.kossaku.data.model.UserAccount
 
 @Database(
-    entities = [Transaction::class, MonthlyBudget::class, SavingsTarget::class, CustomMenuItem::class],
-    version = 6,
+    entities = [
+        UserAccount::class,
+        Transaction::class,
+        MonthlyBudget::class,
+        SavingsTarget::class,
+        CustomMenuItem::class
+    ],
+    version = 7,
     exportSchema = false
 )
 abstract class KosSakuDatabase : RoomDatabase() {
@@ -69,6 +76,32 @@ abstract class KosSakuDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `users` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `email` TEXT NOT NULL,
+                        `passwordHash` TEXT NOT NULL,
+                        `userType` TEXT NOT NULL,
+                        `authProvider` TEXT NOT NULL,
+                        `campusOrNote` TEXT NOT NULL,
+                        `photoPath` TEXT,
+                        `createdAt` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_users_email` ON `users` (`email`)")
+                db.execSQL("ALTER TABLE `transactions` ADD COLUMN `userId` INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE `monthly_budget` ADD COLUMN `userId` INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE `savings_targets` ADD COLUMN `userId` INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE `custom_menu_items` ADD COLUMN `userId` INTEGER NOT NULL DEFAULT 1")
+            }
+        }
+
         fun getDatabase(context: Context): KosSakuDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -76,7 +109,13 @@ abstract class KosSakuDatabase : RoomDatabase() {
                     KosSakuDatabase::class.java,
                     "kossaku_database"
                 )
-                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                    .addMigrations(
+                        MIGRATION_2_3,
+                        MIGRATION_3_4,
+                        MIGRATION_4_5,
+                        MIGRATION_5_6,
+                        MIGRATION_6_7
+                    )
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance

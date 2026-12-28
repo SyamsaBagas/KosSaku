@@ -13,7 +13,10 @@ import okhttp3.OkHttpClient
 
 class KosSakuApp : Application(), ImageLoaderFactory {
     val database by lazy { KosSakuDatabase.getDatabase(this) }
-    val repository by lazy { KosSakuRepository(database.kosSakuDao()) }
+    val repository by lazy {
+        val savedUserId = AppPreferences.getCurrentUserId(this).takeIf { it > 0L } ?: 1L
+        KosSakuRepository(database.kosSakuDao(), initialUserId = savedUserId)
+    }
 
     override fun onCreate() {
         super.onCreate()

@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 data class CustomMenuItem(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
+    val userId: Long = 1L,
     val name: String,
     val price: Double,
     val category: String,       // "sarapan", "makan_siang", "makan_malam", "snack"

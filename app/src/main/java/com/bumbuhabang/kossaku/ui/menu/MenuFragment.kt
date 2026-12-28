@@ -22,7 +22,9 @@ import com.bumbuhabang.kossaku.databinding.FragmentMenuBinding
 import com.bumbuhabang.kossaku.ui.PageTransitionNavigator
 import com.bumbuhabang.kossaku.ui.UiDraftViewModel
 import com.bumbuhabang.kossaku.ui.UiMotion
+import com.bumbuhabang.kossaku.ui.brankas.BrankasEmergencyDialog
 import com.bumbuhabang.kossaku.ui.dashboard.DashboardViewModel
+import com.bumbuhabang.kossaku.util.BudgetCalculator
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
 import com.bumbuhabang.kossaku.util.MenuDataProvider
 import com.google.android.material.chip.ChipGroup
@@ -280,6 +282,7 @@ class MenuFragment : Fragment() {
     private fun applyFilter() {
         val affordableOnly = binding.switchAffordableOnly.isChecked
         val hasBudget = viewModel.latestBudget.value != null
+        menuAdapter.updateAllowanceContext(currentBudget, hasBudget)
         val menus = MenuDataProvider.filterMenus(
             category = selectedCategory,
             maxBudget = currentBudget,
@@ -347,14 +350,66 @@ class MenuFragment : Fragment() {
     }
 
     private fun logMenuExpense(menu: MenuItem) {
-        viewModel.addTransaction(
-            Transaction(
-                amount = menu.price,
-                category = "makan",
-                description = menu.name,
-                isExpense = true
-            )
+        val tx = Transaction(
+            amount = menu.price,
+            category = "makan",
+            description = menu.name,
+            isExpense = true
         )
+        val budget = viewModel.latestBudget.value
+        val totalSpendable = (viewModel.sisaUang.value ?: 0.0) + (viewModel.remainingToday.value ?: 0.0)
+        val brankasAvailable = budget?.brankasAmount ?: 0.0
+
+        if (budget != null && menu.price > totalSpendable && brankasAvailable > 0.0) {
+            BrankasEmergencyDialog.showShortfallPrompt(
+                context = requireContext(),
+                expenseDesc = menu.name,
+                expenseAmount = menu.price,
+                totalSpendable = totalSpendable,
+                availableBrankas = brankasAvailable,
+                onCoverFromBrankas = { coverAmount ->
+                    viewModel.addTransactionWithBrankasCover(tx, coverAmount)
+                    Toast.makeText(
+                        requireContext(),
+                        "${menu.name} dicatat memakai ${CurrencyFormatter.format(coverAmount)} dari Brankas!",
+                        Toast.LENGTH_LONG
+                    ).show()
+                },
+                onOpenCustomDisburse = { suggested ->
+                    BrankasEmergencyDialog.showDisburseDialog(
+                        context = requireContext(),
+                        availableBrankas = brankasAvailable,
+                        isBrankasLocked = budget.isBrankasLocked,
+                        suggestedAmount = maxOf(suggested, menu.price)
+                    ) { amount, mode ->
+                        viewModel.useBrankasForSpending(amount, mode) { actual ->
+                            if (!isAdded) return@useBrankasForSpending
+                            val dest = if (mode == BudgetCalculator.BrankasDisbursementMode.FOR_TODAY) {
+                                "jatah hari ini"
+                            } else {
+                                "sisa hari siklus"
+                            }
+                            Toast.makeText(
+                                requireContext(),
+                                "${CurrencyFormatter.format(actual)} dicairkan ke $dest",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                },
+                onRecordAnyway = {
+                    viewModel.addTransaction(tx)
+                    Toast.makeText(
+                        requireContext(),
+                        "${menu.name} (${CurrencyFormatter.format(menu.price)}) dicatat!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            )
+            return
+        }
+
+        viewModel.addTransaction(tx)
         Toast.makeText(
             requireContext(),
             "${menu.name} (${CurrencyFormatter.format(menu.price)}) dicatat!",

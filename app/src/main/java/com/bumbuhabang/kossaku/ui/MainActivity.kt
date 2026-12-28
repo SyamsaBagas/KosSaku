@@ -1,6 +1,7 @@
 package com.bumbuhabang.kossaku.ui
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -9,8 +10,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.fragment.NavHostFragment
+import com.bumbuhabang.kossaku.KosSakuApp
 import com.bumbuhabang.kossaku.R
 import com.bumbuhabang.kossaku.databinding.ActivityMainBinding
+import com.bumbuhabang.kossaku.ui.auth.AuthActivity
+import com.bumbuhabang.kossaku.util.AppPreferences
 import com.bumbuhabang.kossaku.util.NotificationHelper
 
 class MainActivity : AppCompatActivity() {
@@ -24,6 +28,16 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        if (!AppPreferences.isLoggedIn(this)) {
+            startActivity(Intent(this, AuthActivity::class.java))
+            finish()
+            return
+        }
+
+        val currentUserId = AppPreferences.getCurrentUserId(this)
+        (application as KosSakuApp).repository.setActiveUserIdImmediate(currentUserId)
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
