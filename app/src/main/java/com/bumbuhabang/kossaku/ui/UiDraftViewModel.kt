@@ -8,8 +8,8 @@ import androidx.lifecycle.ViewModel
  */
 class UiDraftViewModel : ViewModel() {
 
-    // Dashboard screen state
-    var dashboardTabIndex: Int = 1 // 0=INSIGHT, 1=TRANSAKSI, 2=RIWAYAT
+    // Riwayat & Insight screen state
+    var riwayatTabIndex: Int = 1 // 0=INSIGHT, 1=RIWAYAT
     var txFilter: String = "all"
     var txPeriodFilter: String = "all"
     var txSearchQuery: String = ""

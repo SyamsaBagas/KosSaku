@@ -16,12 +16,19 @@ object AppPreferences {
     private const val KEY_PROFILE_NAME = "profile_name"
     private const val KEY_PROFILE_NOTE = "profile_note"
     private const val KEY_PROFILE_PHOTO_PATH = "profile_photo_path"
+    private const val KEY_PROFILE_GENDER = "profile_gender"
+    private const val KEY_PROFILE_BIRTHDATE = "profile_birthdate"
+    private const val KEY_PROFILE_PHONE = "profile_phone"
     private const val KEY_ONBOARDING_DISMISSED = "onboarding_guide_dismissed"
     private const val DEFAULT_PROFILE_NAME = "Anak Kos"
 
     fun getCurrentUserId(context: Context): Long {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getLong(KEY_CURRENT_USER_ID, -1L)
+    }
+
+    fun getActiveUserIdOrGuest(context: Context): Long {
+        return getCurrentUserId(context).takeIf { it > 0L } ?: 0L
     }
 
     fun isLoggedIn(context: Context): Boolean = getCurrentUserId(context) > 0L
@@ -167,5 +174,47 @@ object AppPreferences {
             editor.remove(key)
         }
         editor.apply()
+    }
+
+    fun getProfileGender(context: Context): String {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val uid = getCurrentUserId(context)
+        return prefs.getString(scopedKey(KEY_PROFILE_GENDER, uid), "")?.trim().orEmpty()
+    }
+
+    fun setProfileGender(context: Context, gender: String) {
+        val uid = getCurrentUserId(context)
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(scopedKey(KEY_PROFILE_GENDER, uid), gender.trim())
+            .apply()
+    }
+
+    fun getProfileBirthDate(context: Context): String {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val uid = getCurrentUserId(context)
+        return prefs.getString(scopedKey(KEY_PROFILE_BIRTHDATE, uid), "")?.trim().orEmpty()
+    }
+
+    fun setProfileBirthDate(context: Context, birthDate: String) {
+        val uid = getCurrentUserId(context)
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(scopedKey(KEY_PROFILE_BIRTHDATE, uid), birthDate.trim())
+            .apply()
+    }
+
+    fun getProfilePhone(context: Context): String {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val uid = getCurrentUserId(context)
+        return prefs.getString(scopedKey(KEY_PROFILE_PHONE, uid), "")?.trim().orEmpty()
+    }
+
+    fun setProfilePhone(context: Context, phone: String) {
+        val uid = getCurrentUserId(context)
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(scopedKey(KEY_PROFILE_PHONE, uid), phone.trim())
+            .apply()
     }
 }

@@ -37,15 +37,15 @@ class AuthActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (AppPreferences.isLoggedIn(this)) {
-            navigateToMain()
-            return
-        }
 
         binding = ActivityAuthBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        currentModeIndex = savedInstanceState?.getInt(KEY_AUTH_MODE, 0) ?: 0
+        val defaultMode = intent.getIntExtra(EXTRA_INITIAL_MODE, MODE_LOGIN).coerceIn(0, 1)
+        currentModeIndex = savedInstanceState?.getInt(KEY_AUTH_MODE, defaultMode) ?: defaultMode
+
+        binding.btnBackAuth.setOnClickListener { finish() }
+        binding.tvSkipAuth.setOnClickListener { finish() }
 
         binding.segmentedAuthMode.setSegments(listOf("Masuk", "Daftar Akun"))
         switchAuthMode(currentModeIndex, animate = false)
@@ -354,5 +354,8 @@ class AuthActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_AUTH_MODE = "auth_mode_index"
+        const val EXTRA_INITIAL_MODE = "extra_initial_mode"
+        const val MODE_LOGIN = 0
+        const val MODE_REGISTER = 1
     }
 }

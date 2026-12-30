@@ -160,6 +160,38 @@
     <color name="card_pulsa">@color/ks_green_50</color>
     <color name="card_lainnya">@color/ks_green_50</color>
 
+    <!-- Dompet Saku (GoPay-style Layout Tokens - Light Mode) -->
+    <color name="ks_dompet_hero_start">@color/header_bg</color>
+    <color name="ks_dompet_hero_center">#0F753A</color>
+    <color name="ks_dompet_hero_end">#1FA55A</color>
+    <color name="ks_dompet_hero_chevron">#1AFFFFFF</color>
+    <color name="ks_dompet_hero_waspada_start">#9A4F00</color>
+    <color name="ks_dompet_hero_waspada_end">#C9750E</color>
+    <color name="ks_dompet_hero_darurat_start">#9E261E</color>
+    <color name="ks_dompet_hero_darurat_end">#D14237</color>
+    <color name="ks_dompet_alert_pill_bg">#38072613</color>
+    <color name="ks_dompet_alert_pill_stroke">#33FFFFFF</color>
+    <color name="ks_dompet_glass_btn_bg">#2E072B16</color>
+    <color name="ks_dompet_glass_btn_stroke">#47FFFFFF</color>
+    <color name="ks_dompet_sheet_bg">@color/background</color>
+    <color name="ks_dompet_sheet_accent">#22B964</color>
+    <color name="ks_dompet_menu_panel_bg">#FFFFFF</color>
+    <color name="ks_dompet_menu_panel_stroke">#DDEFE3</color>
+    <color name="ks_dompet_tile_bg">#EDF8F1</color>
+    <color name="ks_dompet_tile_stroke">#D4ECDC</color>
+    <color name="ks_dompet_badge_green_bg">#16A34A</color>
+    <color name="ks_dompet_badge_green_text">#FFFFFF</color>
+    <color name="ks_dompet_badge_yellow_bg">#FFD60A</color>
+    <color name="ks_dompet_badge_yellow_text">#11291B</color>
+    <color name="ks_tile_icon_blue">#0EA5E9</color>
+    <color name="ks_tile_icon_orange">#F97316</color>
+    <color name="ks_tile_icon_teal">#14B8A6</color>
+    <color name="ks_tile_icon_yellow">#EAB308</color>
+    <color name="ks_tile_icon_purple">#8B5CF6</color>
+    <color name="ks_tile_icon_green">#16A34A</color>
+    <color name="ks_tile_icon_pink">#EC4899</color>
+    <color name="ks_tile_icon_neutral">#4F6B5B</color>
+
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 </resources>

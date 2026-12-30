@@ -1,0 +1,673 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <com.bumbuhabang.kossaku.ui.view.SwipeableNestedScrollView
+        android:id="@+id/scrollRiwayat"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/ks_nav_clearance_with_fab">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Branded Top Header + 2-Segment Liquid Glass Switcher (M3 responsive margin) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_ks_header"
+                android:paddingHorizontal="@dimen/ks_margin_screen"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nav_riwayat"
+                    android:fontFamily="@font/nunito_semibold"
+                    android:textStyle="bold"
+                    android:textSize="20sp"
+                    android:letterSpacing="-0.01"
+                    android:textColor="@color/white" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Pantau grafik insight &amp; catatan transaksimu"
+                    android:textSize="12.5sp"
+                    android:alpha="0.9"
+                    android:textColor="@color/white"
+                    android:layout_marginTop="2dp" />
+
+                <com.bumbuhabang.kossaku.ui.view.LiquidGlassSegmentedControl
+                    android:id="@+id/segmentedRiwayatTabs"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="12dp" />
+            </LinearLayout>
+
+            <!-- MAIN CONTENT CANVAS -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp">
+
+                <!-- ==================================================== -->
+                <!-- SUB-VIEW 0: INSIGHT (Grafik Tren & Kategori)         -->
+                <!-- ==================================================== -->
+                <LinearLayout
+                    android:id="@+id/layoutModeInsight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/ks_margin_screen"
+                    android:visibility="gone">
+
+                    <!-- Kartu 1: Grafik Batang Tren Pengeluaran 7 Hari Terakhir -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardDailyTrend"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+                        app:cardCornerRadius="24dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="@color/surface"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="@color/border_soft"
+                        android:layout_marginBottom="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical">
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Tren pengeluaran 7 hari"
+                                        android:fontFamily="@font/nunito_semibold"
+                                        android:textStyle="bold"
+                                        android:textSize="16sp"
+                                        android:textColor="@color/on_surface" />
+
+                                    <TextView
+                                        android:id="@+id/tvDailyTrendSubtitle"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Pengeluaran 7 hari terakhir"
+                                        android:textSize="12sp"
+                                        android:textColor="@color/text_secondary"
+                                        android:layout_marginTop="2dp" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/tvDailyTrendAvgPill"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Rata-rata Rp 0"
+                                    android:fontFamily="@font/nunito_semibold"
+                                    android:textStyle="bold"
+                                    android:textSize="11sp"
+                                    android:textColor="@color/on_surface"
+                                    android:background="@drawable/bg_wondr_promo_lime_pill"
+                                    android:paddingHorizontal="10dp"
+                                    android:paddingVertical="5dp" />
+                            </LinearLayout>
+
+                            <com.bumbuhabang.kossaku.ui.dashboard.DailyExpenseBarChartView
+                                android:id="@+id/barChartDailyExpense"
+                                android:layout_width="match_parent"
+                                android:layout_height="176dp"
+                                android:layout_marginTop="12dp" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:layout_marginTop="8dp">
+
+                                <View
+                                    android:layout_width="9dp"
+                                    android:layout_height="9dp"
+                                    android:background="@drawable/bg_wondr_circle_icon"
+                                    android:backgroundTint="@color/ks_green_500" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Aman"
+                                    android:textSize="11.5sp"
+                                    android:textColor="@color/text_secondary"
+                                    android:layout_marginStart="5dp"
+                                    android:layout_marginEnd="14dp" />
+
+                                <View
+                                    android:layout_width="9dp"
+                                    android:layout_height="9dp"
+                                    android:background="@drawable/bg_wondr_circle_icon"
+                                    android:backgroundTint="@color/ks_sun" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Hari ini"
+                                    android:textSize="11.5sp"
+                                    android:textColor="@color/text_secondary"
+                                    android:layout_marginStart="5dp"
+                                    android:layout_marginEnd="14dp" />
+
+                                <View
+                                    android:layout_width="9dp"
+                                    android:layout_height="9dp"
+                                    android:background="@drawable/bg_wondr_circle_icon"
+                                    android:backgroundTint="@color/ks_danger_pill" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Lewat jatah"
+                                    android:textSize="11.5sp"
+                                    android:textColor="@color/text_secondary"
+                                    android:layout_marginStart="5dp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Kartu 2: Grafik Donut + Pengeluaran per Kategori -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardCategoryBreakdown"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+                        app:cardCornerRadius="24dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="@color/surface"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="@color/border_soft"
+                        android:layout_marginBottom="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Komposisi per kategori"
+                                android:fontFamily="@font/nunito_semibold"
+                                android:textStyle="bold"
+                                android:textSize="16sp"
+                                android:textColor="@color/on_surface" />
+
+                            <TextView
+                                android:id="@+id/tvTopCategorySummary"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Pengeluaran siklus ini"
+                                android:textSize="12sp"
+                                android:textColor="@color/text_secondary"
+                                android:layout_marginTop="2dp" />
+
+                            <FrameLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="196dp"
+                                android:layout_marginVertical="12dp">
+
+                                <com.bumbuhabang.kossaku.ui.dashboard.DonutChartView
+                                    android:id="@+id/donutCategoryChart"
+                                    android:layout_width="188dp"
+                                    android:layout_height="188dp"
+                                    android:layout_gravity="center" />
+
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:gravity="center"
+                                    android:orientation="vertical"
+                                    android:paddingHorizontal="20dp">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Total keluar"
+                                        android:fontFamily="@font/nunito_semibold"
+                                        android:textSize="11.5sp"
+                                        android:textColor="@color/text_secondary" />
+
+                                    <TextView
+                                        android:id="@+id/tvDonutTotalValue"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Rp 0"
+                                        android:fontFamily="@font/nunito_black"
+                                        android:textStyle="bold"
+                                        android:textSize="17sp"
+                                        android:maxLines="1"
+                                        android:textColor="@color/on_surface"
+                                        android:layout_marginTop="2dp" />
+                                </LinearLayout>
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:id="@+id/layoutCategoryBreakdownList"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        android:id="@+id/tvInsightEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Belum ada pengeluaran siklus ini untuk dianalisis.\nCatat pengeluaran pertamamu supaya grafik langsung muncul."
+                        android:textAlignment="center"
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="3dp"
+                        android:textColor="@color/text_secondary"
+                        android:paddingTop="32dp"
+                        android:paddingBottom="12dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEmptyInsightAction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="42dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginBottom="24dp"
+                        android:text="+ Catat Pengeluaran Pertama"
+                        android:textAllCaps="false"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textStyle="bold"
+                        android:textSize="12.5sp"
+                        android:textColor="@color/white"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        app:backgroundTint="@color/primary"
+                        app:cornerRadius="999dp" />
+                </LinearLayout>
+
+                <!-- ==================================================== -->
+                <!-- SUB-VIEW 1: RIWAYAT (Daftar Transaksi & Filter)      -->
+                <!-- ==================================================== -->
+                <LinearLayout
+                    android:id="@+id/layoutWondrHistory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="@dimen/ks_margin_screen"
+                        android:layout_marginBottom="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Riwayat transaksi"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="17sp"
+                            android:letterSpacing="-0.01"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:id="@+id/tvToggleShowAll"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Semua"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:textColor="@color/wondr_orange"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="8dp"
+                            android:visibility="gone" />
+
+                        <ImageButton
+                            android:id="@+id/btnToggleSearchHistory"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@drawable/ic_search"
+                            app:tint="@color/on_surface"
+                            android:padding="13dp"
+                            android:contentDescription="Cari transaksi" />
+
+                        <ImageButton
+                            android:id="@+id/btnFilterExportHistory"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@drawable/ic_share"
+                            app:tint="@color/on_surface"
+                            android:padding="13dp"
+                            android:contentDescription="Bagikan atau export laporan" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/layoutTransactionControls"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:id="@+id/layoutHistorySearchBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_wondr_search_pill"
+                            android:paddingHorizontal="16dp"
+                            android:layout_marginHorizontal="@dimen/ks_margin_screen"
+                            android:layout_marginBottom="8dp"
+                            android:visibility="gone">
+
+                            <ImageView
+                                android:layout_width="17dp"
+                                android:layout_height="17dp"
+                                android:src="@drawable/ic_search"
+                                app:tint="@color/text_secondary"
+                                android:importantForAccessibility="no" />
+
+                            <EditText
+                                android:id="@+id/etSearchTransactions"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:background="@android:color/transparent"
+                                android:hint="Cari nama atau kategori..."
+                                android:textSize="13.5sp"
+                                android:textColor="@color/on_surface"
+                                android:textColorHint="@color/text_tertiary"
+                                android:inputType="text"
+                                android:maxLines="1"
+                                android:imeOptions="actionSearch"
+                                android:importantForAutofill="no"
+                                android:paddingHorizontal="10dp" />
+                        </LinearLayout>
+
+                        <!-- Filter Periode Waktu -->
+                        <HorizontalScrollView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:scrollbars="none"
+                            android:clipToPadding="false"
+                            android:paddingHorizontal="@dimen/ks_margin_screen"
+                            android:paddingBottom="8dp">
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/chipGroupTxPeriod"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:singleLine="true"
+                                app:singleSelection="true"
+                                app:selectionRequired="true"
+                                app:chipSpacingHorizontal="8dp">
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipPeriodAll"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checked="true"
+                                    android:text="Semua Waktu" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipPeriodToday"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Hari Ini" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipPeriodWeek"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Minggu Ini" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipPeriodCycle"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Siklus / Bulan Ini" />
+                            </com.google.android.material.chip.ChipGroup>
+                        </HorizontalScrollView>
+
+                        <!-- Filter Kategori -->
+                        <HorizontalScrollView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:scrollbars="none"
+                            android:clipToPadding="false"
+                            android:paddingHorizontal="@dimen/ks_margin_screen"
+                            android:paddingBottom="8dp">
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/chipGroupTxFilter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:singleLine="true"
+                                app:singleSelection="true"
+                                app:selectionRequired="true"
+                                app:chipSpacingHorizontal="8dp">
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterAll"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checked="true"
+                                    android:text="Semua" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterMakan"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Makan" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterJajan"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Jajan" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterTransport"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Transport" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterLaundry"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Laundry" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterPulsa"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Pulsa" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterTabungan"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Tabungan" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterIncome"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Pemasukan" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipFilterLainnya"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Lainnya" />
+                            </com.google.android.material.chip.ChipGroup>
+                        </HorizontalScrollView>
+
+                        <!-- Ringkasan Rekap Periode & Filter Aktif -->
+                        <LinearLayout
+                            android:id="@+id/cardHistoryPeriodRecap"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_ks_item_card"
+                            android:paddingHorizontal="16dp"
+                            android:paddingVertical="12dp"
+                            android:layout_marginHorizontal="@dimen/ks_margin_screen"
+                            android:layout_marginBottom="12dp">
+
+                            <TextView
+                                android:id="@+id/tvHistoryRecapLabel"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Rekap Semua"
+                                android:fontFamily="@font/nunito_semibold"
+                                android:textSize="12sp"
+                                android:textColor="@color/text_secondary" />
+
+                            <TextView
+                                android:id="@+id/tvHistoryRecapAmount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Keluar Rp 0"
+                                android:fontFamily="@font/nunito_semibold"
+                                android:textStyle="bold"
+                                android:textSize="12.5sp"
+                                android:textColor="@color/on_surface" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="@dimen/ks_margin_screen"
+                        android:layout_marginBottom="4dp"
+                        android:background="@color/border_soft" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvRecentTransactions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false"
+                        android:paddingHorizontal="@dimen/ks_margin_screen"
+                        android:clipToPadding="false" />
+
+                    <TextView
+                        android:id="@+id/tvEmptyState"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="@string/belum_ada_data"
+                        android:textAlignment="center"
+                        android:textSize="13.5sp"
+                        android:lineSpacingExtra="3dp"
+                        android:textColor="@color/text_secondary"
+                        android:paddingHorizontal="32dp"
+                        android:paddingTop="32dp"
+                        android:paddingBottom="12dp"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEmptyHistoryAction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="42dp"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginBottom="24dp"
+                        android:text="+ Catat Transaksi Pertama"
+                        android:textAllCaps="false"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textStyle="bold"
+                        android:textSize="12.5sp"
+                        android:textColor="@color/white"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:visibility="gone"
+                        app:backgroundTint="@color/primary"
+                        app:cornerRadius="999dp" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </LinearLayout>
+    </com.bumbuhabang.kossaku.ui.view.SwipeableNestedScrollView>
+
+    <!-- FLOATING ACTION BUTTON -->
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabAddExpense"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:minHeight="44dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="@dimen/ks_nav_fab_margin_bottom"
+        android:text="Catat transaksi"
+        android:contentDescription="Catat transaksi"
+        android:fontFamily="@font/nunito_semibold"
+        android:textStyle="bold"
+        android:textSize="12.5sp"
+        android:textColor="@color/white"
+        android:textAllCaps="false"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:paddingTop="0dp"
+        android:paddingBottom="0dp"
+        app:collapsedSize="44dp"
+        app:icon="@drawable/ic_add"
+        app:iconTint="@color/wondr_lime"
+        app:iconSize="20dp"
+        app:iconPadding="6dp"
+        app:backgroundTint="@color/ks_glass_fab_bg"
+        app:strokeColor="@color/ks_glass_fab_stroke"
+        app:strokeWidth="1dp"
+        app:rippleColor="#40FFFFFF"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.KosSaku.Pill"
+        app:elevation="6dp" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

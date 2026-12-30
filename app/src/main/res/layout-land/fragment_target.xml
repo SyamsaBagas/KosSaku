@@ -11,13 +11,13 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Compact Landscape Top App Bar -->
+        <!-- Compact Landscape Top App Bar (M3 responsive margin) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingHorizontal="16dp"
+            android:paddingHorizontal="@dimen/ks_margin_screen"
             android:paddingVertical="10dp"
             android:background="@drawable/bg_ks_header">
 
@@ -53,14 +53,14 @@
             android:orientation="horizontal"
             android:baselineAligned="false">
 
-            <!-- Left Column: Daily Save Card -->
+            <!-- Left Column: Daily Save Card (M3 Supporting-Pane 24dp margin & 24dp gutter on >=600dp) -->
             <LinearLayout
                 android:id="@+id/cardSaveDaily"
-                android:layout_width="230dp"
+                android:layout_width="240dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginEnd="6dp"
+                android:layout_marginStart="@dimen/ks_margin_screen"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="@dimen/ks_pane_gutter_half"
                 android:orientation="vertical"
                 android:background="@drawable/bg_wondr_promo_lime"
                 android:padding="16dp">
@@ -112,8 +112,9 @@
                     android:id="@+id/rvTargets"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:paddingHorizontal="12dp"
-                    android:paddingTop="12dp"
+                    android:paddingStart="@dimen/ks_pane_gutter_half"
+                    android:paddingEnd="@dimen/ks_margin_screen"
+                    android:paddingTop="16dp"
                     android:clipToPadding="false"
                     android:paddingBottom="@dimen/ks_nav_clearance_with_fab" />
 

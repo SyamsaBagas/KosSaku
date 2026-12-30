@@ -1,105 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@drawable/bg_bottom_sheet"
-    android:fillViewport="true">
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background">
 
+    <!-- Clean Full-Screen Top App Bar (Matches Ubah Profil reference screenshot) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingBottom="24dp">
+        android:minHeight="60dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/surface"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="6dp">
 
-        <!-- Drag Handle -->
-        <View
-            android:layout_width="36dp"
-            android:layout_height="4dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_drag_handle" />
+        <ImageButton
+            android:id="@+id/btnCloseSettings"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/primary"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/batal" />
 
-        <!-- Sheet Header -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:text="Ubah Profil"
+            android:fontFamily="@font/nunito_semibold"
+            android:textStyle="bold"
+            android:textSize="19sp"
+            android:textColor="@color/on_surface" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/border_soft" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="14dp">
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/ks_margin_screen"
+            android:paddingTop="12dp"
+            android:paddingBottom="28dp">
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Pengaturan"
-                    android:fontFamily="@font/nunito_semibold"
-                    android:textStyle="bold"
-                    android:textSize="18sp"
-                    android:textColor="@color/on_surface" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Kelola profil anak kos, laporan saku, dan tampilan"
-                    android:textSize="12.5sp"
-                    android:textColor="@color/text_secondary"
-                    android:layout_marginTop="2dp" />
-            </LinearLayout>
-
-            <ImageButton
-                android:id="@+id/btnCloseSettings"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_close"
-                app:tint="@color/text_secondary"
-                android:padding="8dp"
-                android:contentDescription="@string/batal" />
-        </LinearLayout>
-
-        <!-- Bagian 1: Pengaturan Profil -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginBottom="14dp"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="@color/surface_subtle"
-            app:strokeWidth="1dp"
-            app:strokeColor="@color/border_soft">
-
-            <LinearLayout
+            <!-- CARD 1: Centered Avatar + Ubah button (EXACT screenshot layout) -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@color/surface"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_soft">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:layout_marginBottom="10dp">
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal"
+                    android:paddingTop="22dp"
+                    android:paddingBottom="16dp"
+                    android:paddingHorizontal="16dp">
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/cardSettingsAvatar"
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
+                        android:layout_width="84dp"
+                        android:layout_height="84dp"
                         android:clickable="true"
                         android:focusable="true"
-                        app:cardCornerRadius="26dp"
+                        app:cardCornerRadius="42dp"
                         app:cardElevation="0dp"
-                        app:cardBackgroundColor="@color/surface"
+                        app:cardBackgroundColor="@color/tile_mint"
                         app:strokeWidth="1.5dp"
                         app:strokeColor="@color/border_soft">
 
@@ -109,11 +97,11 @@
 
                             <ImageView
                                 android:id="@+id/ivSettingsAvatarPlaceholder"
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_user_circle"
-                                app:tint="@color/wondr_orange"
+                                app:tint="@color/primary"
                                 android:importantForAccessibility="no" />
 
                             <ImageView
@@ -127,578 +115,712 @@
                     </com.google.android.material.card.MaterialCardView>
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:id="@+id/btnChangeProfilePhoto"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="12dp">
+                        android:minHeight="40dp"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal"
+                        android:gravity="center"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="6dp">
+
+                        <ImageView
+                            android:layout_width="17dp"
+                            android:layout_height="17dp"
+                            android:src="@drawable/ic_edit"
+                            app:tint="@color/text_secondary"
+                            android:layout_marginEnd="6dp"
+                            android:importantForAccessibility="no" />
 
                         <TextView
-                            android:id="@+id/tvSettingsProfilePreview"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:text="Ubah"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="14.5sp"
+                            android:textColor="@color/text_secondary" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvSettingsAccountBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Mode Tamu • Tersimpan Lokal"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textSize="11.5sp"
+                        android:textColor="@color/primary_dark"
+                        android:background="@drawable/bg_info_pill"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- CARD 2: Nama & Bio (EXACT screenshot grouped list card) -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@color/surface"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_soft">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Row: Nama -->
+                    <LinearLayout
+                        android:id="@+id/rowProfileName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="54dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Nama"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="14.5sp"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:id="@+id/tvProfileNameValue"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="6dp"
+                            android:gravity="end"
                             android:text="Anak Kos"
                             android:fontFamily="@font/nunito_semibold"
-                            android:textStyle="bold"
-                            android:textSize="15sp"
+                            android:textSize="14.5sp"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textColor="@color/on_surface" />
 
-                        <TextView
-                            android:id="@+id/tvSettingsAccountEmail"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text=""
-                            android:fontFamily="@font/nunito_semibold"
-                            android:textSize="11.5sp"
-                            android:maxLines="1"
-                            android:ellipsize="end"
-                            android:textColor="@color/primary"
-                            android:visibility="gone"
-                            android:layout_marginTop="1dp" />
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/text_tertiary"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/border_soft" />
+
+                    <!-- Row: Bio -->
+                    <LinearLayout
+                        android:id="@+id/rowProfileBio"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="54dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
 
                         <TextView
-                            android:id="@+id/tvSettingsNotePreview"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Profil tampil di beranda Ringkasan"
-                            android:textSize="12sp"
-                            android:maxLines="1"
-                            android:ellipsize="end"
-                            android:textColor="@color/text_secondary"
-                            android:layout_marginTop="1dp" />
+                            android:text="Bio"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="14.5sp"
+                            android:textColor="@color/on_surface" />
 
                         <TextView
-                            android:id="@+id/tvSettingsAccountBadge"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/tvProfileBioValue"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:text="Mahasiswa Perantau"
+                            android:layout_weight="1"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="6dp"
+                            android:gravity="end"
+                            android:text="Atur Sekarang"
                             android:fontFamily="@font/nunito_semibold"
-                            android:textStyle="bold"
-                            android:textSize="10.5sp"
-                            android:textColor="@color/ks_on_sun"
-                            android:background="@drawable/bg_wondr_promo_lime_pill"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="2dp"
-                            android:layout_marginTop="4dp" />
+                            android:textSize="14.5sp"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textColor="@color/text_tertiary" />
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/text_tertiary"
+                            android:importantForAccessibility="no" />
                     </LinearLayout>
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:layout_marginBottom="12dp">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPickProfileGallery"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="34dp"
-                        android:minHeight="34dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:paddingHorizontal="12dp"
-                        android:text="Foto Galeri"
-                        android:fontFamily="@font/nunito_semibold"
-                        android:textSize="11.5sp"
-                        android:textColor="@color/on_surface"
-                        app:icon="@drawable/ic_image"
-                        app:iconSize="15dp"
-                        app:iconTint="@color/wondr_orange"
-                        app:iconPadding="5dp"
-                        app:strokeColor="@color/border_soft"
-                        app:cornerRadius="999dp"
-                        android:layout_marginEnd="6dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPickProfileCamera"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="34dp"
-                        android:minHeight="34dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:paddingHorizontal="12dp"
-                        android:text="Kamera"
-                        android:fontFamily="@font/nunito_semibold"
-                        android:textSize="11.5sp"
-                        android:textColor="@color/on_surface"
-                        app:icon="@drawable/ic_camera"
-                        app:iconSize="15dp"
-                        app:iconTint="@color/wondr_orange"
-                        app:iconPadding="5dp"
-                        app:strokeColor="@color/border_soft"
-                        app:cornerRadius="999dp"
-                        android:layout_marginEnd="4dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnRemoveProfilePhoto"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="34dp"
-                        android:minHeight="34dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:paddingHorizontal="10dp"
-                        android:text="Hapus"
-                        android:fontFamily="@font/nunito_semibold"
-                        android:textSize="11.5sp"
-                        android:textColor="@color/ks_danger"
-                        app:cornerRadius="999dp"
-                        android:visibility="gone" />
-                </LinearLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilProfileName"
-                    style="@style/Widget.KosSaku.TextInputLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
-                    android:hint="Nama tampilan (cth: Anak Kos)"
-                    app:boxCornerRadiusTopStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusBottomEnd="12dp">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etProfileName"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textPersonName|textCapWords"
-                        android:maxLines="1"
-                        android:textColor="@color/on_surface" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilProfileNote"
-                    style="@style/Widget.KosSaku.TextInputLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:hint="Info kos / kampus (opsional)"
-                    app:boxCornerRadiusTopStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusBottomEnd="12dp">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etProfileNote"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textCapSentences"
-                        android:maxLines="1"
-                        android:textColor="@color/on_surface" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSaveProfile"
-                    android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:text="Simpan Profil"
-                    android:fontFamily="@font/nunito_semibold"
-                    android:textStyle="bold"
-                    android:textSize="13.5sp"
-                    android:textColor="@color/white"
-                    app:backgroundTint="@color/primary"
-                    app:cornerRadius="999dp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Bagian 2: Tampilan (Mode Gelap) -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginBottom="14dp"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="@color/surface_subtle"
-            app:strokeWidth="1dp"
-            app:strokeColor="@color/border_soft">
-
-            <LinearLayout
+            <!-- CARD 3: Jenis Kelamin & Tanggal Lahir (EXACT screenshot grouped list card) -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="14dp">
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@color/surface"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_soft">
 
                 <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginEnd="12dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Mode Gelap"
-                        android:fontFamily="@font/nunito_semibold"
-                        android:textStyle="bold"
-                        android:textSize="14.5sp"
-                        android:textColor="@color/on_surface" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Tampilan gelap nyaman di mata"
-                        android:textSize="12sp"
-                        android:textColor="@color/text_secondary"
-                        android:layout_marginTop="1dp" />
-                </LinearLayout>
-
-                <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/switchDarkMode"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:thumbTint="@color/switch_thumb_selector"
-                    app:trackTint="@color/switch_track_selector" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Bagian 3: Pintasan Lainnya -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="@color/surface_subtle"
-            app:strokeWidth="1dp"
-            app:strokeColor="@color/border_soft">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:id="@+id/rowSettingsBudget"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
+                    android:orientation="vertical">
 
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_wallet"
-                        app:tint="@color/wondr_orange"
-                        android:importantForAccessibility="no" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Atur Uang &amp; Siklus"
-                        android:fontFamily="@font/nunito_semibold"
-                        android:textSize="14sp"
-                        android:textColor="@color/on_surface"
-                        android:layout_marginStart="12dp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="›"
-                        android:textSize="18sp"
-                        android:textColor="@color/text_secondary" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginHorizontal="16dp"
-                    android:background="@color/border_soft" />
-
-                <LinearLayout
-                    android:id="@+id/rowSettingsReminder"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_notification"
-                        app:tint="@color/wondr_orange"
-                        android:importantForAccessibility="no" />
-
+                    <!-- Row: Jenis Kelamin -->
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:id="@+id/rowProfileGender"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="12dp">
+                        android:minHeight="54dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Jenis Kelamin"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="14.5sp"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:id="@+id/tvProfileGenderValue"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="6dp"
+                            android:gravity="end"
+                            android:text="Atur Sekarang"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="14.5sp"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textColor="@color/primary" />
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/text_tertiary"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/border_soft" />
+
+                    <!-- Row: Tanggal Lahir -->
+                    <LinearLayout
+                        android:id="@+id/rowProfileBirthDate"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="54dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Tanggal Lahir"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="14.5sp"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:id="@+id/tvProfileBirthDateValue"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="6dp"
+                            android:gravity="end"
+                            android:text="Atur Sekarang"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="14.5sp"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textColor="@color/text_tertiary" />
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/text_tertiary"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- CARD 4: No. Handphone & Email (EXACT screenshot grouped list card) -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@color/surface"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_soft">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Row: No. Handphone -->
+                    <LinearLayout
+                        android:id="@+id/rowProfilePhone"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="54dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="No. Handphone"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="14.5sp"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:id="@+id/tvProfilePhoneValue"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="6dp"
+                            android:gravity="end"
+                            android:text="Atur Sekarang"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="14.5sp"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textColor="@color/text_tertiary" />
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/text_tertiary"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/border_soft" />
+
+                    <!-- Row: Email / Akun -->
+                    <LinearLayout
+                        android:id="@+id/rowProfileEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="54dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Email"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="14.5sp"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:id="@+id/tvProfileEmailValue"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="6dp"
+                            android:gravity="end"
+                            android:text="Masuk / Buat Akun"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="14.5sp"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textColor="@color/primary" />
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/text_tertiary"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- CARD 5: Preferensi & Pengaturan Saku (Same clean grouped list card) -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@color/surface"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_soft">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Row: Mode Gelap -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="54dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Mode Gelap"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="14.5sp"
+                            android:textColor="@color/on_surface" />
+
+                        <com.google.android.material.switchmaterial.SwitchMaterial
+                            android:id="@+id/switchDarkMode"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:thumbTint="@color/switch_thumb_selector"
+                            app:trackTint="@color/switch_track_selector" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/border_soft" />
+
+                    <!-- Row: Atur Uang & Siklus -->
+                    <LinearLayout
+                        android:id="@+id/rowSettingsBudget"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="54dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Atur Uang &amp; Siklus"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="14.5sp"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:id="@+id/tvSettingsBudgetStatus"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="6dp"
+                            android:gravity="end"
+                            android:text="Atur Sekarang"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="13.5sp"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textColor="@color/text_secondary" />
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/text_tertiary"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/border_soft" />
+
+                    <!-- Row: Pengingat Harian -->
+                    <LinearLayout
+                        android:id="@+id/rowSettingsReminder"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="54dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Pengingat Harian"
                             android:fontFamily="@font/nunito_semibold"
-                            android:textSize="14sp"
+                            android:textSize="14.5sp"
                             android:textColor="@color/on_surface" />
 
                         <TextView
                             android:id="@+id/tvSettingsReminderStatus"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="6dp"
+                            android:gravity="end"
                             android:text="Belum aktif"
-                            android:textSize="11.5sp"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="13.5sp"
+                            android:maxLines="1"
+                            android:ellipsize="end"
                             android:textColor="@color/text_secondary" />
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/text_tertiary"
+                            android:importantForAccessibility="no" />
                     </LinearLayout>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="›"
-                        android:textSize="18sp"
-                        android:textColor="@color/text_secondary" />
-                </LinearLayout>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/border_soft" />
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginHorizontal="16dp"
-                    android:background="@color/border_soft" />
-
-                <LinearLayout
-                    android:id="@+id/rowSettingsReport"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_receipt"
-                        app:tint="@color/wondr_orange"
-                        android:importantForAccessibility="no" />
-
+                    <!-- Row: Laporan Saku -->
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:id="@+id/rowSettingsReport"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="12dp">
+                        android:minHeight="54dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
 
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
                             android:text="Laporan Saku"
                             android:fontFamily="@font/nunito_semibold"
-                            android:textSize="14sp"
+                            android:textSize="14.5sp"
                             android:textColor="@color/on_surface" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Ringkasan &amp; ekspor laporan keuangan"
-                            android:textSize="11.5sp"
+                            android:layout_marginEnd="6dp"
+                            android:text="Export"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="13.5sp"
                             android:textColor="@color/text_secondary" />
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/text_tertiary"
+                            android:importantForAccessibility="no" />
                     </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="›"
-                        android:textSize="18sp"
-                        android:textColor="@color/text_secondary" />
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginHorizontal="16dp"
-                    android:background="@color/border_soft" />
+            <!-- CARD 6: Data & Akun (Simulasi Expo, Reset Data, Logout) -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@color/surface"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_soft">
 
                 <LinearLayout
-                    android:id="@+id/rowSettingsDemoData"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
+                    android:orientation="vertical">
 
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_pie_chart"
-                        app:tint="@color/primary"
-                        android:importantForAccessibility="no" />
-
+                    <!-- Row: Simulasi Expo -->
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:id="@+id/rowSettingsDemoData"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="12dp">
+                        android:minHeight="54dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
 
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
                             android:text="Isi Data Simulasi Expo (7 Hari)"
                             android:fontFamily="@font/nunito_semibold"
                             android:textStyle="bold"
-                            android:textSize="14sp"
+                            android:textSize="14.5sp"
                             android:textColor="@color/primary" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Muat contoh anggaran, grafik tren 7 hari, brankas &amp; target untuk demo"
-                            android:textSize="11.5sp"
-                            android:textColor="@color/text_secondary" />
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/primary"
+                            android:importantForAccessibility="no" />
                     </LinearLayout>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="›"
-                        android:textSize="18sp"
-                        android:textColor="@color/primary" />
-                </LinearLayout>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/border_soft" />
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginHorizontal="16dp"
-                    android:background="@color/border_soft" />
-
-                <LinearLayout
-                    android:id="@+id/rowSettingsResetData"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_delete"
-                        app:tint="@color/expense_red"
-                        android:importantForAccessibility="no" />
-
+                    <!-- Row: Reset Data Saku -->
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:id="@+id/rowSettingsResetData"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="12dp">
+                        android:minHeight="54dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
 
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:text="Reset Data Saku (Mulai dari Awal)"
+                            android:layout_weight="1"
+                            android:text="Reset Data Saku"
                             android:fontFamily="@font/nunito_semibold"
                             android:textStyle="bold"
-                            android:textSize="14sp"
+                            android:textSize="14.5sp"
                             android:textColor="@color/expense_red" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Kembalikan saldo ke Rp 0, hapus transaksi &amp; tampilkan panduan awal"
-                            android:textSize="11.5sp"
-                            android:textColor="@color/text_secondary" />
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/expense_red"
+                            android:importantForAccessibility="no" />
                     </LinearLayout>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="›"
-                        android:textSize="18sp"
-                        android:textColor="@color/expense_red" />
-                </LinearLayout>
+                    <View
+                        android:id="@+id/dividerSettingsLogout"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@color/border_soft" />
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginHorizontal="16dp"
-                    android:background="@color/border_soft" />
-
-                <LinearLayout
-                    android:id="@+id/rowSettingsLogout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_user_circle"
-                        app:tint="@color/expense_red"
-                        android:importantForAccessibility="no" />
-
+                    <!-- Row: Keluar Akun -->
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:id="@+id/rowSettingsLogout"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginStart="12dp">
+                        android:minHeight="54dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
 
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:text="Keluar / Ganti Akun (Logout)"
+                            android:layout_weight="1"
+                            android:text="Keluar / Ganti Akun"
                             android:fontFamily="@font/nunito_semibold"
                             android:textStyle="bold"
-                            android:textSize="14sp"
+                            android:textSize="14.5sp"
                             android:textColor="@color/expense_red" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Data akun ini tetap tersimpan aman saat kamu masuk kembali"
-                            android:textSize="11.5sp"
-                            android:textColor="@color/text_secondary" />
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/expense_red"
+                            android:importantForAccessibility="no" />
                     </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="›"
-                        android:textSize="18sp"
-                        android:textColor="@color/expense_red" />
                 </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            </com.google.android.material.card.MaterialCardView>
 
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

@@ -5,6 +5,10 @@
         android:icon="@drawable/ic_dashboard"
         android:title="@string/nav_dashboard" />
     <item
+        android:id="@+id/nav_riwayat"
+        android:icon="@drawable/ic_receipt"
+        android:title="@string/nav_riwayat" />
+    <item
         android:id="@+id/nav_menu"
         android:icon="@drawable/ic_menu_food"
         android:title="@string/nav_menu" />

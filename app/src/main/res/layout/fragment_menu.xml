@@ -7,15 +7,15 @@
     android:orientation="vertical"
     android:background="@color/background">
 
-    <!-- Screenshot 2 Style Top App Bar -->
+    <!-- Top App Bar (M3 Small Top App Bar 64dp minHeight, responsive margin & 48dp touch targets) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="64dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="20dp"
+        android:paddingHorizontal="@dimen/ks_margin_screen"
+        android:paddingVertical="10dp"
         android:background="@drawable/bg_ks_header">
 
         <TextView
@@ -31,23 +31,23 @@
 
         <ImageButton
             android:id="@+id/btnToggleMenuSearch"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:layout_marginEnd="6dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_search"
             app:tint="@color/white"
-            android:padding="8dp"
+            android:padding="13dp"
             android:contentDescription="Cari menu" />
 
         <LinearLayout
             android:id="@+id/btnAddCustomMenu"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="38dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/bg_wondr_poin_pill"
-            android:paddingHorizontal="12dp"
+            android:paddingHorizontal="14dp"
             android:clickable="true"
             android:focusable="true">
 
@@ -62,17 +62,18 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Collapsible Search Bar -->
+    <!-- Collapsible Search Bar (M3 48dp height) -->
     <LinearLayout
         android:id="@+id/layoutMenuSearchBox"
         android:layout_width="match_parent"
-        android:layout_height="42dp"
+        android:layout_height="48dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:background="@drawable/bg_wondr_search_pill"
-        android:paddingHorizontal="14dp"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginBottom="10dp"
+        android:paddingHorizontal="16dp"
+        android:layout_marginHorizontal="@dimen/ks_margin_screen"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="4dp"
         android:visibility="gone">
 
         <ImageView
@@ -99,14 +100,15 @@
             android:paddingHorizontal="10dp" />
     </LinearLayout>
 
-    <!-- Screenshot 2 Style Horizontal Pill Category Row -->
+    <!-- Horizontal Pill Category Row -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:scrollbars="none"
         android:clipToPadding="false"
-        android:paddingHorizontal="20dp"
-        android:paddingBottom="10dp">
+        android:paddingHorizontal="@dimen/ks_margin_screen"
+        android:paddingTop="12dp"
+        android:paddingBottom="8dp">
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupMenuCategory"
@@ -180,8 +182,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="14dp">
+            android:paddingHorizontal="@dimen/ks_margin_screen"
+            android:paddingTop="8dp">
 
             <!-- Compact Allowance Header Row + Switch -->
             <LinearLayout
@@ -192,7 +194,7 @@
                 android:background="@drawable/bg_wondr_promo_lime"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="12dp"
-                android:layout_marginBottom="8dp">
+                android:layout_marginBottom="12dp">
 
                 <LinearLayout
                     android:layout_width="0dp"

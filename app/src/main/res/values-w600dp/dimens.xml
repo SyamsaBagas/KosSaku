@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3 Medium & Expanded Breakpoint (>= 600dp): 24dp screen margins & 24dp pane gutters -->
+    <dimen name="ks_margin_screen">24dp</dimen>
+    <dimen name="ks_pane_gutter">24dp</dimen>
+    <dimen name="ks_pane_gutter_half">12dp</dimen>
+    <dimen name="ks_card_spacing">16dp</dimen>
+    <dimen name="ks_section_spacing">24dp</dimen>
+    <dimen name="ks_pad_screen">24dp</dimen>
+</resources>

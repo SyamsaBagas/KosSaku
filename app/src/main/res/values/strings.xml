@@ -3,6 +3,7 @@
     <string name="app_name">KosSaku</string>
     <string name="tagline">Kelola uang saku dengan tenang setiap hari</string>
     <string name="nav_dashboard">Ringkasan</string>
+    <string name="nav_riwayat">Riwayat</string>
     <string name="nav_menu">Menu Hemat</string>
     <string name="nav_target">Target</string>
     <string name="nav_brankas">Brankas</string>

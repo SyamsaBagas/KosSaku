@@ -77,6 +77,7 @@ class LiquidGlassNavBar @JvmOverloads constructor(
 
     private val tabs = listOf(
         NavTab(R.id.nav_dashboard, R.drawable.ic_dashboard, R.string.nav_dashboard),
+        NavTab(R.id.nav_riwayat, R.drawable.ic_receipt, R.string.nav_riwayat),
         NavTab(R.id.nav_menu, R.drawable.ic_menu_food, R.string.nav_menu),
         NavTab(R.id.nav_target, R.drawable.ic_target, R.string.nav_target),
         NavTab(R.id.nav_brankas, R.drawable.ic_brankas, R.string.nav_brankas)

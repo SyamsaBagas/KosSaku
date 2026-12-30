@@ -136,6 +136,19 @@ interface KosSakuDao {
 
     @Query("DELETE FROM custom_menu_items WHERE userId = :userId")
     suspend fun deleteAllCustomMenus(userId: Long = 1L)
+
+    // === Migrate Guest Data (userId = 0) into Newly Registered Account ===
+    @Query("UPDATE transactions SET userId = :toUserId WHERE userId = :fromUserId")
+    suspend fun migrateTransactionsUser(fromUserId: Long, toUserId: Long)
+
+    @Query("UPDATE monthly_budget SET userId = :toUserId WHERE userId = :fromUserId")
+    suspend fun migrateBudgetsUser(fromUserId: Long, toUserId: Long)
+
+    @Query("UPDATE savings_targets SET userId = :toUserId WHERE userId = :fromUserId")
+    suspend fun migrateTargetsUser(fromUserId: Long, toUserId: Long)
+
+    @Query("UPDATE custom_menu_items SET userId = :toUserId WHERE userId = :fromUserId")
+    suspend fun migrateCustomMenusUser(fromUserId: Long, toUserId: Long)
 }
 
 data class CategoryTotal(

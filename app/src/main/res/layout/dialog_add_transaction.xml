@@ -1,497 +1,802 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@drawable/bg_bottom_sheet"
-    android:fillViewport="true">
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background">
 
+    <!-- M3 Full-Screen Small Top App Bar (No BottomSheet drag/scroll-up) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingBottom="24dp">
+        android:minHeight="60dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_ks_header"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="8dp">
 
-        <!-- Drag Handle -->
-        <View
-            android:layout_width="36dp"
-            android:layout_height="4dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_drag_handle" />
+        <ImageButton
+            android:id="@+id/btnCloseExpenseSheet"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/white"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/batal" />
 
-        <!-- Header -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="14dp">
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginHorizontal="4dp">
 
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/tvExpenseSheetTitle"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:text="Catat Pengeluaran"
+                android:fontFamily="@font/nunito_semibold"
+                android:textStyle="bold"
+                android:textSize="18sp"
+                android:textColor="@color/white" />
 
-                <TextView
-                    android:id="@+id/tvExpenseSheetTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Catat transaksi"
-                    android:fontFamily="@font/nunito_semibold"
-                    android:textStyle="bold"
-                    android:textSize="18sp"
-                    android:textColor="@color/on_surface" />
-
-                <TextView
-                    android:id="@+id/tvExpenseSheetSub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Catat pengeluaran atau pemasukan tambahan"
-                    android:textSize="12.5sp"
-                    android:textColor="@color/text_secondary"
-                    android:layout_marginTop="2dp" />
-            </LinearLayout>
-
-            <ImageButton
-                android:id="@+id/btnCloseExpenseSheet"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:src="@drawable/ic_close"
-                app:tint="@color/text_secondary"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/batal" />
+            <TextView
+                android:id="@+id/tvExpenseSheetSub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Memotong jatah hari ini — sisa uang tetap aman"
+                android:textSize="11.5sp"
+                android:alpha="0.88"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="@color/white" />
         </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/border_soft" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelExpense"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:minWidth="48dp"
+            android:text="@string/batal"
+            android:textAllCaps="false"
+            android:fontFamily="@font/nunito_semibold"
+            android:textSize="13sp"
+            android:textColor="@color/white" />
+    </LinearLayout>
 
-        <!-- Form Body -->
+    <!-- Main Form Area (Compact Stacked Cards Fitting Comfortably Without Scroll-Up Sheet) -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="16dp">
+            android:paddingHorizontal="@dimen/ks_margin_screen"
+            android:paddingTop="12dp"
+            android:paddingBottom="16dp">
 
-            <!-- Transaction Type Selector (Pengeluaran / Pemasukan) -->
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupTxType"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:singleSelection="true"
-                app:selectionRequired="true"
-                app:chipSpacingHorizontal="8dp"
-                android:layout_marginBottom="14dp">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipTypeExpense"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="Pengeluaran" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipTypeIncome"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Pemasukan (+)" />
-            </com.google.android.material.chip.ChipGroup>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilExpenseAmount"
-                style="@style/Widget.KosSaku.TextInputLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:hint="@string/hint_jumlah"
-                app:prefixText="Rp "
-                app:prefixTextColor="@color/primary"
-                app:boxCornerRadiusTopStart="20dp"
-                app:boxCornerRadiusTopEnd="20dp"
-                app:boxCornerRadiusBottomStart="20dp"
-                app:boxCornerRadiusBottomEnd="20dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etAmount"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="number"
-                    android:fontFamily="@font/nunito_semibold"
-                    android:textSize="26sp"
-                    android:textColor="@color/on_surface" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Live Preview Dampak Pemasukan Tambahan -->
-            <LinearLayout
-                android:id="@+id/layoutIncomePreview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="@drawable/bg_wondr_promo_purple"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="11dp"
-                android:layout_marginBottom="12dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/tvIncomePreviewTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Pemasukan tambahan bulan ini"
-                    android:fontFamily="@font/nunito_semibold"
-                    android:textStyle="bold"
-                    android:textSize="12.5sp"
-                    android:textColor="@color/income_green" />
-
-                <TextView
-                    android:id="@+id/tvIncomePreviewDetail"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Otomatis menambah sisa uang &amp; jatah harian tanpa perlu input ulang total uang."
-                    android:textSize="11.5sp"
-                    android:textColor="@color/ks_ink_80"
-                    android:layout_marginTop="3dp" />
-            </LinearLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilDescription"
-                style="@style/Widget.KosSaku.TextInputLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
-                android:hint="@string/hint_deskripsi"
-                app:boxCornerRadiusTopStart="20dp"
-                app:boxCornerRadiusTopEnd="20dp"
-                app:boxCornerRadiusBottomStart="20dp"
-                app:boxCornerRadiusBottomEnd="20dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etDescription"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textCapSentences"
-                    android:textColor="@color/on_surface" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Tanggal transaksi"
-                android:fontFamily="@font/nunito_semibold"
-                android:textSize="12.5sp"
-                android:textColor="@color/text_secondary"
-                android:layout_marginBottom="6dp" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupTxDate"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:singleSelection="true"
-                app:selectionRequired="true"
-                app:chipSpacingHorizontal="6dp"
-                android:layout_marginBottom="14dp">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipDateToday"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="Hari ini" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipDateYesterday"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Kemarin" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipDateCustom"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Pilih tanggal" />
-            </com.google.android.material.chip.ChipGroup>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Kategori"
-                android:fontFamily="@font/nunito_semibold"
-                android:textSize="12.5sp"
-                android:textColor="@color/text_secondary"
-                android:layout_marginBottom="8dp" />
-
-            <!-- Expense Categories -->
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupCategory"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:singleSelection="true"
-                app:selectionRequired="true"
-                app:chipSpacingHorizontal="6dp"
-                app:chipSpacingVertical="2dp"
-                android:layout_marginBottom="16dp">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipMakan"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="Makan" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipTransport"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Transport" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipJajan"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Jajan" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipLaundry"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Laundry" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipPulsa"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Pulsa" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipTabungan"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Tabungan" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipLainnya"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Lainnya" />
-            </com.google.android.material.chip.ChipGroup>
-
-            <!-- Income Categories -->
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupIncomeCategory"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:visibility="gone"
-                app:singleSelection="true"
-                app:selectionRequired="true"
-                app:chipSpacingHorizontal="6dp"
-                app:chipSpacingVertical="2dp"
-                android:layout_marginBottom="16dp">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipIncomeKiriman"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="Kiriman" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipIncomeFreelance"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Freelance" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipIncomeBonus"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Bonus" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipIncomeBeasiswa"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Beasiswa" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipIncomeLainnya"
-                    style="@style/Widget.KosSaku.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Lainnya" />
-            </com.google.android.material.chip.ChipGroup>
-
-            <!-- Photo Attachment Section -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Lampiran foto (opsional)"
-                android:fontFamily="@font/nunito_semibold"
-                android:textSize="12.5sp"
-                android:textColor="@color/text_secondary"
-                android:layout_marginBottom="8dp" />
-
-            <!-- Empty State: Camera & Gallery Picker Buttons -->
-            <LinearLayout
-                android:id="@+id/layoutPhotoButtons"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:background="@drawable/bg_ks_scan_area"
-                android:paddingHorizontal="28dp"
-                android:paddingVertical="30dp"
-                android:layout_marginBottom="20dp">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnTakePhoto"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    android:text="Kamera"
-                    android:textSize="12.5sp"
-                    android:textColor="@color/on_surface"
-                    app:icon="@drawable/ic_camera"
-                    app:iconTint="@color/on_surface"
-                    app:iconGravity="textStart"
-                    app:strokeWidth="0dp"
-                    app:backgroundTint="@color/surface"
-                    app:cornerRadius="999dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnPickGallery"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:text="Galeri"
-                    android:textSize="12.5sp"
-                    android:textColor="@color/on_surface"
-                    app:icon="@drawable/ic_image"
-                    app:iconTint="@color/on_surface"
-                    app:iconGravity="textStart"
-                    app:strokeWidth="0dp"
-                    app:backgroundTint="@color/surface"
-                    app:cornerRadius="999dp" />
-            </LinearLayout>
-
-            <!-- Attached State: Photo Preview Card -->
+            <!-- CARD 1: Tipe Transaksi & Info Saldo (mirrors top account card) -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardPhotoPreview"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:visibility="gone"
-                app:cardCornerRadius="20dp"
+                android:layout_marginBottom="10dp"
+                app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:cardBackgroundColor="@color/surface"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/border_soft"
-                android:layout_marginBottom="20dp">
+                app:strokeColor="@color/border_soft">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp">
 
-                    <ImageView
-                        android:id="@+id/ivExpensePreview"
+                    <FrameLayout
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_wondr_squircle"
+                        android:backgroundTint="@color/tile_mint">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_wallet"
+                            app:tint="@color/primary"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="SAKU HARIAN"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:letterSpacing="0.04"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:id="@+id/tvTxBalanceSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Sisa hari ini: Rp 0"
+                            android:textSize="11.5sp"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textColor="@color/text_secondary" />
+                    </LinearLayout>
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupTxType"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:singleLine="true"
+                        app:singleSelection="true"
+                        app:selectionRequired="true"
+                        app:chipSpacingHorizontal="6dp">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipTypeExpense"
+                            style="@style/Widget.KosSaku.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            android:text="Keluar"
+                            app:chipMinHeight="32dp"
+                            app:chipStartPadding="10dp"
+                            app:chipEndPadding="10dp" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipTypeIncome"
+                            style="@style/Widget.KosSaku.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Masuk +"
+                            app:chipMinHeight="32dp"
+                            app:chipStartPadding="10dp"
+                            app:chipEndPadding="10dp" />
+                    </com.google.android.material.chip.ChipGroup>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- CARD 2: Jumlah (EXACT ShopeePay-style Large Amount Box) -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@color/surface"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_soft">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Jumlah"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textStyle="bold"
+                        android:textSize="13.5sp"
+                        android:textColor="@color/on_surface"
+                        android:layout_marginBottom="10dp" />
+
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="168dp"
-                        android:scaleType="centerCrop"
-                        android:importantForAccessibility="no" />
+                        android:layout_height="wrap_content"
+                        android:minHeight="64dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/bg_ks_amount_box"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Rp"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="17sp"
+                            android:textColor="@color/on_surface"
+                            android:layout_marginEnd="10dp" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilExpenseAmount"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            app:boxBackgroundMode="none"
+                            app:hintEnabled="false"
+                            app:errorEnabled="false">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etAmount"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@android:color/transparent"
+                                android:padding="0dp"
+                                android:hint="0"
+                                android:textColorHint="@color/text_tertiary"
+                                android:inputType="number"
+                                android:fontFamily="@font/nunito_black"
+                                android:textStyle="bold"
+                                android:textSize="28sp"
+                                android:maxLines="1"
+                                android:textColor="@color/on_surface" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+
+                    <!-- Live Preview Dampak Pemasukan Tambahan -->
+                    <LinearLayout
+                        android:id="@+id/layoutIncomePreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:background="@drawable/bg_wondr_promo_purple"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="9dp"
+                        android:layout_marginTop="10dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvIncomePreviewTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Pemasukan tambahan bulan ini"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:textColor="@color/income_green" />
+
+                        <TextView
+                            android:id="@+id/tvIncomePreviewDetail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Otomatis menambah sisa uang &amp; jatah harian."
+                            android:textSize="11.5sp"
+                            android:textColor="@color/ks_ink_80"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- CARD 3: Kategori (Single-Row Clean Horizontal Chips, mirrors Metode card) -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@color/surface"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_soft">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="12dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="8dp">
+                        android:paddingHorizontal="14dp"
+                        android:layout_marginBottom="8dp">
 
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Foto dilampirkan"
-                            android:textSize="12sp"
+                            android:text="Kategori"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="13.5sp"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:id="@+id/tvSelectedCategoryHint"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Geser untuk lainnya ›"
+                            android:textSize="11.5sp"
                             android:textColor="@color/text_secondary" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnChangePhoto"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="34dp"
-                            android:text="Ganti"
-                            android:textSize="12sp"
-                            android:textColor="@color/accent_dark" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnRemovePhoto"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="34dp"
-                            android:text="Hapus"
-                            android:textSize="12sp"
-                            android:textColor="@color/expense_red" />
                     </LinearLayout>
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:scrollbars="none"
+                        android:clipToPadding="false"
+                        android:paddingHorizontal="14dp">
+
+                        <FrameLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content">
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/chipGroupCategory"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:singleLine="true"
+                                app:singleSelection="true"
+                                app:selectionRequired="true"
+                                app:chipSpacingHorizontal="8dp">
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipMakan"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checked="true"
+                                    android:text="Makan" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipTransport"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Transport" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipJajan"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Jajan" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipLaundry"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Laundry" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipPulsa"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Pulsa" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipTabungan"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Tabungan" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipLainnya"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Lainnya" />
+                            </com.google.android.material.chip.ChipGroup>
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/chipGroupIncomeCategory"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:visibility="gone"
+                                app:singleLine="true"
+                                app:singleSelection="true"
+                                app:selectionRequired="true"
+                                app:chipSpacingHorizontal="8dp">
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipIncomeKiriman"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checked="true"
+                                    android:text="Kiriman" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipIncomeFreelance"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Freelance" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipIncomeBonus"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Bonus" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipIncomeBeasiswa"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Beasiswa" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipIncomeLainnya"
+                                    style="@style/Widget.KosSaku.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Lainnya" />
+                            </com.google.android.material.chip.ChipGroup>
+                        </FrameLayout>
+                    </HorizontalScrollView>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Action Buttons -->
-            <LinearLayout
+            <!-- CARD 4: Tanggal Transaksi (Compact Row Card, mirrors Tujuan Transaksi) -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_marginBottom="10dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@color/surface"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_soft">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnCancelExpense"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_weight="1"
-                    android:text="@string/batal"
-                    android:textColor="@color/on_surface"
-                    app:backgroundTint="@color/surface"
-                    app:strokeColor="@color/border_soft"
-                    app:cornerRadius="999dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSaveExpense"
-                    android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_weight="2"
-                    android:layout_marginStart="10dp"
-                    android:text="@string/simpan"
-                    android:textStyle="bold"
-                    android:textColor="@color/white"
-                    app:backgroundTint="@color/primary"
-                    app:cornerRadius="999dp" />
-            </LinearLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tanggal"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textStyle="bold"
+                        android:textSize="13.5sp"
+                        android:textColor="@color/on_surface"
+                        android:layout_marginEnd="10dp" />
+
+                    <HorizontalScrollView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:scrollbars="none">
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipGroupTxDate"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end"
+                            app:singleLine="true"
+                            app:singleSelection="true"
+                            app:selectionRequired="true"
+                            app:chipSpacingHorizontal="6dp">
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipDateToday"
+                                style="@style/Widget.KosSaku.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:checked="true"
+                                android:text="Hari ini"
+                                app:chipMinHeight="32dp"
+                                app:chipStartPadding="10dp"
+                                app:chipEndPadding="10dp" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipDateYesterday"
+                                style="@style/Widget.KosSaku.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Kemarin"
+                                app:chipMinHeight="32dp"
+                                app:chipStartPadding="10dp"
+                                app:chipEndPadding="10dp" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipDateCustom"
+                                style="@style/Widget.KosSaku.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Pilih tanggal"
+                                app:chipMinHeight="32dp"
+                                app:chipStartPadding="10dp"
+                                app:chipEndPadding="10dp" />
+                        </com.google.android.material.chip.ChipGroup>
+                    </HorizontalScrollView>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- CARD 5: Deskripsi + Lampiran Foto Inline (mirrors Deskripsi 0/140 card) -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="@color/surface"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_soft">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="4dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Deskripsi"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="13.5sp"
+                            android:textColor="@color/on_surface" />
+
+                        <TextView
+                            android:id="@+id/tvDescCharCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0/140"
+                            android:textSize="12sp"
+                            android:textColor="@color/text_tertiary" />
+                    </LinearLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilDescription"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:boxBackgroundMode="none"
+                        app:hintEnabled="false">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etDescription"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@android:color/transparent"
+                            android:paddingVertical="6dp"
+                            android:paddingHorizontal="0dp"
+                            android:hint="Masukkan deskripsi (cth: Makan siang)"
+                            android:textColorHint="@color/text_tertiary"
+                            android:textSize="14sp"
+                            android:maxLength="140"
+                            android:maxLines="2"
+                            android:inputType="textCapSentences"
+                            android:textColor="@color/on_surface" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/border_soft"
+                        android:layout_marginVertical="10dp" />
+
+                    <!-- Compact Inline Photo Row (No giant box needed) -->
+                    <LinearLayout
+                        android:id="@+id/layoutPhotoButtons"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Lampiran foto (opsional)"
+                            android:textSize="12.5sp"
+                            android:textColor="@color/text_secondary" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnTakePhoto"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:minHeight="38dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingHorizontal="12dp"
+                            android:layout_marginEnd="8dp"
+                            android:text="Kamera"
+                            android:textAllCaps="false"
+                            android:textSize="12sp"
+                            android:textColor="@color/on_surface"
+                            app:icon="@drawable/ic_camera"
+                            app:iconSize="16dp"
+                            app:iconTint="@color/primary"
+                            app:iconPadding="5dp"
+                            app:strokeColor="@color/border_soft"
+                            app:cornerRadius="999dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPickGallery"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:minHeight="38dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingHorizontal="12dp"
+                            android:text="Galeri"
+                            android:textAllCaps="false"
+                            android:textSize="12sp"
+                            android:textColor="@color/on_surface"
+                            app:icon="@drawable/ic_image"
+                            app:iconSize="16dp"
+                            app:iconTint="@color/primary"
+                            app:iconPadding="5dp"
+                            app:strokeColor="@color/border_soft"
+                            app:cornerRadius="999dp" />
+                    </LinearLayout>
+
+                    <!-- Attached State: Compact Photo Preview -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardPhotoPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="@color/surface_subtle"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="@color/border_soft">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:padding="8dp">
+
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="52dp"
+                                android:layout_height="52dp"
+                                app:cardCornerRadius="10dp"
+                                app:cardElevation="0dp"
+                                app:strokeWidth="0dp">
+
+                                <ImageView
+                                    android:id="@+id/ivExpensePreview"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:scaleType="centerCrop"
+                                    android:importantForAccessibility="no" />
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Foto bukti dilampirkan"
+                                android:textSize="12.5sp"
+                                android:textColor="@color/on_surface"
+                                android:layout_marginStart="10dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnChangePhoto"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="36dp"
+                                android:text="Ganti"
+                                android:textAllCaps="false"
+                                android:textSize="12sp"
+                                android:textColor="@color/accent_dark" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnRemovePhoto"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="36dp"
+                                android:text="Hapus"
+                                android:textAllCaps="false"
+                                android:textSize="12sp"
+                                android:textColor="@color/expense_red" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- STICKY BOTTOM SUMMARY BAR (EXACT ShopeePay-style: Total on Left + Simpan on Right) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/surface">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_soft" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="@dimen/ks_margin_screen"
+            android:paddingVertical="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="end"
+                android:layout_marginEnd="14dp">
+
+                <TextView
+                    android:id="@+id/tvSummaryBarLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Total Pengeluaran"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_secondary" />
+
+                <TextView
+                    android:id="@+id/tvSummaryBarAmount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Rp 0"
+                    android:fontFamily="@font/nunito_black"
+                    android:textStyle="bold"
+                    android:textSize="20sp"
+                    android:maxLines="1"
+                    android:textColor="@color/primary" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaveExpense"
+                android:layout_width="148dp"
+                android:layout_height="48dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/simpan"
+                android:textAllCaps="false"
+                android:fontFamily="@font/nunito_semibold"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:textColor="@color/white"
+                app:backgroundTint="@color/primary"
+                app:cornerRadius="14dp" />
+        </LinearLayout>
     </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+
+</LinearLayout>

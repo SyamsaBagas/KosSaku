@@ -14,7 +14,7 @@ import okhttp3.OkHttpClient
 class KosSakuApp : Application(), ImageLoaderFactory {
     val database by lazy { KosSakuDatabase.getDatabase(this) }
     val repository by lazy {
-        val savedUserId = AppPreferences.getCurrentUserId(this).takeIf { it > 0L } ?: 1L
+        val savedUserId = AppPreferences.getActiveUserIdOrGuest(this)
         KosSakuRepository(database.kosSakuDao(), initialUserId = savedUserId)
     }
 

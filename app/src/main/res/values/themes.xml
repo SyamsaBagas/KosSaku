@@ -135,6 +135,13 @@
         <item name="android:windowSoftInputMode">adjustResize</item>
     </style>
 
+    <style name="ThemeOverlay.KosSaku.FullScreenDialog" parent="Theme.KosSaku">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/header_bg</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+
     <style name="Widget.KosSaku.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
         <item name="backgroundTint">@android:color/transparent</item>
         <item name="android:background">@android:color/transparent</item>

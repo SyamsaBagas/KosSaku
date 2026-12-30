@@ -22,11 +22,11 @@
         android:id="@+id/bottom_nav"
         android:layout_width="0dp"
         android:layout_height="@dimen/ks_nav_bubble_height"
-        android:layout_marginHorizontal="20dp"
+        android:layout_marginHorizontal="14dp"
         android:layout_marginBottom="@dimen/ks_nav_bubble_margin_bottom"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintWidth_max="340dp" />
+        app:layout_constraintWidth_max="390dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -12,6 +12,12 @@
         tools:layout="@layout/fragment_dashboard" />
 
     <fragment
+        android:id="@+id/nav_riwayat"
+        android:name="com.bumbuhabang.kossaku.ui.riwayat.RiwayatFragment"
+        android:label="@string/nav_riwayat"
+        tools:layout="@layout/fragment_riwayat" />
+
+    <fragment
         android:id="@+id/nav_menu"
         android:name="com.bumbuhabang.kossaku.ui.menu.MenuFragment"
         android:label="@string/nav_menu"

@@ -6,12 +6,13 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <!-- Clean Flat Row (Screenshot 2 Style) -->
+    <!-- M3 List Item Row (8dp grid, 16dp leading spacing, >=48dp row height) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="72dp"
         android:orientation="horizontal"
-        android:paddingVertical="13dp"
+        android:paddingVertical="12dp"
         android:gravity="center_vertical">
 
         <com.google.android.material.card.MaterialCardView
@@ -49,8 +50,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:layout_marginStart="14dp"
-            android:layout_marginEnd="10dp">
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="12dp">
 
             <TextView
                 android:id="@+id/tvMenuName"
@@ -135,9 +136,10 @@
 
                 <ImageButton
                     android:id="@+id/btnDeleteCustomMenu"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:padding="9dp"
+                    android:layout_marginEnd="8dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:src="@drawable/ic_delete"
                     app:tint="@color/text_tertiary"
@@ -149,6 +151,8 @@
                     android:id="@+id/btnLogMenu"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minHeight="36dp"
+                    android:gravity="center"
                     android:text="+ Catat"
                     android:fontFamily="@font/nunito_semibold"
                     android:textStyle="bold"
@@ -157,8 +161,8 @@
                     android:background="@drawable/bg_category_chip"
                     android:clickable="true"
                     android:focusable="true"
-                    android:paddingVertical="5dp"
-                    android:paddingHorizontal="12dp" />
+                    android:paddingVertical="6dp"
+                    android:paddingHorizontal="14dp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

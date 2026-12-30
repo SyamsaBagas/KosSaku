@@ -107,4 +107,36 @@
     <color name="ks_glass_chip_unselected">#BF182A20</color>
     <color name="ks_glass_chip_stroke">#3D6EE7B7</color>
     <color name="ks_glass_chip_stroke_checked">#66FFFFFF</color>
+
+    <!-- Dompet Saku (GoPay-style Layout Tokens - Dark Mode) -->
+    <color name="ks_dompet_hero_start">@color/header_bg</color>
+    <color name="ks_dompet_hero_center">#0A4624</color>
+    <color name="ks_dompet_hero_end">#13733B</color>
+    <color name="ks_dompet_hero_chevron">#16FFFFFF</color>
+    <color name="ks_dompet_hero_waspada_start">#6E3800</color>
+    <color name="ks_dompet_hero_waspada_end">#A45906</color>
+    <color name="ks_dompet_hero_darurat_start">#701B16</color>
+    <color name="ks_dompet_hero_darurat_end">#A83129</color>
+    <color name="ks_dompet_alert_pill_bg">#4D051A0D</color>
+    <color name="ks_dompet_alert_pill_stroke">#2EFFFFFF</color>
+    <color name="ks_dompet_glass_btn_bg">#3D041C0E</color>
+    <color name="ks_dompet_glass_btn_stroke">#40FFFFFF</color>
+    <color name="ks_dompet_sheet_bg">#0B120E</color>
+    <color name="ks_dompet_sheet_accent">#34D399</color>
+    <color name="ks_dompet_menu_panel_bg">#15201A</color>
+    <color name="ks_dompet_menu_panel_stroke">#24362C</color>
+    <color name="ks_dompet_tile_bg">#223129</color>
+    <color name="ks_dompet_tile_stroke">#2F4238</color>
+    <color name="ks_dompet_badge_green_bg">#22C55E</color>
+    <color name="ks_dompet_badge_green_text">#072412</color>
+    <color name="ks_dompet_badge_yellow_bg">#FFD60A</color>
+    <color name="ks_dompet_badge_yellow_text">#11291B</color>
+    <color name="ks_tile_icon_blue">#38BDF8</color>
+    <color name="ks_tile_icon_orange">#FB923C</color>
+    <color name="ks_tile_icon_teal">#2DD4BF</color>
+    <color name="ks_tile_icon_yellow">#FACC15</color>
+    <color name="ks_tile_icon_purple">#A78BFA</color>
+    <color name="ks_tile_icon_green">#4ADE80</color>
+    <color name="ks_tile_icon_pink">#F472B6</color>
+    <color name="ks_tile_icon_neutral">#B5CCC0</color>
 </resources>

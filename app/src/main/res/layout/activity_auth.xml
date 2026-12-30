@@ -20,13 +20,52 @@
             android:orientation="vertical"
             android:gravity="center_horizontal"
             android:background="@drawable/bg_ks_header"
-            android:paddingHorizontal="24dp"
-            android:paddingTop="28dp"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="14dp"
             android:paddingBottom="22dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="4dp">
+
+                <ImageButton
+                    android:id="@+id/btnBackAuth"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_ks_dompet_icon_btn"
+                    android:src="@drawable/ic_arrow_back"
+                    app:tint="@color/white"
+                    android:padding="9dp"
+                    android:contentDescription="Kembali ke beranda" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/tvSkipAuth"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Nanti saja"
+                    android:fontFamily="@font/nunito_semibold"
+                    android:textStyle="bold"
+                    android:textSize="12.5sp"
+                    android:textColor="@color/white"
+                    android:alpha="0.92"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="6dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackgroundBorderless" />
+            </LinearLayout>
 
             <ImageView
                 android:layout_width="wrap_content"
-                android:layout_height="56dp"
+                android:layout_height="52dp"
                 android:adjustViewBounds="true"
                 android:scaleType="fitCenter"
                 android:src="@drawable/img_logo_kossaku_white"

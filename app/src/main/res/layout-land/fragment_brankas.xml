@@ -12,13 +12,13 @@
         android:orientation="vertical"
         android:paddingBottom="@dimen/ks_nav_clearance">
 
-        <!-- Compact Landscape Top App Bar -->
+        <!-- Compact Landscape Top App Bar (M3 responsive margin) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingHorizontal="16dp"
+            android:paddingHorizontal="@dimen/ks_margin_screen"
             android:paddingVertical="10dp"
             android:background="@drawable/bg_ks_header">
 
@@ -49,8 +49,8 @@
             android:id="@+id/cardBrankasNeedSetup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="10dp"
+            android:layout_marginHorizontal="@dimen/ks_margin_screen"
+            android:layout_marginTop="12dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/bg_warning_banner"
@@ -83,14 +83,14 @@
                 app:cornerRadius="999dp" />
         </LinearLayout>
 
-        <!-- 2-Column Landscape Content -->
+        <!-- 2-Column Landscape Content (M3 24dp margin & 24dp pane gutter on >=600dp) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:baselineAligned="false"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="14dp">
+            android:paddingHorizontal="@dimen/ks_margin_screen"
+            android:paddingTop="16dp">
 
             <!-- Left Column: Rekening Brankas Kamu -->
             <LinearLayout
@@ -98,7 +98,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginEnd="14dp">
+                android:layout_marginEnd="@dimen/ks_pane_gutter">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -117,9 +117,9 @@
                     android:baselineAligned="false">
 
                     <com.google.android.material.card.MaterialCardView
-                        android:layout_width="86dp"
+                        android:layout_width="88dp"
                         android:layout_height="match_parent"
-                        android:layout_marginEnd="10dp"
+                        android:layout_marginEnd="12dp"
                         app:cardCornerRadius="16dp"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">

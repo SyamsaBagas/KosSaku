@@ -13,6 +13,7 @@ object PageTransitionNavigator {
 
     private val tabOrder = listOf(
         R.id.nav_dashboard,
+        R.id.nav_riwayat,
         R.id.nav_menu,
         R.id.nav_target,
         R.id.nav_brankas

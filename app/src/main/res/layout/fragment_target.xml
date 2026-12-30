@@ -11,15 +11,16 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Screenshot 2 Style Top App Bar -->
+        <!-- Top App Bar (M3 responsive margin & 64dp minHeight) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="64dp"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
+            android:paddingHorizontal="@dimen/ks_margin_screen"
             android:paddingTop="16dp"
-            android:paddingBottom="20dp"
-        android:background="@drawable/bg_ks_header">
+            android:paddingBottom="16dp"
+            android:background="@drawable/bg_ks_header">
 
             <TextView
                 android:id="@+id/tvTitle"
@@ -47,17 +48,17 @@
             android:layout_height="1dp"
             android:background="@android:color/transparent" />
 
-        <!-- Screenshot 1 Promo-Banner Style Daily Save Card -->
+        <!-- Daily Save Card (M3 responsive margin & 16dp padding) -->
         <LinearLayout
             android:id="@+id/cardSaveDaily"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
+            android:layout_marginHorizontal="@dimen/ks_margin_screen"
             android:layout_marginTop="16dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/bg_wondr_promo_lime"
-            android:padding="18dp">
+            android:padding="16dp">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -108,8 +109,8 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="16dp"
-            android:paddingHorizontal="20dp"
+            android:layout_marginTop="@dimen/ks_card_spacing"
+            android:paddingHorizontal="@dimen/ks_margin_screen"
             android:clipToPadding="false"
             android:paddingBottom="@dimen/ks_nav_clearance_with_fab" />
 

@@ -4,19 +4,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:minHeight="68dp"
     android:orientation="horizontal"
     android:paddingVertical="12dp"
-    android:paddingHorizontal="14dp"
-    android:layout_marginTop="6dp"
+    android:paddingHorizontal="16dp"
+    android:layout_marginTop="8dp"
     android:gravity="center_vertical"
     android:background="@drawable/bg_ks_item_card"
     android:clickable="true"
     android:focusable="true">
 
-    <!-- wondr Screenshot 2 Soft Gray Circular Icon -->
+    <!-- M3 48dp Leading Circular Badge -->
     <FrameLayout
-        android:layout_width="46dp"
-        android:layout_height="46dp">
+        android:layout_width="48dp"
+        android:layout_height="48dp">
 
         <FrameLayout
             android:id="@+id/layoutCircleBadge"
@@ -41,7 +42,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone"
-            app:cardCornerRadius="23dp"
+            app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
             app:strokeWidth="1dp"
             app:strokeColor="@color/border_soft">
@@ -55,14 +56,14 @@
         </com.google.android.material.card.MaterialCardView>
     </FrameLayout>
 
-    <!-- Middle 2-Line Block: Top = Category (like "QRIS"), Bottom = Description (like merchant name) -->
+    <!-- Middle 2-Line Block (M3 16dp leading spacing) -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="10dp">
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="12dp">
 
         <LinearLayout
             android:layout_width="wrap_content"

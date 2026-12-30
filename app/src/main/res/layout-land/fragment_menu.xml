@@ -7,13 +7,13 @@
     android:orientation="vertical"
     android:background="@color/background">
 
-    <!-- Compact Landscape Top App Bar -->
+    <!-- Compact Landscape Top App Bar (M3 responsive margin & 48dp touch target) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="16dp"
+        android:paddingHorizontal="@dimen/ks_margin_screen"
         android:paddingVertical="8dp"
         android:background="@drawable/bg_ks_header">
 
@@ -30,19 +30,19 @@
 
         <ImageButton
             android:id="@+id/btnToggleMenuSearch"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:layout_marginEnd="6dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_search"
             app:tint="@color/white"
-            android:padding="7dp"
+            android:padding="11dp"
             android:contentDescription="Cari menu" />
 
         <LinearLayout
             android:id="@+id/btnAddCustomMenu"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="34dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/bg_wondr_poin_pill"
@@ -105,8 +105,8 @@
         android:layout_height="wrap_content"
         android:scrollbars="none"
         android:clipToPadding="false"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="6dp">
+        android:paddingHorizontal="@dimen/ks_margin_screen"
+        android:paddingVertical="8dp">
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupMenuCategory"
@@ -174,7 +174,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
+            android:paddingHorizontal="@dimen/ks_margin_screen"
             android:paddingTop="4dp">
 
             <LinearLayout

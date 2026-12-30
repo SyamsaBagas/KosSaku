@@ -17,25 +17,33 @@ import java.util.Locale
 
 class KosSakuRepository(
     private val dao: KosSakuDao,
-    initialUserId: Long = 1L
+    initialUserId: Long = GUEST_USER_ID
 ) {
 
-    private val _activeUserId = MutableLiveData(initialUserId.coerceAtLeast(1L))
+    private val _activeUserId = MutableLiveData(initialUserId.coerceAtLeast(GUEST_USER_ID))
     val activeUserIdLiveData: LiveData<Long> = _activeUserId
-    val activeUserId: Long get() = _activeUserId.value ?: 1L
+    val activeUserId: Long get() = _activeUserId.value ?: GUEST_USER_ID
 
     fun setActiveUserId(userId: Long) {
-        val safeId = userId.coerceAtLeast(1L)
+        val safeId = userId.coerceAtLeast(GUEST_USER_ID)
         if (_activeUserId.value != safeId) {
             _activeUserId.postValue(safeId)
         }
     }
 
     fun setActiveUserIdImmediate(userId: Long) {
-        val safeId = userId.coerceAtLeast(1L)
+        val safeId = userId.coerceAtLeast(GUEST_USER_ID)
         if (_activeUserId.value != safeId) {
             _activeUserId.value = safeId
         }
+    }
+
+    private suspend fun migrateGuestDataToUser(targetUserId: Long) {
+        if (targetUserId <= GUEST_USER_ID) return
+        dao.migrateTransactionsUser(GUEST_USER_ID, targetUserId)
+        dao.migrateBudgetsUser(GUEST_USER_ID, targetUserId)
+        dao.migrateTargetsUser(GUEST_USER_ID, targetUserId)
+        dao.migrateCustomMenusUser(GUEST_USER_ID, targetUserId)
     }
 
     // === Authentication & Users (Tabel PENGGUNA) ===
@@ -89,6 +97,9 @@ class KosSakuRepository(
             updatedAt = now
         )
         val newId = dao.insertUser(account)
+        if (activeUserId == GUEST_USER_ID) {
+            migrateGuestDataToUser(newId)
+        }
         val saved = account.copy(id = newId)
         setActiveUserId(newId)
         return Result.success(saved)
@@ -161,6 +172,9 @@ class KosSakuRepository(
             updatedAt = now
         )
         val newId = dao.insertUser(newUser)
+        if (activeUserId == GUEST_USER_ID) {
+            migrateGuestDataToUser(newId)
+        }
         val saved = newUser.copy(id = newId)
         setActiveUserId(newId)
         return Result.success(saved)
@@ -301,5 +315,9 @@ class KosSakuRepository(
         dao.deleteAllTargets(uid)
         dao.deleteAllCustomMenus(uid)
         return txImages
+    }
+
+    companion object {
+        const val GUEST_USER_ID = 0L
     }
 }

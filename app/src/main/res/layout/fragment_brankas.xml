@@ -12,15 +12,16 @@
         android:orientation="vertical"
         android:paddingBottom="@dimen/ks_nav_clearance">
 
-        <!-- Screenshot 2 Style Top App Bar -->
+        <!-- Top App Bar (M3 responsive margin & 64dp minHeight) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="64dp"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
+            android:paddingHorizontal="@dimen/ks_margin_screen"
             android:paddingTop="16dp"
-            android:paddingBottom="20dp"
-        android:background="@drawable/bg_ks_header">
+            android:paddingBottom="16dp"
+            android:background="@drawable/bg_ks_header">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -51,13 +52,13 @@
             android:id="@+id/cardBrankasNeedSetup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="14dp"
+            android:layout_marginHorizontal="@dimen/ks_margin_screen"
+            android:layout_marginTop="16dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/bg_warning_banner"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="11dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
             android:visibility="gone">
 
             <TextView
@@ -85,7 +86,7 @@
                 app:cornerRadius="999dp" />
         </LinearLayout>
 
-        <!-- Section 1: Side-by-Side Split Cards (Screenshot 1 Layout) -->
+        <!-- Section 1: Side-by-Side Split Cards (M3 responsive margin, 12dp gap) -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -94,23 +95,23 @@
             android:textStyle="bold"
             android:textSize="17sp"
             android:textColor="@color/on_surface"
-            android:paddingHorizontal="20dp"
-            android:layout_marginTop="18dp"
+            android:paddingHorizontal="@dimen/ks_margin_screen"
+            android:layout_marginTop="16dp"
             android:layout_marginBottom="12dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="172dp"
             android:orientation="horizontal"
-            android:paddingHorizontal="20dp"
+            android:paddingHorizontal="@dimen/ks_margin_screen"
             android:baselineAligned="false"
-            android:layout_marginBottom="22dp">
+            android:layout_marginBottom="24dp">
 
-            <!-- Narrow Left Mint Lock Card (mirrors "Lihat Portfolio") -->
+            <!-- Narrow Left Mint Lock Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="88dp"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="10dp"
+                android:layout_marginEnd="12dp"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
@@ -237,7 +238,7 @@
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
-        <!-- Section 2: Fitur kelola brankas (Screenshot 1 Squircle Grid Style) -->
+        <!-- Section 2: Fitur kelola brankas -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -246,15 +247,15 @@
             android:textStyle="bold"
             android:textSize="17sp"
             android:textColor="@color/on_surface"
-            android:paddingHorizontal="20dp"
-            android:layout_marginBottom="14dp" />
+            android:paddingHorizontal="@dimen/ks_margin_screen"
+            android:layout_marginBottom="12dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:weightSum="4"
-            android:paddingHorizontal="14dp"
+            android:paddingHorizontal="@dimen/ks_margin_screen"
             android:baselineAligned="false"
             android:layout_marginBottom="24dp">
 
@@ -415,7 +416,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Section 3: Promo-Banner Tips Card (Lime Card Style) -->
+        <!-- Section 3: Promo-Banner Tips Card (M3 responsive margin & 16dp padding) -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -424,16 +425,16 @@
             android:textStyle="bold"
             android:textSize="17sp"
             android:textColor="@color/on_surface"
-            android:paddingHorizontal="20dp"
+            android:paddingHorizontal="@dimen/ks_margin_screen"
             android:layout_marginBottom="12dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
+            android:layout_marginHorizontal="@dimen/ks_margin_screen"
             android:orientation="vertical"
             android:background="@drawable/bg_wondr_promo_lime"
-            android:padding="18dp">
+            android:padding="16dp">
 
             <TextView
                 android:layout_width="wrap_content"
