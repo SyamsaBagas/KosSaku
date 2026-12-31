@@ -13,7 +13,8 @@ data class CustomMenuItem(
     val category: String,       // "sarapan", "makan_siang", "makan_malam", "snack"
     val isTanggalTua: Boolean = false,
     val imageUrl: String = "",
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val remoteId: String = ""
 ) {
     fun toMenuItem(): MenuItem = MenuItem(
         name = name,

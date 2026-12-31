@@ -1399,8 +1399,7 @@ class DashboardFragment : Fragment() {
                                 .clearCredentialState(ClearCredentialStateRequest())
                         }
                         AppPreferences.clearCurrentUserSession(appCtx)
-                        (appCtx as KosSakuApp).repository
-                            .setActiveUserIdImmediate(KosSakuRepository.GUEST_USER_ID)
+                        (appCtx as KosSakuApp).repository.signOut()
                         if (!isAdded || _binding == null) return@launch
                         renderProfileHeader()
                         renderOnboardingGuide()

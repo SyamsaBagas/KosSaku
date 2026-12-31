@@ -251,7 +251,8 @@ class AuthActivity : AppCompatActivity() {
                     completeGoogleSignIn(
                         email = googleCredential.id,
                         suggestedName = googleCredential.displayName,
-                        photoUrl = googleCredential.profilePictureUri?.toString()
+                        photoUrl = googleCredential.profilePictureUri?.toString(),
+                        idToken = googleCredential.idToken
                     )
                 } else {
                     setButtonsEnabled(true)
@@ -303,7 +304,8 @@ class AuthActivity : AppCompatActivity() {
     private fun completeGoogleSignIn(
         email: String,
         suggestedName: String?,
-        photoUrl: String?
+        photoUrl: String?,
+        idToken: String?
     ) {
         val persona = getSelectedPersonaType()
         lifecycleScope.launch {
@@ -311,7 +313,8 @@ class AuthActivity : AppCompatActivity() {
                 email = email,
                 suggestedName = suggestedName,
                 userType = persona,
-                photoUrl = photoUrl
+                photoUrl = photoUrl,
+                idToken = idToken
             )
             setButtonsEnabled(true)
             result.onSuccess { user ->

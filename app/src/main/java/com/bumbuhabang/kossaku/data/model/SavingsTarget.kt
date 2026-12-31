@@ -13,5 +13,6 @@ data class SavingsTarget(
     val savedAmount: Double = 0.0,
     val iconEmoji: String = "Elektronik",
     val isCompleted: Boolean = false,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val remoteId: String = ""
 )

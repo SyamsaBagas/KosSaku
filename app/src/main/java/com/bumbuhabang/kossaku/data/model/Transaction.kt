@@ -13,5 +13,6 @@ data class Transaction(
     val description: String,
     val imagePath: String? = null,
     val date: Long = System.currentTimeMillis(),
-    val isExpense: Boolean = true
+    val isExpense: Boolean = true,
+    val remoteId: String = ""
 )

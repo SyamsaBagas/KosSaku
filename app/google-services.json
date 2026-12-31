@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "731580051813",
+    "project_id": "kossaku",
+    "storage_bucket": "kossaku.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:731580051813:android:d1d4dd84ab483ec485f18c",
+        "android_client_info": {
+          "package_name": "com.bumbuhabang.kossaku"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "731580051813-53plcs5lr3du1kb529s42shss5vkhmk1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bumbuhabang.kossaku",
+            "certificate_hash": "5be0c47cedda877f7686ce781972cb4502ac5498"
+          }
+        },
+        {
+          "client_id": "731580051813-5r5q394kvcr4v1oof2pspolsj49o4auf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmE9F3IymVn5XxWSIGtptARQuIURv_yS8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "731580051813-5r5q394kvcr4v1oof2pspolsj49o4auf.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

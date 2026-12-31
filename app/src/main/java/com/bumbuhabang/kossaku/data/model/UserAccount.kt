@@ -35,6 +35,7 @@ data class UserAccount(
     val authProvider: String = AuthProviderType.EMAIL,
     val campusOrNote: String = "",
     val photoPath: String? = null,
+    val firebaseUid: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
 )

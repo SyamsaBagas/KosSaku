@@ -6,6 +6,7 @@ import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import com.bumbuhabang.kossaku.data.local.KosSakuDatabase
+import com.bumbuhabang.kossaku.data.remote.FirebaseSyncManager
 import com.bumbuhabang.kossaku.data.repository.KosSakuRepository
 import com.bumbuhabang.kossaku.util.AppPreferences
 import okhttp3.Dispatcher
@@ -13,9 +14,14 @@ import okhttp3.OkHttpClient
 
 class KosSakuApp : Application(), ImageLoaderFactory {
     val database by lazy { KosSakuDatabase.getDatabase(this) }
+    val firebaseSyncManager by lazy { FirebaseSyncManager(this) }
     val repository by lazy {
         val savedUserId = AppPreferences.getActiveUserIdOrGuest(this)
-        KosSakuRepository(database.kosSakuDao(), initialUserId = savedUserId)
+        KosSakuRepository(
+            dao = database.kosSakuDao(),
+            firebaseSync = firebaseSyncManager,
+            initialUserId = savedUserId
+        )
     }
 
     override fun onCreate() {

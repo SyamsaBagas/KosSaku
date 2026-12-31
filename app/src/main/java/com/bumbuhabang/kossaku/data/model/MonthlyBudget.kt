@@ -48,7 +48,8 @@ data class MonthlyBudget(
     /** Awal hari (start of day millis) tempat [carryOverAmount] berlaku. */
     val carryOverDate: Long = 0L,
     /** Awal hari terakhir di mana sisa jatah hari sebelumnya sudah diputuskan pengguna. */
-    val leftoverCheckedDay: Long = 0L
+    val leftoverCheckedDay: Long = 0L,
+    val remoteId: String = ""
 )
 
 /** Pilihan pengguna untuk sisa jatah harian kemarin. */

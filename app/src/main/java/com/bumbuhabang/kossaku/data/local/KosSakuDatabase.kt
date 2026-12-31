@@ -20,7 +20,7 @@ import com.bumbuhabang.kossaku.data.model.UserAccount
         SavingsTarget::class,
         CustomMenuItem::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 abstract class KosSakuDatabase : RoomDatabase() {
@@ -102,6 +102,16 @@ abstract class KosSakuDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `users` ADD COLUMN `firebaseUid` TEXT DEFAULT NULL")
+                db.execSQL("ALTER TABLE `transactions` ADD COLUMN `remoteId` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `monthly_budget` ADD COLUMN `remoteId` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `savings_targets` ADD COLUMN `remoteId` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `custom_menu_items` ADD COLUMN `remoteId` TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun getDatabase(context: Context): KosSakuDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -114,7 +124,8 @@ abstract class KosSakuDatabase : RoomDatabase() {
                         MIGRATION_3_4,
                         MIGRATION_4_5,
                         MIGRATION_5_6,
-                        MIGRATION_6_7
+                        MIGRATION_6_7,
+                        MIGRATION_7_8
                     )
                     .fallbackToDestructiveMigration()
                     .build()

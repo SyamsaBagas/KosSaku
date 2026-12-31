@@ -21,6 +21,9 @@ interface KosSakuDao {
     @Query("SELECT * FROM users WHERE LOWER(email) = LOWER(:email) LIMIT 1")
     suspend fun getUserByEmailSync(email: String): UserAccount?
 
+    @Query("SELECT * FROM users WHERE firebaseUid = :firebaseUid LIMIT 1")
+    suspend fun getUserByFirebaseUidSync(firebaseUid: String): UserAccount?
+
     @Query("SELECT * FROM users WHERE id = :id LIMIT 1")
     suspend fun getUserByIdSync(id: Long): UserAccount?
 
@@ -35,7 +38,7 @@ interface KosSakuDao {
 
     // === Transactions ===
     @Insert
-    suspend fun insertTransaction(transaction: Transaction)
+    suspend fun insertTransaction(transaction: Transaction): Long
 
     @Update
     suspend fun updateTransaction(transaction: Transaction)
@@ -45,6 +48,12 @@ interface KosSakuDao {
 
     @Query("SELECT * FROM transactions WHERE id = :id AND userId = :userId LIMIT 1")
     suspend fun getTransactionByIdSync(id: Long, userId: Long = 1L): Transaction?
+
+    @Query("SELECT * FROM transactions WHERE remoteId = :remoteId AND userId = :userId LIMIT 1")
+    suspend fun getTransactionByRemoteIdSync(remoteId: String, userId: Long = 1L): Transaction?
+
+    @Query("SELECT * FROM transactions WHERE userId = :userId ORDER BY date DESC")
+    suspend fun getAllTransactionsSync(userId: Long = 1L): List<Transaction>
 
     @Query("SELECT * FROM transactions WHERE userId = :userId ORDER BY date DESC")
     fun getAllTransactions(userId: Long = 1L): LiveData<List<Transaction>>
@@ -78,10 +87,16 @@ interface KosSakuDao {
 
     // === Monthly Budget ===
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertBudget(budget: MonthlyBudget)
+    suspend fun insertBudget(budget: MonthlyBudget): Long
 
     @Update
     suspend fun updateBudget(budget: MonthlyBudget)
+
+    @Query("SELECT * FROM monthly_budget WHERE userId = :userId ORDER BY year DESC, month DESC, createdAt DESC")
+    suspend fun getAllBudgetsSync(userId: Long = 1L): List<MonthlyBudget>
+
+    @Query("SELECT * FROM monthly_budget WHERE remoteId = :remoteId AND userId = :userId LIMIT 1")
+    suspend fun getBudgetByRemoteIdSync(remoteId: String, userId: Long = 1L): MonthlyBudget?
 
     @Query("SELECT * FROM monthly_budget WHERE userId = :userId AND month = :month AND year = :year LIMIT 1")
     fun getBudget(month: Int, year: Int, userId: Long = 1L): LiveData<MonthlyBudget?>
@@ -97,13 +112,19 @@ interface KosSakuDao {
 
     // === Savings Target ===
     @Insert
-    suspend fun insertTarget(target: SavingsTarget)
+    suspend fun insertTarget(target: SavingsTarget): Long
 
     @Update
     suspend fun updateTarget(target: SavingsTarget)
 
     @Delete
     suspend fun deleteTarget(target: SavingsTarget)
+
+    @Query("SELECT * FROM savings_targets WHERE userId = :userId ORDER BY createdAt DESC")
+    suspend fun getAllTargetsSync(userId: Long = 1L): List<SavingsTarget>
+
+    @Query("SELECT * FROM savings_targets WHERE remoteId = :remoteId AND userId = :userId LIMIT 1")
+    suspend fun getTargetByRemoteIdSync(remoteId: String, userId: Long = 1L): SavingsTarget?
 
     @Query("SELECT * FROM savings_targets WHERE userId = :userId AND isCompleted = 0 ORDER BY createdAt DESC")
     fun getActiveTargets(userId: Long = 1L): LiveData<List<SavingsTarget>>
@@ -113,7 +134,19 @@ interface KosSakuDao {
 
     // === Custom Menu Items ===
     @Insert
-    suspend fun insertCustomMenu(item: CustomMenuItem)
+    suspend fun insertCustomMenu(item: CustomMenuItem): Long
+
+    @Update
+    suspend fun updateCustomMenu(item: CustomMenuItem)
+
+    @Query("SELECT * FROM custom_menu_items WHERE id = :id AND userId = :userId LIMIT 1")
+    suspend fun getCustomMenuByIdSync(id: Long, userId: Long = 1L): CustomMenuItem?
+
+    @Query("SELECT * FROM custom_menu_items WHERE remoteId = :remoteId AND userId = :userId LIMIT 1")
+    suspend fun getCustomMenuByRemoteIdSync(remoteId: String, userId: Long = 1L): CustomMenuItem?
+
+    @Query("SELECT * FROM custom_menu_items WHERE userId = :userId ORDER BY createdAt DESC")
+    suspend fun getAllCustomMenusSync(userId: Long = 1L): List<CustomMenuItem>
 
     @Query("DELETE FROM custom_menu_items WHERE id = :id AND userId = :userId")
     suspend fun deleteCustomMenuById(id: Long, userId: Long = 1L)

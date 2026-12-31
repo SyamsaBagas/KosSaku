@@ -8,12 +8,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.NavHostFragment
 import com.bumbuhabang.kossaku.KosSakuApp
 import com.bumbuhabang.kossaku.R
 import com.bumbuhabang.kossaku.databinding.ActivityMainBinding
 import com.bumbuhabang.kossaku.util.AppPreferences
 import com.bumbuhabang.kossaku.util.NotificationHelper
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -28,7 +30,13 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         val activeUserId = AppPreferences.getActiveUserIdOrGuest(this)
-        (application as KosSakuApp).repository.setActiveUserIdImmediate(activeUserId)
+        val repository = (application as KosSakuApp).repository
+        repository.setActiveUserIdImmediate(activeUserId)
+        if (AppPreferences.isLoggedIn(this)) {
+            lifecycleScope.launch {
+                repository.syncActiveUserWithCloud()
+            }
+        }
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
