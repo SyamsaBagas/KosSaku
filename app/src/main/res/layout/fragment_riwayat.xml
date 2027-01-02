@@ -341,37 +341,56 @@
                             android:letterSpacing="-0.01"
                             android:textColor="@color/on_surface" />
 
-                        <TextView
-                            android:id="@+id/tvToggleShowAll"
+                        <LinearLayout
+                            android:id="@+id/btnFilterHistory"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Semua"
-                            android:fontFamily="@font/nunito_semibold"
-                            android:textStyle="bold"
-                            android:textSize="12sp"
-                            android:textColor="@color/wondr_orange"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="8dp"
-                            android:visibility="gone" />
+                            android:layout_height="34dp"
+                            android:layout_marginEnd="4dp"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_menu_filter_pill"
+                            android:paddingHorizontal="10dp"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <ImageView
+                                android:id="@+id/ivHistoryFilterIcon"
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:src="@drawable/ic_filter_funnel"
+                                app:tint="@color/on_surface"
+                                android:importantForAccessibility="no" />
+
+                            <TextView
+                                android:id="@+id/tvHistoryFilterLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:text="Filter"
+                                android:fontFamily="@font/nunito_semibold"
+                                android:textStyle="bold"
+                                android:textSize="12sp"
+                                android:textColor="@color/on_surface" />
+                        </LinearLayout>
 
                         <ImageButton
                             android:id="@+id/btnToggleSearchHistory"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:src="@drawable/ic_search"
                             app:tint="@color/on_surface"
-                            android:padding="13dp"
+                            android:padding="11dp"
                             android:contentDescription="Cari transaksi" />
 
                         <ImageButton
                             android:id="@+id/btnFilterExportHistory"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:src="@drawable/ic_share"
                             app:tint="@color/on_surface"
-                            android:padding="13dp"
+                            android:padding="11dp"
                             android:contentDescription="Bagikan atau export laporan" />
                     </LinearLayout>
 
@@ -417,138 +436,47 @@
                                 android:paddingHorizontal="10dp" />
                         </LinearLayout>
 
-                        <!-- Filter Periode Waktu -->
-                        <HorizontalScrollView
+                        <!-- Active Filter Strip (Only shown when filter is active) -->
+                        <LinearLayout
+                            android:id="@+id/layoutActiveHistoryFilters"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:scrollbars="none"
-                            android:clipToPadding="false"
-                            android:paddingHorizontal="@dimen/ks_margin_screen"
-                            android:paddingBottom="8dp">
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/bg_menu_filter_pill_active"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="7dp"
+                            android:layout_marginHorizontal="@dimen/ks_margin_screen"
+                            android:layout_marginBottom="8dp"
+                            android:visibility="gone">
 
-                            <com.google.android.material.chip.ChipGroup
-                                android:id="@+id/chipGroupTxPeriod"
+                            <TextView
+                                android:id="@+id/tvActiveHistoryFilters"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Filter: Hari Ini · Makan"
+                                android:fontFamily="@font/nunito_semibold"
+                                android:textSize="12sp"
+                                android:maxLines="1"
+                                android:ellipsize="end"
+                                android:textColor="@color/ks_menu_tag_green" />
+
+                            <TextView
+                                android:id="@+id/btnQuickResetHistoryFilters"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                app:singleLine="true"
-                                app:singleSelection="true"
-                                app:selectionRequired="true"
-                                app:chipSpacingHorizontal="8dp">
-
-                                <com.google.android.material.chip.Chip
-                                    android:id="@+id/chipPeriodAll"
-                                    style="@style/Widget.KosSaku.Chip.Filter"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:checked="true"
-                                    android:text="Semua Waktu" />
-
-                                <com.google.android.material.chip.Chip
-                                    android:id="@+id/chipPeriodToday"
-                                    style="@style/Widget.KosSaku.Chip.Filter"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Hari Ini" />
-
-                                <com.google.android.material.chip.Chip
-                                    android:id="@+id/chipPeriodWeek"
-                                    style="@style/Widget.KosSaku.Chip.Filter"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Minggu Ini" />
-
-                                <com.google.android.material.chip.Chip
-                                    android:id="@+id/chipPeriodCycle"
-                                    style="@style/Widget.KosSaku.Chip.Filter"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Siklus / Bulan Ini" />
-                            </com.google.android.material.chip.ChipGroup>
-                        </HorizontalScrollView>
-
-                        <!-- Filter Kategori -->
-                        <HorizontalScrollView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:scrollbars="none"
-                            android:clipToPadding="false"
-                            android:paddingHorizontal="@dimen/ks_margin_screen"
-                            android:paddingBottom="8dp">
-
-                            <com.google.android.material.chip.ChipGroup
-                                android:id="@+id/chipGroupTxFilter"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                app:singleLine="true"
-                                app:singleSelection="true"
-                                app:selectionRequired="true"
-                                app:chipSpacingHorizontal="8dp">
-
-                                <com.google.android.material.chip.Chip
-                                    android:id="@+id/chipFilterAll"
-                                    style="@style/Widget.KosSaku.Chip.Filter"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:checked="true"
-                                    android:text="Semua" />
-
-                                <com.google.android.material.chip.Chip
-                                    android:id="@+id/chipFilterMakan"
-                                    style="@style/Widget.KosSaku.Chip.Filter"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Makan" />
-
-                                <com.google.android.material.chip.Chip
-                                    android:id="@+id/chipFilterJajan"
-                                    style="@style/Widget.KosSaku.Chip.Filter"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Jajan" />
-
-                                <com.google.android.material.chip.Chip
-                                    android:id="@+id/chipFilterTransport"
-                                    style="@style/Widget.KosSaku.Chip.Filter"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Transport" />
-
-                                <com.google.android.material.chip.Chip
-                                    android:id="@+id/chipFilterLaundry"
-                                    style="@style/Widget.KosSaku.Chip.Filter"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Laundry" />
-
-                                <com.google.android.material.chip.Chip
-                                    android:id="@+id/chipFilterPulsa"
-                                    style="@style/Widget.KosSaku.Chip.Filter"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Pulsa" />
-
-                                <com.google.android.material.chip.Chip
-                                    android:id="@+id/chipFilterTabungan"
-                                    style="@style/Widget.KosSaku.Chip.Filter"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Tabungan" />
-
-                                <com.google.android.material.chip.Chip
-                                    android:id="@+id/chipFilterIncome"
-                                    style="@style/Widget.KosSaku.Chip.Filter"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Pemasukan" />
-
-                                <com.google.android.material.chip.Chip
-                                    android:id="@+id/chipFilterLainnya"
-                                    style="@style/Widget.KosSaku.Chip.Filter"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Lainnya" />
-                            </com.google.android.material.chip.ChipGroup>
-                        </HorizontalScrollView>
+                                android:layout_marginStart="8dp"
+                                android:text="Reset"
+                                android:fontFamily="@font/nunito_semibold"
+                                android:textStyle="bold"
+                                android:textSize="12sp"
+                                android:textColor="@color/primary_dark"
+                                android:paddingHorizontal="6dp"
+                                android:paddingVertical="2dp"
+                                android:clickable="true"
+                                android:focusable="true" />
+                        </LinearLayout>
 
                         <!-- Ringkasan Rekap Periode & Filter Aktif -->
                         <LinearLayout

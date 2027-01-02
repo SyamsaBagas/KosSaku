@@ -11,8 +11,9 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Compact Landscape Header + Full-Width Search -->
+        <!-- Compact Landscape Header + Search + Single Filter Button -->
         <LinearLayout
+            android:id="@+id/layoutMenuFilterBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -76,6 +77,38 @@
                     android:padding="6dp"
                     android:visibility="gone"
                     android:contentDescription="Hapus pencarian" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnFilterPanel"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_menu_search_box"
+                android:paddingHorizontal="10dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/ivFilterIcon"
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:src="@drawable/ic_filter_funnel"
+                    app:tint="@color/on_surface"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:id="@+id/tvFilterPanelLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="Filter"
+                    android:fontFamily="@font/nunito_semibold"
+                    android:textStyle="bold"
+                    android:textSize="12sp"
+                    android:textColor="@color/on_surface" />
             </LinearLayout>
         </LinearLayout>
 
@@ -238,161 +271,6 @@
             android:layout_height="1dp"
             android:background="@color/ks_menu_divider" />
 
-        <!-- Filter Pills Row -->
-        <LinearLayout
-            android:id="@+id/layoutMenuFilterBar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:background="@color/surface"
-            android:paddingVertical="6dp"
-            android:paddingStart="@dimen/ks_margin_screen"
-            android:paddingEnd="12dp">
-
-            <HorizontalScrollView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-
-                    <LinearLayout
-                        android:id="@+id/btnFilterCategory"
-                        android:layout_width="wrap_content"
-                        android:layout_height="30dp"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:background="@drawable/bg_menu_filter_pill"
-                        android:paddingHorizontal="10dp"
-                        android:layout_marginEnd="8dp"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <TextView
-                            android:id="@+id/tvFilterCategory"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Kategori"
-                            android:fontFamily="@font/nunito_semibold"
-                            android:textSize="11.5sp"
-                            android:textColor="@color/on_surface" />
-
-                        <ImageView
-                            android:layout_width="13dp"
-                            android:layout_height="13dp"
-                            android:layout_marginStart="4dp"
-                            android:src="@drawable/ic_chevron_down"
-                            android:importantForAccessibility="no" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/btnFilterPrice"
-                        android:layout_width="wrap_content"
-                        android:layout_height="30dp"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:background="@drawable/bg_menu_filter_pill"
-                        android:paddingHorizontal="10dp"
-                        android:layout_marginEnd="8dp"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <TextView
-                            android:id="@+id/tvFilterPrice"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Rentang Harga"
-                            android:fontFamily="@font/nunito_semibold"
-                            android:textSize="11.5sp"
-                            android:textColor="@color/on_surface" />
-
-                        <ImageView
-                            android:layout_width="13dp"
-                            android:layout_height="13dp"
-                            android:layout_marginStart="4dp"
-                            android:src="@drawable/ic_chevron_down"
-                            android:importantForAccessibility="no" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/btnFilterType"
-                        android:layout_width="wrap_content"
-                        android:layout_height="30dp"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:background="@drawable/bg_menu_filter_pill"
-                        android:paddingHorizontal="10dp"
-                        android:layout_marginEnd="4dp"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <TextView
-                            android:id="@+id/tvFilterType"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Tipe Menu"
-                            android:fontFamily="@font/nunito_semibold"
-                            android:textSize="11.5sp"
-                            android:textColor="@color/on_surface" />
-
-                        <ImageView
-                            android:layout_width="13dp"
-                            android:layout_height="13dp"
-                            android:layout_marginStart="4dp"
-                            android:src="@drawable/ic_chevron_down"
-                            android:importantForAccessibility="no" />
-                    </LinearLayout>
-                </LinearLayout>
-            </HorizontalScrollView>
-
-            <View
-                android:layout_width="1dp"
-                android:layout_height="18dp"
-                android:layout_marginHorizontal="8dp"
-                android:background="@color/ks_menu_divider" />
-
-            <LinearLayout
-                android:id="@+id/btnFilterPanel"
-                android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingHorizontal="4dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
-                    android:id="@+id/ivFilterIcon"
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:src="@drawable/ic_filter_funnel"
-                    app:tint="@color/on_surface"
-                    android:importantForAccessibility="no" />
-
-                <TextView
-                    android:id="@+id/tvFilterPanelLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:text="Filter"
-                    android:fontFamily="@font/nunito_semibold"
-                    android:textSize="11.5sp"
-                    android:textColor="@color/on_surface" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/ks_menu_divider" />
-
         <!-- Scrollable Content -->
         <androidx.core.widget.NestedScrollView
             android:id="@+id/scrollMenuFeed"
@@ -411,6 +289,45 @@
                 android:paddingTop="8dp">
 
                 <LinearLayout
+                    android:id="@+id/layoutActiveMenuFilters"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_menu_filter_pill_active"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
+                    android:layout_marginBottom="8dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tvActiveMenuFilters"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Filter aktif"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textSize="11.5sp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:textColor="@color/ks_menu_tag_green" />
+
+                    <TextView
+                        android:id="@+id/btnQuickResetMenuFilters"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="Reset"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textStyle="bold"
+                        android:textSize="11.5sp"
+                        android:textColor="@color/primary_dark"
+                        android:paddingHorizontal="6dp"
+                        android:clickable="true"
+                        android:focusable="true" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
@@ -424,8 +341,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:layout_marginEnd="8dp">
+                        android:orientation="vertical">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -443,53 +359,37 @@
                             android:textStyle="bold"
                             android:textSize="15sp"
                             android:textColor="@color/on_surface" />
-
-                        <TextView
-                            android:id="@+id/tvMenuModeBadge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Mode hemat aktif · Menu Rp 5rb–8rb"
-                            android:fontFamily="@font/nunito_semibold"
-                            android:textStyle="bold"
-                            android:textSize="10.5sp"
-                            android:textColor="@color/on_surface"
-                            android:background="@drawable/bg_wondr_promo_lime_pill"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="2dp"
-                            android:visibility="gone"
-                            android:layout_marginTop="3dp" />
-
-                        <TextView
-                            android:id="@+id/btnMenuSetupBudget"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Atur uang saku dulu ›"
-                            android:fontFamily="@font/nunito_semibold"
-                            android:textStyle="bold"
-                            android:textSize="11sp"
-                            android:textColor="@color/white"
-                            android:background="@drawable/bg_round_button"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="3dp"
-                            android:layout_marginTop="3dp"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:visibility="gone" />
                     </LinearLayout>
 
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchAffordableOnly"
+                    <TextView
+                        android:id="@+id/tvMenuModeBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:checked="false"
-                        android:singleLine="true"
-                        android:text="Sesuai jatah"
+                        android:text="Mode hemat"
                         android:fontFamily="@font/nunito_semibold"
-                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:textSize="10.5sp"
                         android:textColor="@color/on_surface"
-                        app:switchPadding="6dp"
-                        app:thumbTint="@color/switch_thumb_selector"
-                        app:trackTint="@color/switch_track_selector" />
+                        android:background="@drawable/bg_wondr_promo_lime_pill"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="3dp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/btnMenuSetupBudget"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Atur saku ›"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textStyle="bold"
+                        android:textSize="11sp"
+                        android:textColor="@color/white"
+                        android:background="@drawable/bg_round_button"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -502,7 +402,7 @@
                     android:id="@+id/tvEmptyMenu"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Tidak ada menu yang sesuai filter saat ini.\nUbah pencarian atau matikan filter jatah harian."
+                    android:text="Tidak ada menu yang sesuai filter saat ini."
                     android:textAlignment="center"
                     android:textSize="13sp"
                     android:lineSpacingExtra="3dp"

@@ -32,6 +32,7 @@ import com.bumbuhabang.kossaku.data.model.MenuContentType
 import com.bumbuhabang.kossaku.data.model.MenuItem
 import com.bumbuhabang.kossaku.data.model.Transaction
 import com.bumbuhabang.kossaku.databinding.FragmentMenuBinding
+import com.bumbuhabang.kossaku.ui.KosSakuDialog
 import com.bumbuhabang.kossaku.ui.PageTransitionNavigator
 import com.bumbuhabang.kossaku.ui.UiDraftViewModel
 import com.bumbuhabang.kossaku.ui.UiMotion
@@ -45,7 +46,6 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.TextInputLayout
 import java.io.File
@@ -66,6 +66,7 @@ class MenuFragment : Fragment() {
     private var selectedTabMode: String = MenuDataProvider.TAB_SEMUA
     private var selectedPriceFilter: String = MenuDataProvider.PRICE_ALL
     private var selectedContentTypeFilter: String = MenuDataProvider.TYPE_ALL
+    private var affordableOnly: Boolean = false
     private var searchQuery: String = ""
     private var customMenuItems: List<MenuItem> = emptyList()
     private var customMenuEntities: List<CustomMenuItem> = emptyList()
@@ -134,38 +135,23 @@ class MenuFragment : Fragment() {
         selectedTabMode = uiDraftViewModel.menuTabMode
         selectedPriceFilter = uiDraftViewModel.menuPriceFilter
         selectedContentTypeFilter = uiDraftViewModel.menuContentTypeFilter
+        affordableOnly = uiDraftViewModel.menuAffordableOnly
         searchQuery = uiDraftViewModel.menuSearchQuery
-        binding.switchAffordableOnly.isChecked = uiDraftViewModel.menuAffordableOnly
 
         setupRecyclerView()
         setupTabs()
-        setupFilterPills()
+        setupFilterSheetTrigger()
         setupListeners()
         updateTabUI(animate = false)
-        updateFilterPillUI(animate = false)
+        updateFilterSummaryUI(animate = false)
 
         // Spring physics press bounce on interactive controls
         UiMotion.attachPressBounce(
             binding.btnAddCustomMenu,
             binding.btnMenuSetupBudget,
             binding.btnResetMenuFilter,
-            binding.btnFilterCategory,
-            binding.btnFilterPrice,
-            binding.btnFilterType,
-            binding.btnFilterPanel
-        )
-
-        // Stagger entrance for filter pills & spring entrance for FAB
-        UiMotion.animateStaggerViews(
-            listOf(
-                binding.btnFilterCategory,
-                binding.btnFilterPrice,
-                binding.btnFilterType,
-                binding.btnFilterPanel
-            ),
-            baseDelayMs = 40L,
-            stepDelayMs = 35L,
-            offsetDp = 8f
+            binding.btnFilterPanel,
+            binding.btnQuickResetMenuFilters
         )
         UiMotion.springEntranceFromBottom(binding.btnAddCustomMenu, offsetDp = 26f, delayMs = 90L)
 
@@ -182,9 +168,7 @@ class MenuFragment : Fragment() {
     private fun setupRecyclerView() {
         menuAdapter = MenuAdapter(
             onOpenMenuDetail = { menu, photoView -> showMenuDetailSheet(menu, photoView) },
-            onLogMenu = { menu -> logMenuExpense(menu) },
-            onEditCustomMenu = { menu -> openEditCustomMenu(menu) },
-            onDeleteCustomMenu = { menu, cardView -> confirmDeleteCustomMenu(menu, cardView) }
+            onLogMenu = { menu -> logMenuExpense(menu) }
         )
         val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         binding.rvMenuItems.apply {
@@ -233,148 +217,139 @@ class MenuFragment : Fragment() {
         }
     }
 
-    private fun setupFilterPills() {
-        binding.btnFilterCategory.setOnClickListener {
-            val categories = listOf("semua", "sarapan", "makan_siang", "makan_malam", "snack")
-            val labels = categories.map { MenuDataProvider.getCategoryLabel(it) }.toTypedArray()
-            val currentIdx = categories.indexOf(selectedCategory).coerceAtLeast(0)
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Pilih Kategori Menu")
-                .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
-                    selectedCategory = categories[which]
-                    uiDraftViewModel.menuSelectedCategory = selectedCategory
-                    updateFilterPillUI(animate = true)
-                    UiMotion.popIcon(binding.btnFilterCategory)
-                    applyFilter(triggerLayoutAnim = true)
-                    dialog.dismiss()
-                }
-                .setNegativeButton(R.string.batal, null)
-                .show()
-        }
-
-        binding.btnFilterPrice.setOnClickListener {
-            val options = listOf(
-                MenuDataProvider.PRICE_ALL to "Semua Harga",
-                MenuDataProvider.PRICE_UNDER_5K to "Maksimal Rp 5.000",
-                MenuDataProvider.PRICE_UNDER_10K to "Maksimal Rp 10.000",
-                MenuDataProvider.PRICE_UNDER_15K to "Maksimal Rp 15.000"
-            )
-            val labels = options.map { it.second }.toTypedArray()
-            val currentIdx = options.indexOfFirst { it.first == selectedPriceFilter }.coerceAtLeast(0)
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Rentang Harga")
-                .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
-                    selectedPriceFilter = options[which].first
-                    uiDraftViewModel.menuPriceFilter = selectedPriceFilter
-                    updateFilterPillUI(animate = true)
-                    UiMotion.popIcon(binding.btnFilterPrice)
-                    applyFilter(triggerLayoutAnim = true)
-                    dialog.dismiss()
-                }
-                .setNegativeButton(R.string.batal, null)
-                .show()
-        }
-
-        binding.btnFilterType.setOnClickListener {
-            val options = listOf(
-                MenuDataProvider.TYPE_ALL to "Semua Tipe",
-                MenuDataProvider.TYPE_RESEP to "Ada Resep Masak",
-                MenuDataProvider.TYPE_REKOMENDASI to "Rekomendasi Beli"
-            )
-            val labels = options.map { it.second }.toTypedArray()
-            val currentIdx = options.indexOfFirst { it.first == selectedContentTypeFilter }.coerceAtLeast(0)
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Tipe Menu")
-                .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
-                    selectedContentTypeFilter = options[which].first
-                    uiDraftViewModel.menuContentTypeFilter = selectedContentTypeFilter
-                    updateFilterPillUI(animate = true)
-                    UiMotion.popIcon(binding.btnFilterType)
-                    applyFilter(triggerLayoutAnim = true)
-                    dialog.dismiss()
-                }
-                .setNegativeButton(R.string.batal, null)
-                .show()
-        }
-
+    private fun setupFilterSheetTrigger() {
         binding.btnFilterPanel.setOnClickListener {
-            showQuickFilterDialog()
+            showMenuFilterBottomSheet()
+        }
+        binding.btnQuickResetMenuFilters.setOnClickListener {
+            resetAllFilters()
         }
     }
 
-    private fun showQuickFilterDialog() {
-        val hasBudget = viewModel.latestBudget.value != null
-        val activeSummary = buildString {
-            append("Kategori: ${MenuDataProvider.getCategoryLabel(selectedCategory)}\n")
-            append("Harga: ${if (selectedPriceFilter == MenuDataProvider.PRICE_ALL) "Semua" else MenuDataProvider.getPriceFilterLabel(selectedPriceFilter)}\n")
-            append("Tipe: ${if (selectedContentTypeFilter == MenuDataProvider.TYPE_ALL) "Semua" else MenuDataProvider.getContentTypeFilterLabel(selectedContentTypeFilter)}\n")
-            if (hasBudget) {
-                append("Sesuai jatah hari ini: ${if (binding.switchAffordableOnly.isChecked) "Aktif" else "Nonaktif"}")
+    private fun showMenuFilterBottomSheet() {
+        val sheet = BottomSheetDialog(requireContext(), R.style.ThemeOverlay_KosSaku_BottomSheetDialog)
+        val view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_filter_menu, null)
+        sheet.setContentView(view)
+        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        sheet.behavior.skipCollapsed = true
+
+        val chipGroupCat = view.findViewById<ChipGroup>(R.id.chipGroupFilterMenuCat)
+        val chipGroupPrice = view.findViewById<ChipGroup>(R.id.chipGroupFilterMenuPrice)
+        val chipGroupType = view.findViewById<ChipGroup>(R.id.chipGroupFilterMenuType)
+        val switchAffordable = view.findViewById<SwitchMaterial>(R.id.switchFilterMenuAffordable)
+        val btnClose = view.findViewById<ImageButton>(R.id.btnCloseMenuFilter)
+        val btnReset = view.findViewById<MaterialButton>(R.id.btnResetMenuFilterSheet)
+        val btnApply = view.findViewById<MaterialButton>(R.id.btnApplyMenuFilterSheet)
+
+        UiMotion.attachPressBounce(btnReset, btnApply, pressedScale = 0.95f)
+
+        chipGroupCat.check(
+            when (selectedCategory) {
+                "sarapan" -> R.id.chipMenuFilterCatSarapan
+                "makan_siang" -> R.id.chipMenuFilterCatSiang
+                "makan_malam" -> R.id.chipMenuFilterCatMalam
+                "snack" -> R.id.chipMenuFilterCatSnack
+                else -> R.id.chipMenuFilterCatAll
             }
-        }
-        val builder = MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Filter Menu")
-            .setMessage(activeSummary)
-            .setPositiveButton("Tutup", null)
-            .setNeutralButton("Reset Semua") { _, _ ->
+        )
+        chipGroupPrice.check(
+            when (selectedPriceFilter) {
+                MenuDataProvider.PRICE_UNDER_5K -> R.id.chipMenuFilterPrice5k
+                MenuDataProvider.PRICE_UNDER_10K -> R.id.chipMenuFilterPrice10k
+                MenuDataProvider.PRICE_UNDER_15K -> R.id.chipMenuFilterPrice15k
+                else -> R.id.chipMenuFilterPriceAll
+            }
+        )
+        chipGroupType.check(
+            when (selectedContentTypeFilter) {
+                MenuDataProvider.TYPE_RESEP -> R.id.chipMenuFilterTypeResep
+                MenuDataProvider.TYPE_REKOMENDASI -> R.id.chipMenuFilterTypeRekomendasi
+                else -> R.id.chipMenuFilterTypeAll
+            }
+        )
+
+        val hasBudget = viewModel.latestBudget.value != null
+        switchAffordable.visibility = if (hasBudget) View.VISIBLE else View.GONE
+        switchAffordable.isChecked = affordableOnly
+
+        btnClose.setOnClickListener { UiMotion.dismissDialogWithExit(sheet, view) }
+        btnReset.setOnClickListener {
+            UiMotion.dismissDialogWithExit(sheet, view) {
                 resetAllFilters()
             }
-        if (hasBudget) {
-            val toggleText = if (binding.switchAffordableOnly.isChecked) {
-                "Matikan Sesuai Jatah"
-            } else {
-                "Aktifkan Sesuai Jatah"
-            }
-            builder.setNegativeButton(toggleText) { _, _ ->
-                binding.switchAffordableOnly.isChecked = !binding.switchAffordableOnly.isChecked
-            }
         }
-        builder.show()
+        btnApply.setOnClickListener {
+            selectedCategory = when (chipGroupCat.checkedChipId) {
+                R.id.chipMenuFilterCatSarapan -> "sarapan"
+                R.id.chipMenuFilterCatSiang -> "makan_siang"
+                R.id.chipMenuFilterCatMalam -> "makan_malam"
+                R.id.chipMenuFilterCatSnack -> "snack"
+                else -> "semua"
+            }
+            selectedPriceFilter = when (chipGroupPrice.checkedChipId) {
+                R.id.chipMenuFilterPrice5k -> MenuDataProvider.PRICE_UNDER_5K
+                R.id.chipMenuFilterPrice10k -> MenuDataProvider.PRICE_UNDER_10K
+                R.id.chipMenuFilterPrice15k -> MenuDataProvider.PRICE_UNDER_15K
+                else -> MenuDataProvider.PRICE_ALL
+            }
+            selectedContentTypeFilter = when (chipGroupType.checkedChipId) {
+                R.id.chipMenuFilterTypeResep -> MenuDataProvider.TYPE_RESEP
+                R.id.chipMenuFilterTypeRekomendasi -> MenuDataProvider.TYPE_REKOMENDASI
+                else -> MenuDataProvider.TYPE_ALL
+            }
+            affordableOnly = hasBudget && switchAffordable.isChecked
+
+            uiDraftViewModel.menuSelectedCategory = selectedCategory
+            uiDraftViewModel.menuPriceFilter = selectedPriceFilter
+            uiDraftViewModel.menuContentTypeFilter = selectedContentTypeFilter
+            uiDraftViewModel.menuAffordableOnly = affordableOnly
+
+            updateFilterSummaryUI(animate = true)
+            applyFilter(triggerLayoutAnim = true)
+            UiMotion.dismissDialogWithExit(sheet, view)
+        }
+
+        activeDialog = sheet
+        sheet.setOnDismissListener {
+            if (activeDialog === sheet) activeDialog = null
+        }
+        sheet.show()
     }
 
-    private fun updateFilterPillUI(animate: Boolean) {
+    private fun updateFilterSummaryUI(animate: Boolean) {
         if (animate) {
-            UiMotion.beginMorphTransition(binding.layoutMenuFilterBar, durationMs = 200L)
+            UiMotion.beginMorphTransition(binding.layoutMenuFeedRoot, durationMs = 200L)
         }
         val ctx = requireContext()
-        val normalText = ContextCompat.getColor(ctx, R.color.on_surface)
-        val activeText = ContextCompat.getColor(ctx, R.color.ks_menu_tag_green)
-
-        val isCatActive = selectedCategory != "semua"
-        binding.tvFilterCategory.text = if (isCatActive) {
-            MenuDataProvider.getCategoryLabel(selectedCategory)
-        } else {
-            "Kategori"
+        val activeParts = mutableListOf<String>()
+        if (selectedCategory != "semua") {
+            activeParts.add(MenuDataProvider.getCategoryLabel(selectedCategory))
         }
-        binding.tvFilterCategory.setTextColor(if (isCatActive) activeText else normalText)
-        binding.btnFilterCategory.setBackgroundResource(
-            if (isCatActive) R.drawable.bg_menu_filter_pill_active else R.drawable.bg_menu_filter_pill
-        )
+        if (selectedPriceFilter != MenuDataProvider.PRICE_ALL) {
+            activeParts.add(MenuDataProvider.getPriceFilterLabel(selectedPriceFilter))
+        }
+        if (selectedContentTypeFilter != MenuDataProvider.TYPE_ALL) {
+            activeParts.add(MenuDataProvider.getContentTypeFilterLabel(selectedContentTypeFilter))
+        }
+        if (affordableOnly && viewModel.latestBudget.value != null) {
+            activeParts.add("Sesuai jatah")
+        }
 
-        val isPriceActive = selectedPriceFilter != MenuDataProvider.PRICE_ALL
-        binding.tvFilterPrice.text = MenuDataProvider.getPriceFilterLabel(selectedPriceFilter)
-        binding.tvFilterPrice.setTextColor(if (isPriceActive) activeText else normalText)
-        binding.btnFilterPrice.setBackgroundResource(
-            if (isPriceActive) R.drawable.bg_menu_filter_pill_active else R.drawable.bg_menu_filter_pill
-        )
-
-        val isTypeActive = selectedContentTypeFilter != MenuDataProvider.TYPE_ALL
-        binding.tvFilterType.text = MenuDataProvider.getContentTypeFilterLabel(selectedContentTypeFilter)
-        binding.tvFilterType.setTextColor(if (isTypeActive) activeText else normalText)
-        binding.btnFilterType.setBackgroundResource(
-            if (isTypeActive) R.drawable.bg_menu_filter_pill_active else R.drawable.bg_menu_filter_pill
-        )
-
-        val activeCount = listOf(
-            isCatActive,
-            isPriceActive,
-            isTypeActive,
-            binding.switchAffordableOnly.isChecked
-        ).count { it }
+        val activeCount = activeParts.size
         binding.tvFilterPanelLabel.text = if (activeCount > 0) "Filter ($activeCount)" else "Filter"
-        val filterTint = if (activeCount > 0) activeText else normalText
-        binding.tvFilterPanelLabel.setTextColor(filterTint)
-        binding.ivFilterIcon.setColorFilter(filterTint)
+        val tintColor = ContextCompat.getColor(
+            ctx,
+            if (activeCount > 0) R.color.ks_menu_tag_green else R.color.on_surface
+        )
+        binding.tvFilterPanelLabel.setTextColor(tintColor)
+        binding.ivFilterIcon.setColorFilter(tintColor)
+
+        if (activeCount > 0) {
+            binding.layoutActiveMenuFilters.visibility = View.VISIBLE
+            binding.tvActiveMenuFilters.text = "Filter: ${activeParts.joinToString(" · ")}"
+        } else {
+            binding.layoutActiveMenuFilters.visibility = View.GONE
+        }
     }
 
     private fun setupListeners() {
@@ -389,12 +364,6 @@ class MenuFragment : Fragment() {
                 }
             }
         )
-
-        binding.switchAffordableOnly.setOnCheckedChangeListener { _, isChecked ->
-            uiDraftViewModel.menuAffordableOnly = isChecked
-            updateFilterPillUI(animate = true)
-            applyFilter(triggerLayoutAnim = true)
-        }
 
         binding.etSearchMenu.setText(searchQuery)
         binding.btnClearMenuSearch.visibility = if (searchQuery.isNotBlank()) View.VISIBLE else View.GONE
@@ -432,14 +401,15 @@ class MenuFragment : Fragment() {
         selectedPriceFilter = MenuDataProvider.PRICE_ALL
         selectedContentTypeFilter = MenuDataProvider.TYPE_ALL
         selectedTabMode = MenuDataProvider.TAB_SEMUA
+        affordableOnly = false
         uiDraftViewModel.menuSelectedCategory = selectedCategory
         uiDraftViewModel.menuPriceFilter = selectedPriceFilter
         uiDraftViewModel.menuContentTypeFilter = selectedContentTypeFilter
         uiDraftViewModel.menuTabMode = selectedTabMode
+        uiDraftViewModel.menuAffordableOnly = false
         binding.etSearchMenu.setText("")
-        binding.switchAffordableOnly.isChecked = false
         updateTabUI(animate = true)
-        updateFilterPillUI(animate = true)
+        updateFilterSummaryUI(animate = true)
         applyFilter(triggerLayoutAnim = true)
     }
 
@@ -1044,10 +1014,16 @@ class MenuFragment : Fragment() {
 
     private fun confirmDeleteCustomMenu(menu: MenuItem, sourceCardView: View? = null) {
         val id = menu.customId ?: return
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Hapus Menu Custom")
-            .setMessage("Hapus \"${menu.name}\" dari daftar menu?")
-            .setPositiveButton(R.string.hapus) { _, _ ->
+        KosSakuDialog.showConfirm(
+            context = requireContext(),
+            title = "Hapus Menu Custom?",
+            message = "Menu ini akan dihapus permanen dari daftar menu buatanmu.",
+            iconRes = R.drawable.ic_delete,
+            tone = KosSakuDialog.Tone.DANGER,
+            highlightLabel = "Menu Hemat",
+            highlightValue = "${menu.name} • ${CurrencyFormatter.format(menu.price)}",
+            positiveText = getString(R.string.hapus),
+            onPositive = {
                 // Play crisp item exit animation before removing from Room
                 UiMotion.animateItemExit(sourceCardView) {
                     viewModel.deleteCustomMenu(id)
@@ -1055,13 +1031,12 @@ class MenuFragment : Fragment() {
                         Toast.makeText(requireContext(), "Menu dihapus", Toast.LENGTH_SHORT).show()
                     }
                 }
-            }
-            .setNegativeButton(R.string.batal, null)
-            .show()
+            },
+            negativeText = getString(R.string.batal)
+        )
     }
 
     private fun applyFilter(triggerLayoutAnim: Boolean = false) {
-        val affordableOnly = binding.switchAffordableOnly.isChecked
         val hasBudget = viewModel.latestBudget.value != null
         menuAdapter.updateAllowanceContext(currentBudget, hasBudget)
         val menus = MenuDataProvider.filterMenus(

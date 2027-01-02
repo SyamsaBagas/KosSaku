@@ -46,7 +46,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.DateValidatorPointBackward
 import com.google.android.material.datepicker.MaterialDatePicker
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.bumbuhabang.kossaku.ui.KosSakuDialog
 import java.io.File
 import java.util.Calendar
 import java.util.TimeZone
@@ -206,6 +206,8 @@ class RiwayatFragment : Fragment() {
         UiMotion.attachPressBounce(
             binding.btnEmptyInsightAction,
             binding.btnEmptyHistoryAction,
+            binding.btnFilterHistory,
+            binding.btnQuickResetHistoryFilters,
             binding.fabAddExpense
         )
     }
@@ -269,38 +271,6 @@ class RiwayatFragment : Fragment() {
 
     private fun setupTransactionFilters() {
         binding.etSearchTransactions.setText(txSearchQuery)
-        val initialPeriodChipId = when (selectedTxPeriod) {
-            "today" -> R.id.chipPeriodToday
-            "week" -> R.id.chipPeriodWeek
-            "cycle" -> R.id.chipPeriodCycle
-            else -> R.id.chipPeriodAll
-        }
-        binding.chipGroupTxPeriod.check(initialPeriodChipId)
-
-        val initialChipId = when (selectedTxFilter) {
-            "makan" -> R.id.chipFilterMakan
-            "jajan" -> R.id.chipFilterJajan
-            "transport" -> R.id.chipFilterTransport
-            "laundry" -> R.id.chipFilterLaundry
-            "pulsa" -> R.id.chipFilterPulsa
-            "tabungan" -> R.id.chipFilterTabungan
-            "income" -> R.id.chipFilterIncome
-            "lainnya" -> R.id.chipFilterLainnya
-            else -> R.id.chipFilterAll
-        }
-        binding.chipGroupTxFilter.check(initialChipId)
-
-        binding.chipGroupTxPeriod.setOnCheckedStateChangeListener { _, checkedIds ->
-            selectedTxPeriod = when (checkedIds.firstOrNull()) {
-                R.id.chipPeriodToday -> "today"
-                R.id.chipPeriodWeek -> "week"
-                R.id.chipPeriodCycle -> "cycle"
-                else -> "all"
-            }
-            uiDraftViewModel.txPeriodFilter = selectedTxPeriod
-            renderFilteredTransactions()
-        }
-
         binding.etSearchTransactions.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -311,8 +281,78 @@ class RiwayatFragment : Fragment() {
             }
         })
 
-        binding.chipGroupTxFilter.setOnCheckedStateChangeListener { _, checkedIds ->
-            selectedTxFilter = when (checkedIds.firstOrNull()) {
+        binding.btnFilterHistory.setOnClickListener {
+            showHistoryFilterBottomSheet()
+        }
+
+        binding.btnQuickResetHistoryFilters.setOnClickListener {
+            resetHistoryFilters()
+        }
+
+        updateHistoryFilterSummaryUI(animate = false)
+    }
+
+    private fun resetHistoryFilters() {
+        selectedTxPeriod = "all"
+        selectedTxFilter = "all"
+        uiDraftViewModel.txPeriodFilter = selectedTxPeriod
+        uiDraftViewModel.txFilter = selectedTxFilter
+        binding.etSearchTransactions.setText("")
+        updateHistoryFilterSummaryUI(animate = true)
+        renderFilteredTransactions(triggerLayoutAnim = true)
+    }
+
+    private fun showHistoryFilterBottomSheet() {
+        val sheet = BottomSheetDialog(requireContext(), R.style.ThemeOverlay_KosSaku_BottomSheetDialog)
+        val view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_filter_riwayat, null)
+        sheet.setContentView(view)
+        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        sheet.behavior.skipCollapsed = true
+
+        val chipGroupPeriod = view.findViewById<com.google.android.material.chip.ChipGroup>(R.id.chipGroupTxPeriodSheet)
+        val chipGroupCat = view.findViewById<com.google.android.material.chip.ChipGroup>(R.id.chipGroupTxFilterSheet)
+        val btnClose = view.findViewById<android.widget.ImageButton>(R.id.btnCloseHistoryFilter)
+        val btnReset = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnResetHistoryFilterSheet)
+        val btnApply = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnApplyHistoryFilterSheet)
+
+        UiMotion.attachPressBounce(btnReset, btnApply, pressedScale = 0.95f)
+
+        chipGroupPeriod.check(
+            when (selectedTxPeriod) {
+                "today" -> R.id.chipPeriodToday
+                "week" -> R.id.chipPeriodWeek
+                "cycle" -> R.id.chipPeriodCycle
+                else -> R.id.chipPeriodAll
+            }
+        )
+        chipGroupCat.check(
+            when (selectedTxFilter) {
+                "makan" -> R.id.chipFilterMakan
+                "jajan" -> R.id.chipFilterJajan
+                "transport" -> R.id.chipFilterTransport
+                "laundry" -> R.id.chipFilterLaundry
+                "pulsa" -> R.id.chipFilterPulsa
+                "tabungan" -> R.id.chipFilterTabungan
+                "income" -> R.id.chipFilterIncome
+                "lainnya" -> R.id.chipFilterLainnya
+                else -> R.id.chipFilterAll
+            }
+        )
+
+        btnClose.setOnClickListener { UiMotion.dismissDialogWithExit(sheet, view) }
+        btnReset.setOnClickListener {
+            UiMotion.dismissDialogWithExit(sheet, view) {
+                resetHistoryFilters()
+            }
+        }
+        btnApply.setOnClickListener {
+            selectedTxPeriod = when (chipGroupPeriod.checkedChipId) {
+                R.id.chipPeriodToday -> "today"
+                R.id.chipPeriodWeek -> "week"
+                R.id.chipPeriodCycle -> "cycle"
+                else -> "all"
+            }
+            selectedTxFilter = when (chipGroupCat.checkedChipId) {
                 R.id.chipFilterMakan -> "makan"
                 R.id.chipFilterJajan -> "jajan"
                 R.id.chipFilterTransport -> "transport"
@@ -323,17 +363,60 @@ class RiwayatFragment : Fragment() {
                 R.id.chipFilterLainnya -> "lainnya"
                 else -> "all"
             }
+            uiDraftViewModel.txPeriodFilter = selectedTxPeriod
             uiDraftViewModel.txFilter = selectedTxFilter
-            renderFilteredTransactions()
+            updateHistoryFilterSummaryUI(animate = true)
+            renderFilteredTransactions(triggerLayoutAnim = true)
+            UiMotion.dismissDialogWithExit(sheet, view)
         }
 
-        binding.tvToggleShowAll.paintFlags =
-            binding.tvToggleShowAll.paintFlags or Paint.UNDERLINE_TEXT_FLAG
+        activeDialog = sheet
+        sheet.setOnDismissListener {
+            if (activeDialog === sheet) activeDialog = null
+        }
+        sheet.show()
+    }
 
-        binding.tvToggleShowAll.setOnClickListener {
-            showAllTransactions = !showAllTransactions
-            uiDraftViewModel.showAllTransactions = showAllTransactions
-            renderFilteredTransactions()
+    private fun updateHistoryFilterSummaryUI(animate: Boolean) {
+        if (animate) {
+            UiMotion.beginMorphTransition(binding.layoutTransactionControls, durationMs = 200L)
+        }
+        val ctx = requireContext()
+        val activeParts = mutableListOf<String>()
+        if (selectedTxPeriod != "all") {
+            val pLabel = when (selectedTxPeriod) {
+                "today" -> "Hari Ini"
+                "week" -> "Minggu Ini"
+                "cycle" -> "Siklus Ini"
+                else -> ""
+            }
+            if (pLabel.isNotBlank()) activeParts.add(pLabel)
+        }
+        if (selectedTxFilter != "all") {
+            val cLabel = when (selectedTxFilter) {
+                "income" -> "Pemasukan"
+                else -> TransactionAdapter.getCategoryLabel(selectedTxFilter)
+            }
+            activeParts.add(cLabel)
+        }
+
+        val count = activeParts.size
+        binding.tvHistoryFilterLabel.text = if (count > 0) "Filter ($count)" else "Filter"
+        val tintColor = ContextCompat.getColor(
+            ctx,
+            if (count > 0) R.color.ks_menu_tag_green else R.color.on_surface
+        )
+        binding.tvHistoryFilterLabel.setTextColor(tintColor)
+        binding.ivHistoryFilterIcon.setColorFilter(tintColor)
+        binding.btnFilterHistory.setBackgroundResource(
+            if (count > 0) R.drawable.bg_menu_filter_pill_active else R.drawable.bg_menu_filter_pill
+        )
+
+        if (count > 0) {
+            binding.layoutActiveHistoryFilters.visibility = View.VISIBLE
+            binding.tvActiveHistoryFilters.text = "Filter: ${activeParts.joinToString(" · ")}"
+        } else {
+            binding.layoutActiveHistoryFilters.visibility = View.GONE
         }
     }
 
@@ -385,9 +468,7 @@ class RiwayatFragment : Fragment() {
             if (allTransactionsCache.isEmpty()) {
                 showAddTransactionDialog(null)
             } else {
-                binding.etSearchTransactions.setText("")
-                binding.chipGroupTxPeriod.check(R.id.chipPeriodAll)
-                binding.chipGroupTxFilter.check(R.id.chipFilterAll)
+                resetHistoryFilters()
             }
         }
     }
@@ -421,9 +502,10 @@ class RiwayatFragment : Fragment() {
         }
     }
 
-    private fun renderFilteredTransactions() {
+    private fun renderFilteredTransactions(triggerLayoutAnim: Boolean = false) {
         val hasAny = allTransactionsCache.isNotEmpty()
         binding.layoutTransactionControls.visibility = if (hasAny) View.VISIBLE else View.GONE
+        binding.btnFilterHistory.visibility = if (hasAny) View.VISIBLE else View.GONE
 
         val todayStart = DateUtils.getStartOfDay()
         val weekStart = DateUtils.getStartOfWeek()
@@ -464,26 +546,11 @@ class RiwayatFragment : Fragment() {
             else -> "Keluar ${CurrencyFormatter.format(totalExpenseFiltered)}"
         }
 
-        val visibleLimit = 10
-        val displayList = if (showAllTransactions || filtered.size <= visibleLimit) {
-            filtered
-        } else {
-            filtered.take(visibleLimit)
+        transactionAdapter.submitTransactions(filtered)
+        if (triggerLayoutAnim && filtered.isNotEmpty()) {
+            UiMotion.runLayoutAnimation(binding.rvRecentTransactions, R.anim.layout_anim_menu_stagger)
         }
-
-        if (filtered.size > visibleLimit) {
-            binding.tvToggleShowAll.visibility = View.VISIBLE
-            binding.tvToggleShowAll.text = if (showAllTransactions) {
-                "Ringkas"
-            } else {
-                "Lihat semua (${filtered.size})"
-            }
-        } else {
-            binding.tvToggleShowAll.visibility = View.GONE
-        }
-
-        transactionAdapter.submitTransactions(displayList)
-        val isEmpty = displayList.isEmpty()
+        val isEmpty = filtered.isEmpty()
         binding.rvRecentTransactions.visibility = if (isEmpty) View.GONE else View.VISIBLE
         binding.tvEmptyState.visibility = if (isEmpty) View.VISIBLE else View.GONE
         binding.btnEmptyHistoryAction.visibility = if (isEmpty) View.VISIBLE else View.GONE
@@ -627,16 +694,22 @@ class RiwayatFragment : Fragment() {
 
     private fun confirmDeleteTransaction(transaction: Transaction, onDeleted: (() -> Unit)? = null) {
         val typeLabel = if (transaction.isExpense) "Pengeluaran" else "Pemasukan"
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Hapus $typeLabel")
-            .setMessage("Hapus catatan \"${transaction.description}\" sebesar ${CurrencyFormatter.format(transaction.amount)}?")
-            .setPositiveButton(R.string.hapus) { _, _ ->
+        KosSakuDialog.showConfirm(
+            context = requireContext(),
+            title = "Hapus $typeLabel?",
+            message = "Catatan transaksi ini akan dihapus permanen dan saldo saku akan disesuaikan otomatis.",
+            iconRes = R.drawable.ic_delete,
+            tone = KosSakuDialog.Tone.DANGER,
+            highlightLabel = transaction.description,
+            highlightValue = CurrencyFormatter.format(transaction.amount),
+            positiveText = getString(R.string.hapus),
+            onPositive = {
                 viewModel.deleteTransaction(transaction)
                 onDeleted?.invoke()
                 Toast.makeText(requireContext(), "$typeLabel dihapus", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton(R.string.batal, null)
-            .show()
+            },
+            negativeText = getString(R.string.batal)
+        )
     }
 
     private fun launchCameraCapture() {
@@ -660,41 +733,62 @@ class RiwayatFragment : Fragment() {
 
     private fun showExportReportDialog() {
         val ctx = requireContext()
-        val options = arrayOf("Bagikan Ringkasan (Teks)", "Export File CSV (Excel / Sheets)")
-        MaterialAlertDialogBuilder(ctx)
-            .setTitle("Bagikan Laporan Siklus")
-            .setItems(options) { _, which ->
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val budget = viewModel.latestBudget.value
-                    val cycleTx = withContext(Dispatchers.IO) {
-                        viewModel.getCycleTransactionsSync(budget)
+        KosSakuDialog.showPicker(
+            context = ctx,
+            title = "Bagikan Laporan Siklus",
+            subtitle = "Pilih format laporan keuangan siklus berjalan",
+            headerIconRes = R.drawable.ic_share,
+            options = listOf(
+                KosSakuDialog.PickerOption(
+                    title = "Bagikan Ringkasan (Teks)",
+                    subtitle = "Cocok dikirim langsung ke WhatsApp atau catatan",
+                    iconRes = R.drawable.ic_share,
+                    tone = KosSakuDialog.Tone.PRIMARY,
+                    onClick = {
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            val budget = viewModel.latestBudget.value
+                            val cycleTx = withContext(Dispatchers.IO) {
+                                viewModel.getCycleTransactionsSync(budget)
+                            }
+                            if (!isAdded) return@launch
+                            val text = ReportExporter.buildTextSummary(
+                                budget = budget,
+                                sisaUang = viewModel.sisaUang.value ?: 0.0,
+                                jatahHarian = viewModel.jatahHarian.value ?: 0.0,
+                                spentCycle = viewModel.spentMonth.value ?: 0.0,
+                                incomeCycle = viewModel.incomeCycle.value ?: 0.0,
+                                breakdown = viewModel.categoryBreakdown.value.orEmpty(),
+                                transactions = cycleTx
+                            )
+                            ReportExporter.shareTextReport(requireContext(), text)
+                        }
                     }
-                    if (!isAdded) return@launch
-                    if (which == 0) {
-                        val text = ReportExporter.buildTextSummary(
-                            budget = budget,
-                            sisaUang = viewModel.sisaUang.value ?: 0.0,
-                            jatahHarian = viewModel.jatahHarian.value ?: 0.0,
-                            spentCycle = viewModel.spentMonth.value ?: 0.0,
-                            incomeCycle = viewModel.incomeCycle.value ?: 0.0,
-                            breakdown = viewModel.categoryBreakdown.value.orEmpty(),
-                            transactions = cycleTx
-                        )
-                        ReportExporter.shareTextReport(requireContext(), text)
-                    } else {
-                        if (cycleTx.isEmpty()) {
-                            Toast.makeText(requireContext(), "Belum ada transaksi untuk diexport", Toast.LENGTH_SHORT).show()
-                        } else {
-                            val ok = ReportExporter.exportAndShareCsv(requireContext(), cycleTx)
-                            if (!ok) {
-                                Toast.makeText(requireContext(), "Gagal membuat file CSV", Toast.LENGTH_SHORT).show()
+                ),
+                KosSakuDialog.PickerOption(
+                    title = "Export File CSV",
+                    subtitle = "Buka rapi di Microsoft Excel atau Google Sheets",
+                    iconRes = R.drawable.ic_receipt,
+                    tone = KosSakuDialog.Tone.INFO,
+                    onClick = {
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            val budget = viewModel.latestBudget.value
+                            val cycleTx = withContext(Dispatchers.IO) {
+                                viewModel.getCycleTransactionsSync(budget)
+                            }
+                            if (!isAdded) return@launch
+                            if (cycleTx.isEmpty()) {
+                                Toast.makeText(requireContext(), "Belum ada transaksi untuk diexport", Toast.LENGTH_SHORT).show()
+                            } else {
+                                val ok = ReportExporter.exportAndShareCsv(requireContext(), cycleTx)
+                                if (!ok) {
+                                    Toast.makeText(requireContext(), "Gagal membuat file CSV", Toast.LENGTH_SHORT).show()
+                                }
                             }
                         }
                     }
-                }
-            }
-            .setNegativeButton(R.string.batal, null)
-            .show()
+                )
+            )
+        )
     }
 
     private fun configureBottomSheet(sheet: BottomSheetDialog) {
@@ -753,7 +847,7 @@ class RiwayatFragment : Fragment() {
 
     private fun showTransactionDetailSheet(transaction: Transaction) {
         val detailBinding = DialogTransactionDetailBinding.inflate(layoutInflater)
-        val sheet = BottomSheetDialog(requireContext())
+        val sheet = BottomSheetDialog(requireContext(), R.style.ThemeOverlay_KosSaku_BottomSheetDialog)
         sheet.setContentView(detailBinding.root)
         configureBottomSheet(sheet)
 
@@ -1152,13 +1246,26 @@ class RiwayatFragment : Fragment() {
         sheetBinding.btnTakePhoto.setOnClickListener { launchCameraCapture() }
         sheetBinding.btnPickGallery.setOnClickListener { launchGalleryPicker() }
         sheetBinding.btnChangePhoto.setOnClickListener {
-            val options = arrayOf("Ambil dari Kamera", "Pilih dari Galeri")
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Ganti Foto Detail")
-                .setItems(options) { _, which ->
-                    if (which == 0) launchCameraCapture() else launchGalleryPicker()
-                }
-                .show()
+            KosSakuDialog.showPicker(
+                context = requireContext(),
+                title = "Ganti Foto Bukti",
+                subtitle = "Pilih sumber foto transaksi",
+                headerIconRes = R.drawable.ic_camera,
+                options = listOf(
+                    KosSakuDialog.PickerOption(
+                        title = "Ambil dari Kamera",
+                        subtitle = "Foto struk atau barang langsung",
+                        iconRes = R.drawable.ic_camera,
+                        onClick = { launchCameraCapture() }
+                    ),
+                    KosSakuDialog.PickerOption(
+                        title = "Pilih dari Galeri",
+                        subtitle = "Ambil foto yang sudah tersimpan",
+                        iconRes = R.drawable.ic_image,
+                        onClick = { launchGalleryPicker() }
+                    )
+                )
+            )
         }
         sheetBinding.btnRemovePhoto.setOnClickListener {
             if (attachedImagePath != originalImagePath) {

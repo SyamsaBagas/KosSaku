@@ -47,6 +47,7 @@ import com.bumbuhabang.kossaku.ui.PageTransitionNavigator
 import com.bumbuhabang.kossaku.ui.UiDraftViewModel
 import com.bumbuhabang.kossaku.ui.UiMotion
 import com.bumbuhabang.kossaku.ui.auth.AuthActivity
+import com.bumbuhabang.kossaku.ui.KosSakuDialog
 import com.bumbuhabang.kossaku.ui.brankas.BrankasEmergencyDialog
 import com.bumbuhabang.kossaku.ui.transaction.TransactionAdapter
 import com.bumbuhabang.kossaku.util.AppPreferences
@@ -62,7 +63,6 @@ import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.DateValidatorPointBackward
 import com.google.android.material.datepicker.DateValidatorPointForward
 import com.google.android.material.datepicker.MaterialDatePicker
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import java.util.Calendar
 import java.util.TimeZone
@@ -84,7 +84,7 @@ class DashboardFragment : Fragment() {
 
     private var allTransactionsCache: List<Transaction> = emptyList()
     private var isBalanceMasked: Boolean = false
-    private var leftoverDialog: androidx.appcompat.app.AlertDialog? = null
+    private var leftoverDialog: android.app.Dialog? = null
     private var activeDialog: android.app.Dialog? = null
     private var captureActiveDialogDraft: (() -> Unit)? = null
     private var isDismissingForConfigChange: Boolean = false
@@ -377,16 +377,22 @@ class DashboardFragment : Fragment() {
 
     private fun confirmDeleteTransaction(transaction: Transaction, onDeleted: (() -> Unit)? = null) {
         val typeLabel = if (transaction.isExpense) "Pengeluaran" else "Pemasukan"
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Hapus $typeLabel")
-            .setMessage("Hapus catatan \"${transaction.description}\" sebesar ${CurrencyFormatter.format(transaction.amount)}?")
-            .setPositiveButton(R.string.hapus) { _, _ ->
+        KosSakuDialog.showConfirm(
+            context = requireContext(),
+            title = "Hapus $typeLabel?",
+            message = "Catatan transaksi ini akan dihapus permanen dan saldo saku akan disesuaikan otomatis.",
+            iconRes = R.drawable.ic_delete,
+            tone = KosSakuDialog.Tone.DANGER,
+            highlightLabel = transaction.description,
+            highlightValue = CurrencyFormatter.format(transaction.amount),
+            positiveText = getString(R.string.hapus),
+            onPositive = {
                 viewModel.deleteTransaction(transaction)
                 onDeleted?.invoke()
                 Toast.makeText(requireContext(), "$typeLabel dihapus", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton(R.string.batal, null)
-            .show()
+            },
+            negativeText = getString(R.string.batal)
+        )
     }
 
     private fun launchCameraCapture() {
@@ -539,64 +545,109 @@ class DashboardFragment : Fragment() {
         val amountText = CurrencyFormatter.format(offer.amount)
         val targets = viewModel.activeTargets.value.orEmpty()
 
-        val choices = mutableListOf(
-            LeftoverChoice.CARRY_TO_NEXT_DAY to "➕ Tambahkan semua ke jatah hari ini (+$amountText)",
-            LeftoverChoice.SPREAD_EVENLY to
-                "➗ Bagi rata ke ${offer.daysRemaining} hari tersisa (+${CurrencyFormatter.format(offer.perDayIfSpread)}/hari)",
-            LeftoverChoice.TO_BRANKAS to "🔒 Simpan ke Brankas (tabungan)"
+        val options = mutableListOf(
+            KosSakuDialog.PickerOption(
+                title = "Tambah ke Jatah Hari Ini",
+                subtitle = "Langsung tambah batas belanja hari ini",
+                badgeText = "+$amountText",
+                iconRes = R.drawable.ic_add,
+                tone = KosSakuDialog.Tone.PRIMARY,
+                onClick = {
+                    leftoverDialog = null
+                    viewModel.applyLeftoverChoice(offer, LeftoverChoice.CARRY_TO_NEXT_DAY)
+                    Toast.makeText(requireContext(), "$amountText ditambahkan ke jatah hari ini", Toast.LENGTH_SHORT).show()
+                }
+            ),
+            KosSakuDialog.PickerOption(
+                title = "Bagi Rata Sisa Siklus",
+                subtitle = "Untuk ${offer.daysRemaining} hari tersisa",
+                badgeText = "+${CurrencyFormatter.format(offer.perDayIfSpread)}/hr",
+                iconRes = R.drawable.ic_calendar,
+                tone = KosSakuDialog.Tone.INFO,
+                onClick = {
+                    leftoverDialog = null
+                    viewModel.applyLeftoverChoice(offer, LeftoverChoice.SPREAD_EVENLY)
+                    Toast.makeText(requireContext(), "$amountText dibagi rata ke ${offer.daysRemaining} hari", Toast.LENGTH_SHORT).show()
+                }
+            ),
+            KosSakuDialog.PickerOption(
+                title = "Amankan ke Brankas",
+                subtitle = "Simpan ke dana cadangan terkunci",
+                iconRes = R.drawable.ic_brankas,
+                tone = KosSakuDialog.Tone.WARNING,
+                onClick = {
+                    leftoverDialog = null
+                    viewModel.applyLeftoverChoice(offer, LeftoverChoice.TO_BRANKAS)
+                    Toast.makeText(requireContext(), "$amountText disimpan ke Brankas", Toast.LENGTH_SHORT).show()
+                }
+            )
         )
         if (targets.isNotEmpty()) {
-            choices += LeftoverChoice.TO_TARGET to "🎯 Tabung ke barang impian"
+            options += KosSakuDialog.PickerOption(
+                title = "Simpan ke Kantong Saku",
+                subtitle = "Pilih salah satu kantong tujuanmu",
+                iconRes = R.drawable.ic_target,
+                tone = KosSakuDialog.Tone.PRIMARY,
+                onClick = {
+                    leftoverDialog = null
+                    showLeftoverTargetPicker(offer, targets)
+                }
+            )
         }
 
         leftoverDialog?.dismiss()
-        leftoverDialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Jatah kemarin sisa $amountText 🎉\nMau dipakai untuk apa?")
-            .setItems(choices.map { it.second }.toTypedArray()) { _, which ->
-                leftoverDialog = null
-                when (val choice = choices[which].first) {
-                    LeftoverChoice.TO_TARGET -> showLeftoverTargetPicker(offer, targets)
-                    else -> {
-                        viewModel.applyLeftoverChoice(offer, choice)
-                        val msg = when (choice) {
-                            LeftoverChoice.CARRY_TO_NEXT_DAY -> "$amountText ditambahkan ke jatah hari ini"
-                            LeftoverChoice.SPREAD_EVENLY -> "$amountText dibagi rata ke ${offer.daysRemaining} hari"
-                            else -> "$amountText disimpan ke Brankas"
-                        }
-                        Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
-                    }
-                }
-            }
-            .setNeutralButton("Nanti saja") { _, _ ->
+        leftoverDialog = KosSakuDialog.showPicker(
+            context = requireContext(),
+            title = "Sisa Jatah Kemarin $amountText",
+            subtitle = "Mantap! Pilih mau dialokasikan ke mana sisa jatahmu",
+            headerIconRes = R.drawable.ic_income_in,
+            headerTone = KosSakuDialog.Tone.PRIMARY,
+            options = options,
+            footerButtonText = "Nanti saja",
+            onFooterClick = {
                 leftoverDialog = null
                 viewModel.deferLeftover(offer)
-            }
-            .setCancelable(false)
-            .show()
+            },
+            cancelable = false
+        )
     }
 
     private fun showLeftoverTargetPicker(offer: LeftoverOffer, targets: List<SavingsTarget>) {
-        val labels = targets.map { t ->
-            "${t.name} (${CurrencyFormatter.format(t.savedAmount)} / ${CurrencyFormatter.format(t.targetAmount)})"
-        }.toTypedArray()
-        leftoverDialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Tabung ${CurrencyFormatter.format(offer.amount)} ke…")
-            .setItems(labels) { _, which ->
-                leftoverDialog = null
-                val target = targets[which]
-                viewModel.applyLeftoverChoice(offer, LeftoverChoice.TO_TARGET, target)
-                Toast.makeText(
-                    requireContext(),
-                    "${CurrencyFormatter.format(offer.amount)} ditabung ke ${target.name}",
-                    Toast.LENGTH_SHORT
-                ).show()
+        val options = targets.map { target ->
+            val progressText = if (target.targetAmount > 0.0) {
+                "${CurrencyFormatter.format(target.savedAmount)} / ${CurrencyFormatter.format(target.targetAmount)}"
+            } else {
+                "Saldo ${CurrencyFormatter.format(target.savedAmount)}"
             }
-            .setNegativeButton("Kembali") { _, _ ->
+            KosSakuDialog.PickerOption(
+                title = target.name,
+                subtitle = progressText,
+                iconRes = R.drawable.ic_wallet,
+                tone = KosSakuDialog.Tone.PRIMARY,
+                onClick = {
+                    leftoverDialog = null
+                    viewModel.applyLeftoverChoice(offer, LeftoverChoice.TO_TARGET, target)
+                    Toast.makeText(
+                        requireContext(),
+                        "${CurrencyFormatter.format(offer.amount)} disimpan ke ${target.name}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            )
+        }
+        leftoverDialog = KosSakuDialog.showPicker(
+            context = requireContext(),
+            title = "Pilih Kantong Tujuan",
+            subtitle = "Simpan sisa jatah ${CurrencyFormatter.format(offer.amount)} ke kantong",
+            headerIconRes = R.drawable.ic_target,
+            options = options,
+            footerButtonText = "Kembali",
+            onFooterClick = {
                 leftoverDialog = null
                 showLeftoverDialog(offer)
-            }
-            .setCancelable(false)
-            .show()
+            },
+            cancelable = false
+        )
     }
 
     private fun renderIncomeCycleInfo(income: Double) {
@@ -825,38 +876,42 @@ class DashboardFragment : Fragment() {
         val minute = ReminderScheduler.getMinute(ctx)
         val formatted = ReminderScheduler.formatTime(hour, minute)
 
-        val message = if (enabled) {
-            "Pengingat harian aktif setiap pukul $formatted untuk mengingatkanmu mencatat pengeluaran."
-        } else {
-            "Aktifkan pengingat harian agar tidak lupa mencatat pengeluaran sebelum tidur (default 20:00)."
-        }
-
-        val builder = MaterialAlertDialogBuilder(ctx)
-            .setTitle("Pengingat Harian")
-            .setMessage(message)
-            .setNegativeButton(R.string.batal, null)
-
         if (enabled) {
-            builder
-                .setPositiveButton("Ubah Jam") { _, _ ->
-                    showReminderTimePicker(hour, minute)
-                }
-                .setNeutralButton("Matikan") { _, _ ->
+            KosSakuDialog.showConfirm(
+                context = ctx,
+                title = "Pengingat Harian Aktif",
+                message = "Notifikasi akan muncul setiap hari agar kamu tidak lupa mencatat pengeluaran.",
+                iconRes = R.drawable.ic_notification,
+                tone = KosSakuDialog.Tone.PRIMARY,
+                highlightLabel = "Jadwal Pengingat",
+                highlightValue = "Setiap hari pukul $formatted",
+                positiveText = "Ubah Jam",
+                onPositive = { showReminderTimePicker(hour, minute) },
+                neutralText = "Matikan Pengingat",
+                onNeutral = {
                     ReminderScheduler.disableDailyReminder(ctx)
                     updateReminderIconState()
                     UiMotion.popIcon(binding.btnHeaderReminderGroup)
                     Toast.makeText(ctx, "Pengingat harian dimatikan", Toast.LENGTH_SHORT).show()
-                }
+                },
+                negativeText = getString(R.string.batal)
+            )
         } else {
-            builder
-                .setPositiveButton("Aktifkan ($formatted)") { _, _ ->
-                    enableReminderWithPermissionCheck(hour, minute)
-                }
-                .setNeutralButton("Pilih Jam") { _, _ ->
-                    showReminderTimePicker(hour, minute)
-                }
+            KosSakuDialog.showConfirm(
+                context = ctx,
+                title = "Pengingat Harian",
+                message = "Aktifkan pengingat agar kamu selalu ingat mencatat pengeluaran sebelum tidur.",
+                iconRes = R.drawable.ic_notification,
+                tone = KosSakuDialog.Tone.PRIMARY,
+                highlightLabel = "Jadwal Default",
+                highlightValue = "Setiap hari pukul $formatted",
+                positiveText = "Aktifkan ($formatted)",
+                onPositive = { enableReminderWithPermissionCheck(hour, minute) },
+                neutralText = "Pilih Jam Lain",
+                onNeutral = { showReminderTimePicker(hour, minute) },
+                negativeText = getString(R.string.batal)
+            )
         }
-        builder.show()
     }
 
     private fun showReminderTimePicker(initialHour: Int, initialMinute: Int) {
@@ -896,41 +951,62 @@ class DashboardFragment : Fragment() {
 
     private fun showExportReportDialog() {
         val ctx = requireContext()
-        val options = arrayOf("Bagikan Ringkasan (Teks)", "Export File CSV (Excel / Sheets)")
-        MaterialAlertDialogBuilder(ctx)
-            .setTitle("Bagikan Laporan Siklus")
-            .setItems(options) { _, which ->
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val budget = viewModel.latestBudget.value
-                    val cycleTx = withContext(Dispatchers.IO) {
-                        viewModel.getCycleTransactionsSync(budget)
+        KosSakuDialog.showPicker(
+            context = ctx,
+            title = "Bagikan Laporan Siklus",
+            subtitle = "Pilih format laporan keuangan siklus berjalan",
+            headerIconRes = R.drawable.ic_share,
+            options = listOf(
+                KosSakuDialog.PickerOption(
+                    title = "Bagikan Ringkasan (Teks)",
+                    subtitle = "Cocok dikirim langsung ke WhatsApp atau catatan",
+                    iconRes = R.drawable.ic_share,
+                    tone = KosSakuDialog.Tone.PRIMARY,
+                    onClick = {
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            val budget = viewModel.latestBudget.value
+                            val cycleTx = withContext(Dispatchers.IO) {
+                                viewModel.getCycleTransactionsSync(budget)
+                            }
+                            if (!isAdded) return@launch
+                            val text = ReportExporter.buildTextSummary(
+                                budget = budget,
+                                sisaUang = viewModel.sisaUang.value ?: 0.0,
+                                jatahHarian = viewModel.jatahHarian.value ?: 0.0,
+                                spentCycle = viewModel.spentMonth.value ?: 0.0,
+                                incomeCycle = viewModel.incomeCycle.value ?: 0.0,
+                                breakdown = viewModel.categoryBreakdown.value.orEmpty(),
+                                transactions = cycleTx
+                            )
+                            ReportExporter.shareTextReport(requireContext(), text)
+                        }
                     }
-                    if (!isAdded) return@launch
-                    if (which == 0) {
-                        val text = ReportExporter.buildTextSummary(
-                            budget = budget,
-                            sisaUang = viewModel.sisaUang.value ?: 0.0,
-                            jatahHarian = viewModel.jatahHarian.value ?: 0.0,
-                            spentCycle = viewModel.spentMonth.value ?: 0.0,
-                            incomeCycle = viewModel.incomeCycle.value ?: 0.0,
-                            breakdown = viewModel.categoryBreakdown.value.orEmpty(),
-                            transactions = cycleTx
-                        )
-                        ReportExporter.shareTextReport(requireContext(), text)
-                    } else {
-                        if (cycleTx.isEmpty()) {
-                            Toast.makeText(requireContext(), "Belum ada transaksi untuk diexport", Toast.LENGTH_SHORT).show()
-                        } else {
-                            val ok = ReportExporter.exportAndShareCsv(requireContext(), cycleTx)
-                            if (!ok) {
-                                Toast.makeText(requireContext(), "Gagal membuat file CSV", Toast.LENGTH_SHORT).show()
+                ),
+                KosSakuDialog.PickerOption(
+                    title = "Export File CSV",
+                    subtitle = "Buka rapi di Microsoft Excel atau Google Sheets",
+                    iconRes = R.drawable.ic_receipt,
+                    tone = KosSakuDialog.Tone.INFO,
+                    onClick = {
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            val budget = viewModel.latestBudget.value
+                            val cycleTx = withContext(Dispatchers.IO) {
+                                viewModel.getCycleTransactionsSync(budget)
+                            }
+                            if (!isAdded) return@launch
+                            if (cycleTx.isEmpty()) {
+                                Toast.makeText(requireContext(), "Belum ada transaksi untuk diexport", Toast.LENGTH_SHORT).show()
+                            } else {
+                                val ok = ReportExporter.exportAndShareCsv(requireContext(), cycleTx)
+                                if (!ok) {
+                                    Toast.makeText(requireContext(), "Gagal membuat file CSV", Toast.LENGTH_SHORT).show()
+                                }
                             }
                         }
                     }
-                }
-            }
-            .setNegativeButton(R.string.batal, null)
-            .show()
+                )
+            )
+        )
     }
 
     private fun restorePendingDashboardDialog() {
@@ -1128,54 +1204,58 @@ class DashboardFragment : Fragment() {
             inputType: Int,
             onSave: (String) -> Unit
         ) {
-            val padH = (20 * resources.displayMetrics.density).toInt()
-            val padT = (10 * resources.displayMetrics.density).toInt()
-            val container = android.widget.FrameLayout(ctx).apply {
-                setPadding(padH, padT, padH, 0)
-            }
-            val editText = com.google.android.material.textfield.TextInputEditText(ctx).apply {
-                this.hint = hint
-                this.inputType = inputType
-                setText(initialValue)
-                setSelection(initialValue.length)
-                maxLines = 1
-            }
-            container.addView(editText)
-            MaterialAlertDialogBuilder(ctx)
-                .setTitle(title)
-                .setView(container)
-                .setNegativeButton(R.string.batal, null)
-                .setPositiveButton(R.string.simpan) { _, _ ->
-                    onSave(editText.text?.toString()?.trim().orEmpty())
-                }
-                .show()
+            KosSakuDialog.showTextInput(
+                context = ctx,
+                title = title,
+                hint = hint,
+                initialValue = initialValue,
+                inputType = inputType,
+                onSave = onSave
+            )
         }
 
         fun openPhotoPickerOptions() {
             val hasPhoto = !AppPreferences.getProfilePhotoPath(ctx).isNullOrBlank()
-            val options = if (hasPhoto) {
-                arrayOf("Pilih dari Galeri", "Ambil dari Kamera", "Hapus Foto Profil")
-            } else {
-                arrayOf("Pilih dari Galeri", "Ambil dari Kamera")
-            }
-            MaterialAlertDialogBuilder(ctx)
-                .setTitle("Ubah Foto Profil")
-                .setItems(options) { _, which ->
-                    when (which) {
-                        0 -> launchGalleryPicker()
-                        1 -> launchCameraCapture()
-                        2 -> {
-                            val oldPhoto = AppPreferences.getProfilePhotoPath(ctx)
-                            persistProfileUpdate(newPhoto = null)
-                            if (!oldPhoto.isNullOrBlank()) {
-                                ImageStorageHelper.deleteImageIfExists(oldPhoto)
-                            }
-                            renderSettingsAvatar(null)
-                            Toast.makeText(ctx, "Foto profil dihapus", Toast.LENGTH_SHORT).show()
+            val options = mutableListOf(
+                KosSakuDialog.PickerOption(
+                    title = "Pilih dari Galeri",
+                    subtitle = "Gunakan foto yang tersimpan di HP",
+                    iconRes = R.drawable.ic_image,
+                    tone = KosSakuDialog.Tone.PRIMARY,
+                    onClick = { launchGalleryPicker() }
+                ),
+                KosSakuDialog.PickerOption(
+                    title = "Ambil dari Kamera",
+                    subtitle = "Ambil foto baru secara langsung",
+                    iconRes = R.drawable.ic_camera,
+                    tone = KosSakuDialog.Tone.INFO,
+                    onClick = { launchCameraCapture() }
+                )
+            )
+            if (hasPhoto) {
+                options += KosSakuDialog.PickerOption(
+                    title = "Hapus Foto Profil",
+                    subtitle = "Kembali ke avatar bawaan KosSaku",
+                    iconRes = R.drawable.ic_delete,
+                    tone = KosSakuDialog.Tone.DANGER,
+                    onClick = {
+                        val oldPhoto = AppPreferences.getProfilePhotoPath(ctx)
+                        persistProfileUpdate(newPhoto = null)
+                        if (!oldPhoto.isNullOrBlank()) {
+                            ImageStorageHelper.deleteImageIfExists(oldPhoto)
                         }
+                        renderSettingsAvatar(null)
+                        Toast.makeText(ctx, "Foto profil dihapus", Toast.LENGTH_SHORT).show()
                     }
-                }
-                .show()
+                )
+            }
+            KosSakuDialog.showPicker(
+                context = ctx,
+                title = "Ubah Foto Profil",
+                subtitle = "Pilih sumber foto profilmu",
+                headerIconRes = R.drawable.ic_user_circle,
+                options = options
+            )
         }
 
         renderSettingsAvatar(draft.profilePhotoPath)
@@ -1219,18 +1299,25 @@ class DashboardFragment : Fragment() {
         }
 
         sheetBinding.rowProfileGender.setOnClickListener {
-            val genders = arrayOf("Laki-laki", "Perempuan", "Lainnya")
-            val currentIdx = genders.indexOf(AppPreferences.getProfileGender(ctx))
-            MaterialAlertDialogBuilder(ctx)
-                .setTitle("Pilih Jenis Kelamin")
-                .setSingleChoiceItems(genders, currentIdx) { dialog, which ->
-                    AppPreferences.setProfileGender(ctx, genders[which])
-                    refreshProfileRows()
-                    Toast.makeText(ctx, "Jenis kelamin diperbarui", Toast.LENGTH_SHORT).show()
-                    dialog.dismiss()
+            val genders = listOf("Laki-laki", "Perempuan", "Lainnya")
+            val currentGender = AppPreferences.getProfileGender(ctx)
+            KosSakuDialog.showPicker(
+                context = ctx,
+                title = "Pilih Jenis Kelamin",
+                headerIconRes = R.drawable.ic_user_circle,
+                options = genders.map { gender ->
+                    KosSakuDialog.PickerOption(
+                        title = gender,
+                        iconRes = R.drawable.ic_user_circle,
+                        isSelected = gender == currentGender,
+                        onClick = {
+                            AppPreferences.setProfileGender(ctx, gender)
+                            refreshProfileRows()
+                            Toast.makeText(ctx, "Jenis kelamin diperbarui", Toast.LENGTH_SHORT).show()
+                        }
+                    )
                 }
-                .setNegativeButton(R.string.batal, null)
-                .show()
+            )
         }
 
         sheetBinding.rowProfileBirthDate.setOnClickListener {
@@ -1277,21 +1364,44 @@ class DashboardFragment : Fragment() {
             if (AppPreferences.isLoggedIn(ctx)) {
                 val email = AppPreferences.getCurrentUserEmail(ctx).ifBlank { "-" }
                 val provider = if (AppPreferences.getCurrentUserProvider(ctx) == "GOOGLE") "Google" else "Email"
-                MaterialAlertDialogBuilder(ctx)
-                    .setTitle("Informasi Akun")
-                    .setMessage("Email: $email\nMetode: $provider")
-                    .setPositiveButton("Tutup", null)
-                    .show()
+                KosSakuDialog.showConfirm(
+                    context = ctx,
+                    title = "Informasi Akun",
+                    message = "Akunmu terhubung dan otomatis sinkron dengan data KosSaku.",
+                    iconRes = R.drawable.ic_user_circle,
+                    tone = KosSakuDialog.Tone.PRIMARY,
+                    highlightLabel = "Metode: $provider",
+                    highlightValue = email,
+                    positiveText = "Tutup",
+                    negativeText = null
+                )
             } else {
-                val options = arrayOf("Masuk ke Akun", "Buat Akun Baru")
-                MaterialAlertDialogBuilder(ctx)
-                    .setTitle("Akun KosSaku (Opsional)")
-                    .setItems(options) { _, which ->
-                        sheet.dismiss()
-                        openAuthScreen(if (which == 0) AuthActivity.MODE_LOGIN else AuthActivity.MODE_REGISTER)
-                    }
-                    .setNegativeButton(R.string.batal, null)
-                    .show()
+                KosSakuDialog.showPicker(
+                    context = ctx,
+                    title = "Akun KosSaku (Opsional)",
+                    subtitle = "Masuk atau daftar agar datamu tersimpan aman di akun",
+                    headerIconRes = R.drawable.ic_user_circle,
+                    options = listOf(
+                        KosSakuDialog.PickerOption(
+                            title = "Masuk ke Akun",
+                            subtitle = "Lanjutkan dengan akun KosSaku atau Google",
+                            iconRes = R.drawable.ic_user_circle,
+                            onClick = {
+                                sheet.dismiss()
+                                openAuthScreen(AuthActivity.MODE_LOGIN)
+                            }
+                        ),
+                        KosSakuDialog.PickerOption(
+                            title = "Buat Akun Baru",
+                            subtitle = "Daftar gratis untuk sinkronisasi perangkat",
+                            iconRes = R.drawable.ic_add_circle_outline,
+                            onClick = {
+                                sheet.dismiss()
+                                openAuthScreen(AuthActivity.MODE_REGISTER)
+                            }
+                        )
+                    )
+                )
             }
         }
 
@@ -1338,13 +1448,14 @@ class DashboardFragment : Fragment() {
         }
 
         sheetBinding.rowSettingsDemoData.setOnClickListener {
-            MaterialAlertDialogBuilder(ctx)
-                .setTitle("Muat Data Simulasi Expo?")
-                .setMessage(
-                    "Aplikasi akan diisi dengan contoh data realistis anak kos selama 7 hari terakhir (uang saku Rp 1,5 juta, brankas terkunci, grafik tren 7 hari, komposisi kategori, dan 2 target barang).\n\nKamu bisa mengosongkannya kembali kapan saja lewat tombol Reset Data Saku."
-                )
-                .setNegativeButton(R.string.batal, null)
-                .setPositiveButton("Muat Data Demo") { _, _ ->
+            KosSakuDialog.showConfirm(
+                context = ctx,
+                title = "Muat Data Simulasi?",
+                message = "Aplikasi akan diisi contoh data anak kos 7 hari terakhir (uang saku Rp 1,5 jt, brankas terkunci, grafik tren, dan kantong saku).\n\nBisa direset kapan saja lewat Reset Data Saku.",
+                iconRes = R.drawable.ic_pie_chart,
+                tone = KosSakuDialog.Tone.PRIMARY,
+                positiveText = "Muat Data Demo",
+                onPositive = {
                     AppPreferences.setOnboardingDismissed(ctx, true)
                     viewModel.seedExpoDemoData {
                         if (isAdded && _binding != null) {
@@ -1357,18 +1468,20 @@ class DashboardFragment : Fragment() {
                         }
                     }
                     sheet.dismiss()
-                }
-                .show()
+                },
+                negativeText = getString(R.string.batal)
+            )
         }
 
         sheetBinding.rowSettingsResetData.setOnClickListener {
-            MaterialAlertDialogBuilder(ctx)
-                .setTitle("Reset Data Saku?")
-                .setMessage(
-                    "Semua pengaturan uang saku, riwayat transaksi, brankas, target tabungan, dan menu custom akan dikosongkan ke Rp 0 (kondisi awal pengguna baru).\n\nNama profil dan pilihan tema tetap tersimpan."
-                )
-                .setNegativeButton(R.string.batal, null)
-                .setPositiveButton("Ya, Reset ke Awal") { _, _ ->
+            KosSakuDialog.showConfirm(
+                context = ctx,
+                title = "Reset Data Saku?",
+                message = "Semua pengaturan uang saku, riwayat transaksi, brankas, kantong saku, dan menu custom akan dikosongkan ke Rp 0.\n\nNama profil dan pilihan tema tetap tersimpan.",
+                iconRes = R.drawable.ic_warning_triangle,
+                tone = KosSakuDialog.Tone.DANGER,
+                positiveText = "Ya, Reset",
+                onPositive = {
                     AppPreferences.setOnboardingDismissed(ctx, false)
                     uiDraftViewModel.txFilter = "all"
                     uiDraftViewModel.txPeriodFilter = "all"
@@ -1386,22 +1499,24 @@ class DashboardFragment : Fragment() {
                         }
                     }
                     sheet.dismiss()
-                }
-                .show()
+                },
+                negativeText = getString(R.string.batal)
+            )
         }
 
         sheetBinding.rowSettingsLogout.setOnClickListener {
             val emailInfo = AppPreferences.getCurrentUserEmail(ctx)
                 .takeIf { it.isNotBlank() }
-                ?.let { " ($it)" }
-                .orEmpty()
-            MaterialAlertDialogBuilder(ctx)
-                .setTitle("Keluar dari Akun?")
-                .setMessage(
-                    "Keluar dari akun saat ini$emailInfo dan kembali ke Mode Tamu?\n\nSeluruh data uang saku, transaksi, brankas, dan target akun ini tetap tersimpan aman dan akan kembali saat kamu masuk lagi."
-                )
-                .setNegativeButton(R.string.batal, null)
-                .setPositiveButton("Keluar Akun") { _, _ ->
+            KosSakuDialog.showConfirm(
+                context = ctx,
+                title = "Keluar dari Akun?",
+                message = "Kamu akan kembali ke Mode Tamu. Data uang saku, transaksi, brankas, dan kantong akun ini tetap tersimpan aman saat kamu masuk lagi.",
+                iconRes = R.drawable.ic_logout,
+                tone = KosSakuDialog.Tone.WARNING,
+                highlightLabel = if (emailInfo != null) "Akun Aktif" else null,
+                highlightValue = emailInfo,
+                positiveText = "Keluar Akun",
+                onPositive = {
                     sheet.dismiss()
                     val appCtx = requireContext().applicationContext
                     viewLifecycleOwner.lifecycleScope.launch {
@@ -1420,8 +1535,9 @@ class DashboardFragment : Fragment() {
                             Toast.LENGTH_SHORT
                         ).show()
                     }
-                }
-                .show()
+                },
+                negativeText = getString(R.string.batal)
+            )
         }
 
         sheetBinding.btnCloseSettings.setOnClickListener { sheet.dismiss() }
@@ -1775,13 +1891,26 @@ class DashboardFragment : Fragment() {
         sheetBinding.btnPickGallery.setOnClickListener { launchGalleryPicker() }
 
         sheetBinding.btnChangePhoto.setOnClickListener {
-            val options = arrayOf("Ambil dari Kamera", "Pilih dari Galeri")
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Ganti Foto Detail")
-                .setItems(options) { _, which ->
-                    if (which == 0) launchCameraCapture() else launchGalleryPicker()
-                }
-                .show()
+            KosSakuDialog.showPicker(
+                context = requireContext(),
+                title = "Ganti Foto Bukti",
+                subtitle = "Pilih sumber foto transaksi",
+                headerIconRes = R.drawable.ic_camera,
+                options = listOf(
+                    KosSakuDialog.PickerOption(
+                        title = "Ambil dari Kamera",
+                        subtitle = "Foto struk atau barang langsung",
+                        iconRes = R.drawable.ic_camera,
+                        onClick = { launchCameraCapture() }
+                    ),
+                    KosSakuDialog.PickerOption(
+                        title = "Pilih dari Galeri",
+                        subtitle = "Ambil foto yang sudah tersimpan",
+                        iconRes = R.drawable.ic_image,
+                        onClick = { launchGalleryPicker() }
+                    )
+                )
+            )
         }
 
         sheetBinding.btnRemovePhoto.setOnClickListener {
@@ -1935,7 +2064,7 @@ class DashboardFragment : Fragment() {
 
     private fun showTransactionDetailSheet(transaction: Transaction) {
         val detailBinding = DialogTransactionDetailBinding.inflate(layoutInflater)
-        val sheet = BottomSheetDialog(requireContext())
+        val sheet = BottomSheetDialog(requireContext(), R.style.ThemeOverlay_KosSaku_BottomSheetDialog)
         sheet.setContentView(detailBinding.root)
         configureBottomSheet(sheet)
 

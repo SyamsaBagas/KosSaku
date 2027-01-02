@@ -20,9 +20,7 @@ import java.io.File
 
 class MenuAdapter(
     private val onOpenMenuDetail: (MenuItem, View) -> Unit,
-    private val onLogMenu: (MenuItem) -> Unit,
-    private val onEditCustomMenu: (MenuItem) -> Unit = {},
-    private val onDeleteCustomMenu: (MenuItem, View) -> Unit = { _, _ -> }
+    private val onLogMenu: (MenuItem) -> Unit
 ) : ListAdapter<MenuItem, MenuAdapter.ViewHolder>(DiffCallback) {
 
     private var lastAnimatedPosition = -1
@@ -48,12 +46,7 @@ class MenuAdapter(
             LayoutInflater.from(parent.context), parent, false
         )
         UiMotion.attachPressBounce(binding.cardMenuRoot, pressedScale = 0.98f)
-        UiMotion.attachPressBounce(
-            binding.btnLogMenu,
-            binding.btnEditCustomMenu,
-            binding.btnDeleteCustomMenu,
-            pressedScale = 0.92f
-        )
+        UiMotion.attachPressBounce(binding.btnLogMenu, pressedScale = 0.92f)
         return ViewHolder(binding)
     }
 
@@ -158,23 +151,6 @@ class MenuAdapter(
                 menu.hasRecipe -> "Lihat resep ›"
                 menu.hasRecommendation -> "Lihat rekomendasi ›"
                 else -> "Lihat detail ›"
-            }
-
-            // Custom menu actions
-            if (menu.customId != null) {
-                binding.btnEditCustomMenu.visibility = View.VISIBLE
-                binding.btnDeleteCustomMenu.visibility = View.VISIBLE
-                binding.btnEditCustomMenu.setOnClickListener {
-                    onEditCustomMenu(menu)
-                }
-                binding.btnDeleteCustomMenu.setOnClickListener {
-                    onDeleteCustomMenu(menu, binding.cardMenuRoot)
-                }
-            } else {
-                binding.btnEditCustomMenu.visibility = View.GONE
-                binding.btnDeleteCustomMenu.visibility = View.GONE
-                binding.btnEditCustomMenu.setOnClickListener(null)
-                binding.btnDeleteCustomMenu.setOnClickListener(null)
             }
 
             // Tap card to open recipe & recommendation sheet with Shared Element photo transition

@@ -647,19 +647,37 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
             repository.insertTarget(
                 SavingsTarget(
-                    name = "TWS Noise Cancelling",
-                    targetAmount = 350_000.0,
-                    savedAmount = 210_000.0,
-                    iconEmoji = "Audio",
+                    name = "Kantong Jajan",
+                    targetAmount = 150_000.0,
+                    savedAmount = 95_000.0,
+                    iconEmoji = "Jajan",
                     isCompleted = false
                 )
             )
             repository.insertTarget(
                 SavingsTarget(
-                    name = "SSD NVMe 1TB Kuliah",
+                    name = "Tabungan Laptop",
                     targetAmount = 900_000.0,
                     savedAmount = 450_000.0,
-                    iconEmoji = "Elektronik",
+                    iconEmoji = "Nabung",
+                    isCompleted = false
+                )
+            )
+            repository.insertTarget(
+                SavingsTarget(
+                    name = "Kebutuhan Kos",
+                    targetAmount = 300_000.0,
+                    savedAmount = 210_000.0,
+                    iconEmoji = "Kebutuhan",
+                    isCompleted = false
+                )
+            )
+            repository.insertTarget(
+                SavingsTarget(
+                    name = "Dana Nongkrong",
+                    targetAmount = 200_000.0,
+                    savedAmount = 80_000.0,
+                    iconEmoji = "Hiburan",
                     isCompleted = false
                 )
             )

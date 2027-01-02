@@ -16,15 +16,22 @@
         <item name="colorSecondaryContainer">@color/wondr_mint_tint</item>
         <item name="colorOnSecondaryContainer">@color/accent_dark</item>
 
-        <!-- Clean Digital Bank Surfaces -->
+        <!-- Clean Digital Bank Surfaces & Material 3 Surface Containers (hilangkan tint ungu bawaan M3) -->
         <item name="android:colorBackground">@color/background</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorSurfaceVariant">@color/surface_subtle</item>
+        <item name="colorSurfaceContainerLowest">@color/surface</item>
+        <item name="colorSurfaceContainerLow">@color/background</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_subtle</item>
         <item name="colorOnSurface">@color/on_surface</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
         <item name="colorOutline">@color/border_soft</item>
         <item name="colorOutlineVariant">@color/border_soft</item>
         <item name="colorError">@color/expense_red</item>
+        <item name="colorControlActivated">@color/primary</item>
+        <item name="colorControlHighlight">@color/ks_green_100</item>
 
         <!-- System Bars -->
         <item name="android:statusBarColor">@color/header_bg</item>
@@ -33,10 +40,14 @@
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/ks_light_nav_bar</item>
         <item name="android:windowBackground">@color/background</item>
 
-        <!-- Component Defaults -->
+        <!-- Component & Popup Defaults (Seluruh pop up seragam dengan tema KosSaku) -->
         <item name="materialButtonStyle">@style/Widget.KosSaku.FlatButton</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.KosSaku.BottomSheetDialog</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.KosSaku.AlertDialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.KosSaku.AlertDialog</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.KosSaku.AlertDialog</item>
+        <item name="materialCalendarTheme">@style/ThemeOverlay.KosSaku.DatePicker</item>
+        <item name="android:timePickerDialogTheme">@style/ThemeOverlay.KosSaku.TimePicker</item>
         <item name="textInputStyle">@style/Widget.KosSaku.TextInputLayout</item>
     </style>
 
@@ -54,7 +65,7 @@
         <item name="boxBackgroundColor">@color/surface</item>
     </style>
 
-    <!-- wondr-style Pill Filter Chip: gray pill unselected, vibrant lime pill selected -->
+    <!-- KosSaku Pill Filter Chip -->
     <style name="Widget.KosSaku.Chip.Filter" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/chip_bg_selector</item>
         <item name="chipStrokeColor">@color/chip_stroke_selector</item>
@@ -85,23 +96,62 @@
         <item name="android:height">32dp</item>
     </style>
 
+    <!-- ================= ALERT DIALOG / POPUP TEMA KOSSAKU ================= -->
     <style name="ThemeOverlay.KosSaku.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:background">@drawable/bg_ks_alert_dialog</item>
         <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_subtle</item>
         <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorControlActivated">@color/primary</item>
+        <item name="colorControlHighlight">@color/ks_green_100</item>
+        <item name="android:textColorPrimary">@color/on_surface</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">@font/nunito</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+        <item name="android:windowAnimationStyle">@style/Animation.KosSaku.Dialog</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.KosSaku.Dialog</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/Widget.KosSaku.Dialog.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/Widget.KosSaku.Dialog.Body</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.KosSaku.Dialog.Positive</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.KosSaku.Dialog.Negative</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.KosSaku.Dialog.Neutral</item>
     </style>
 
-    <!-- Tombol dialog: aksi utama hijau pil, aksi batal merah-oranye lembut -->
+    <style name="Animation.KosSaku.Dialog" parent="android:Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/ks_dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/ks_exit_scale_fade</item>
+    </style>
+
+    <style name="Widget.KosSaku.Dialog.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:fontFamily">@font/nunito_semibold</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+
+    <style name="Widget.KosSaku.Dialog.Body" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:textSize">13.5sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <!-- Tombol dialog: aksi utama hijau pil, aksi batal merah lembut, netral hijau -->
     <style name="Widget.KosSaku.Dialog.Positive" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/ks_green_700</item>
         <item name="android:textColor">@color/white</item>
         <item name="cornerRadius">999dp</item>
         <item name="android:minHeight">44dp</item>
         <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
         <item name="android:fontFamily">@font/nunito_semibold</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Widget.KosSaku.Dialog.Negative" parent="Widget.Material3.Button.TextButton">
@@ -110,15 +160,48 @@
         <item name="cornerRadius">999dp</item>
         <item name="android:minHeight">44dp</item>
         <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
         <item name="android:fontFamily">@font/nunito_semibold</item>
     </style>
 
     <style name="Widget.KosSaku.Dialog.Neutral" parent="Widget.Material3.Button.TextButton">
         <item name="android:textColor">@color/wondr_orange</item>
+        <item name="rippleColor">@color/ks_green_100</item>
         <item name="cornerRadius">999dp</item>
         <item name="android:minHeight">44dp</item>
         <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
         <item name="android:fontFamily">@font/nunito_semibold</item>
+    </style>
+
+    <!-- ================= DATE PICKER & TIME PICKER TEMA KOSSAKU ================= -->
+    <style name="ThemeOverlay.KosSaku.DatePicker" parent="ThemeOverlay.Material3.MaterialCalendar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="fontFamily">@font/nunito</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.KosSaku.Dialog.Positive</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.KosSaku.Dialog.Negative</item>
+    </style>
+
+    <style name="ThemeOverlay.KosSaku.TimePicker" parent="ThemeOverlay.Material3.Dialog">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorAccent">@color/primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="android:windowBackground">@drawable/bg_ks_alert_dialog</item>
+        <item name="android:textColorPrimary">@color/on_surface</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.KosSaku.Dialog.Positive</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.KosSaku.Dialog.Negative</item>
     </style>
 
     <style name="ShapeAppearance.KosSaku.Dialog" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
@@ -130,8 +213,17 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <!-- ================= BOTTOM SHEET TEMA KOSSAKU ================= -->
     <style name="ThemeOverlay.KosSaku.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Widget.KosSaku.BottomSheet</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorControlActivated">@color/primary</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:backgroundDimAmount">0.45</item>
         <item name="android:windowSoftInputMode">adjustResize</item>
     </style>
 

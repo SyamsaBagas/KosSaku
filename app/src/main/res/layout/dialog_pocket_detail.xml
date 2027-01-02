@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/layoutPocketDetailRoot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="24dp">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_drag_handle" />
+
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="10dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvDetailPocketName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Kantong Jajan"
+                    android:fontFamily="@font/nunito_semibold"
+                    android:textStyle="bold"
+                    android:textSize="18sp"
+                    android:textColor="@color/on_surface" />
+
+                <TextView
+                    android:id="@+id/tvDetailPocketGroup"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Jajan · Jajan &amp; kopi"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnDetailPocketEdit"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="4dp"
+                android:src="@drawable/ic_edit"
+                app:tint="@color/primary"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Edit kantong" />
+
+            <ImageButton
+                android:id="@+id/btnDetailPocketDelete"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="4dp"
+                android:src="@drawable/ic_delete"
+                app:tint="@color/expense_red"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/hapus" />
+
+            <ImageButton
+                android:id="@+id/btnClosePocketDetail"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_close"
+                app:tint="@color/text_secondary"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/batal" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_soft" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="14dp">
+
+            <!-- Hero Balance Card inside Detail -->
+            <LinearLayout
+                android:id="@+id/cardDetailPocketBalance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_pocket_hero"
+                android:padding="18dp"
+                android:layout_marginBottom="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Saldo kantong saat ini"
+                        android:textSize="12sp"
+                        android:textColor="#E6FFFFFF" />
+
+                    <TextView
+                        android:id="@+id/tvDetailPocketPercent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="63%"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textStyle="bold"
+                        android:textSize="11.5sp"
+                        android:textColor="@color/ks_on_sun"
+                        android:background="@drawable/bg_wondr_poin_pill"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp" />
+                </LinearLayout>
+
+                <com.bumbuhabang.kossaku.ui.view.RollingNumberTextView
+                    android:id="@+id/tvDetailPocketSaved"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Rp 95.000"
+                    android:fontFamily="@font/nunito_black"
+                    android:textStyle="bold"
+                    android:textSize="26sp"
+                    android:textColor="@color/white" />
+
+                <TextView
+                    android:id="@+id/tvDetailPocketRemaining"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Target Rp 150.000 · Kurang Rp 55.000"
+                    android:textSize="12sp"
+                    android:textColor="#CCFFFFFF" />
+
+                <ProgressBar
+                    android:id="@+id/progressDetailPocket"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="7dp"
+                    android:layout_marginTop="12dp"
+                    android:max="100"
+                    android:progress="63"
+                    android:progressDrawable="@drawable/bg_progress_today" />
+            </LinearLayout>
+
+            <!-- 3 Krom-style Pocket Action Tiles -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:weightSum="3"
+                android:baselineAligned="false"
+                android:layout_marginBottom="16dp">
+
+                <!-- Isi Saldo -->
+                <LinearLayout
+                    android:id="@+id/tilePocketDetailTopUp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:background="@drawable/bg_pocket_action_soft"
+                    android:paddingVertical="14dp"
+                    android:paddingHorizontal="8dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <FrameLayout
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_wondr_squircle"
+                        android:backgroundTint="@color/ks_pocket_nabung_bg">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_add"
+                            app:tint="@color/ks_pocket_nabung_fg"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="Isi Saldo"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="@color/on_surface" />
+                </LinearLayout>
+
+                <!-- Pakai / Tarik -->
+                <LinearLayout
+                    android:id="@+id/tilePocketDetailWithdraw"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:background="@drawable/bg_pocket_action_soft"
+                    android:paddingVertical="14dp"
+                    android:paddingHorizontal="8dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <FrameLayout
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_wondr_squircle"
+                        android:backgroundTint="@color/ks_pocket_jajan_bg">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_minus"
+                            app:tint="@color/ks_pocket_jajan_fg"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="Pakai / Tarik"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="@color/on_surface" />
+                </LinearLayout>
+
+                <!-- Pindah Kantong -->
+                <LinearLayout
+                    android:id="@+id/tilePocketDetailTransfer"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:background="@drawable/bg_pocket_action_soft"
+                    android:paddingVertical="14dp"
+                    android:paddingHorizontal="8dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <FrameLayout
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_wondr_squircle"
+                        android:backgroundTint="@color/ks_pocket_kebutuhan_bg">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_swap_horiz"
+                            app:tint="@color/ks_pocket_kebutuhan_fg"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="Pindah"
+                        android:fontFamily="@font/nunito_semibold"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="@color/on_surface" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDetailPocketDone"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="Tutup"
+                android:textAllCaps="false"
+                android:fontFamily="@font/nunito_semibold"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:textColor="@color/white"
+                app:backgroundTint="@color/primary"
+                app:cornerRadius="999dp" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

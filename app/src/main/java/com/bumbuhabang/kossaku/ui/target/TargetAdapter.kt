@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -16,9 +17,7 @@ import com.bumbuhabang.kossaku.ui.UiMotion
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
 
 class TargetAdapter(
-    private val onAddSaving: (SavingsTarget) -> Unit,
-    private val onEdit: (SavingsTarget) -> Unit,
-    private val onDelete: (SavingsTarget) -> Unit
+    private val onOpenDetail: (SavingsTarget, View) -> Unit
 ) : ListAdapter<SavingsTarget, TargetAdapter.ViewHolder>(DiffCallback) {
 
     private var lastAnimatedPosition = -1
@@ -32,13 +31,7 @@ class TargetAdapter(
         val binding = ItemTargetBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
-        UiMotion.attachPressBounce(
-            binding.root,
-            binding.btnAddSaving,
-            binding.btnEditTarget,
-            binding.btnDeleteTarget,
-            pressedScale = 0.97f
-        )
+        UiMotion.attachPressBounce(binding.cardPocketRoot, pressedScale = 0.97f)
         return ViewHolder(binding)
     }
 
@@ -56,50 +49,61 @@ class TargetAdapter(
 
         fun bind(target: SavingsTarget) {
             val context = binding.root.context
-            binding.tvTargetName.text = target.name
-            val categoryLabel = target.iconEmoji.trim()
-            val tileColorRes = when (categoryLabel) {
-                "Elektronik" -> R.color.tile_blue
-                "Audio" -> R.color.tile_purple
-                "Gadget" -> R.color.tile_mint
-                "Pakaian" -> R.color.tile_orange
-                "Kuliah" -> R.color.tile_lime
-                else -> R.color.tile_teal_soft
+
+            binding.cardPocketRoot.animate().cancel()
+            binding.cardPocketRoot.alpha = 1f
+            binding.cardPocketRoot.translationX = 0f
+            binding.cardPocketRoot.translationY = 0f
+            binding.cardPocketRoot.scaleX = 1f
+            binding.cardPocketRoot.scaleY = 1f
+
+            val styleKey = PocketGroup.inferVisualStyle("${target.name} ${target.iconEmoji}")
+            val (bgColorRes, fgColorRes, iconRes) = when (styleKey) {
+                PocketGroup.JAJAN -> Triple(R.color.ks_pocket_jajan_bg, R.color.ks_pocket_jajan_fg, R.drawable.ic_menu_food)
+                PocketGroup.NABUNG -> Triple(R.color.ks_pocket_nabung_bg, R.color.ks_pocket_nabung_fg, R.drawable.ic_target)
+                PocketGroup.KEBUTUHAN -> Triple(R.color.ks_pocket_kebutuhan_bg, R.color.ks_pocket_kebutuhan_fg, R.drawable.ic_wallet)
+                PocketGroup.DARURAT -> Triple(R.color.ks_pocket_darurat_bg, R.color.ks_pocket_darurat_fg, R.drawable.ic_brankas)
+                PocketGroup.HIBURAN -> Triple(R.color.ks_pocket_hiburan_bg, R.color.ks_pocket_hiburan_fg, R.drawable.ic_receipt)
+                else -> Triple(R.color.ks_pocket_lainnya_bg, R.color.ks_pocket_lainnya_fg, R.drawable.ic_wallet)
             }
-            ViewCompat.setBackgroundTintList(
-                binding.layoutTargetIcon,
-                ColorStateList.valueOf(ContextCompat.getColor(context, tileColorRes))
-            )
-            if (categoryLabel.isNotBlank()) {
+
+            val bgColor = ContextCompat.getColor(context, bgColorRes)
+            val fgColor = ContextCompat.getColor(context, fgColorRes)
+
+            ViewCompat.setBackgroundTintList(binding.layoutTargetIcon, ColorStateList.valueOf(bgColor))
+            binding.ivTargetIcon.setImageResource(iconRes)
+            ImageViewCompat.setImageTintList(binding.ivTargetIcon, ColorStateList.valueOf(fgColor))
+
+            binding.tvTargetName.text = target.name
+            val purposeText = target.iconEmoji.trim()
+            if (purposeText.isNotBlank()) {
                 binding.tvTargetCategory.visibility = View.VISIBLE
-                binding.tvTargetCategory.text = categoryLabel
+                binding.tvTargetCategory.text = purposeText
             } else {
                 binding.tvTargetCategory.visibility = View.GONE
             }
 
-            binding.tvTargetProgress.text =
-                "${CurrencyFormatter.format(target.savedAmount)} / ${CurrencyFormatter.format(target.targetAmount)}"
+            binding.tvTargetSaved.text = CurrencyFormatter.format(target.savedAmount)
+            binding.tvTargetGoal.text = "Target ${CurrencyFormatter.format(target.targetAmount)}"
 
-            val percent = if (target.targetAmount > 0) {
+            val percent = if (target.targetAmount > 0.0) {
                 ((target.savedAmount / target.targetAmount) * 100).toInt().coerceIn(0, 100)
-            } else 0
-
+            } else {
+                0
+            }
             UiMotion.animateProgress(binding.progressTarget, percent)
 
             if (target.isCompleted) {
-                binding.tvTargetPercent.text = "Selesai"
-                binding.btnAddSaving.isEnabled = false
-                binding.btnAddSaving.text = "Target Tercapai"
+                binding.tvTargetPercent.text = "Tercapai"
+                binding.tvTargetPercent.setTextColor(ContextCompat.getColor(context, R.color.ks_pocket_nabung_fg))
             } else {
                 binding.tvTargetPercent.text = "$percent%"
-                binding.btnAddSaving.isEnabled = true
-                binding.btnAddSaving.text = "Tambah Tabungan"
+                binding.tvTargetPercent.setTextColor(fgColor)
             }
 
-            binding.root.setOnClickListener { onEdit(target) }
-            binding.btnAddSaving.setOnClickListener { onAddSaving(target) }
-            binding.btnEditTarget.setOnClickListener { onEdit(target) }
-            binding.btnDeleteTarget.setOnClickListener { onDelete(target) }
+            binding.cardPocketRoot.setOnClickListener {
+                onOpenDetail(target, binding.cardPocketRoot)
+            }
         }
     }
 

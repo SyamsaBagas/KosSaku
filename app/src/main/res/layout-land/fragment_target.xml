@@ -11,7 +11,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Compact Landscape Top App Bar (M3 responsive margin) -->
+        <!-- Compact Landscape Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -37,7 +37,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Kumpulkan sisa jatah harian untuk barang kebutuhanmu"
+                android:text="Kelompokkan uangmu sesuai kebutuhan dan tujuan"
                 android:textSize="12sp"
                 android:maxLines="1"
                 android:ellipsize="end"
@@ -45,86 +45,169 @@
                 android:layout_marginStart="12dp" />
         </LinearLayout>
 
-        <!-- 2-Column Landscape Content -->
-        <LinearLayout
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scrollTargets"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:orientation="horizontal"
-            android:baselineAligned="false">
+            android:clipToPadding="false"
+            android:paddingBottom="@dimen/ks_nav_clearance_with_fab">
 
-            <!-- Left Column: Daily Save Card (M3 Supporting-Pane 24dp margin & 24dp gutter on >=600dp) -->
             <LinearLayout
-                android:id="@+id/cardSaveDaily"
-                android:layout_width="240dp"
+                android:id="@+id/layoutTargetsContentRoot"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/ks_margin_screen"
-                android:layout_marginTop="16dp"
-                android:layout_marginEnd="@dimen/ks_pane_gutter_half"
                 android:orientation="vertical"
-                android:background="@drawable/bg_wondr_promo_lime"
-                android:padding="16dp">
+                android:paddingTop="12dp">
+
+                <!-- Landscape Compact Hero Card -->
+                <LinearLayout
+                    android:id="@+id/cardPocketHero"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/ks_margin_screen"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_pocket_hero"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.2"
+                        android:orientation="vertical"
+                        android:layout_marginEnd="14dp">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Total dana di kantong"
+                                android:fontFamily="@font/nunito_semibold"
+                                android:textSize="12sp"
+                                android:textColor="#E6FFFFFF" />
+
+                            <TextView
+                                android:id="@+id/tvPocketCountBadge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:text="0 Kantong"
+                                android:fontFamily="@font/nunito_semibold"
+                                android:textStyle="bold"
+                                android:textSize="10.5sp"
+                                android:textColor="@color/white"
+                                android:background="@drawable/bg_ks_header_glass_pill"
+                                android:paddingHorizontal="8dp"
+                                android:paddingVertical="2dp" />
+                        </LinearLayout>
+
+                        <com.bumbuhabang.kossaku.ui.view.RollingNumberTextView
+                            android:id="@+id/tvTotalPocketBalance"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Rp 0"
+                            android:fontFamily="@font/nunito_black"
+                            android:textStyle="bold"
+                            android:textSize="24sp"
+                            android:textColor="@color/white" />
+
+                        <TextView
+                            android:id="@+id/tvTotalPocketTargetInfo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Buat kantong untuk memisahkan uang sesuai tujuan"
+                            android:textSize="11sp"
+                            android:textColor="#CCFFFFFF" />
+
+                        <ProgressBar
+                            android:id="@+id/progressTotalPocket"
+                            style="@android:style/Widget.ProgressBar.Horizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="5dp"
+                            android:layout_marginTop="8dp"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressDrawable="@drawable/bg_progress_today" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="end">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Sisa jatah hari ini"
+                            android:textSize="11sp"
+                            android:textColor="#CCFFFFFF" />
+
+                        <com.bumbuhabang.kossaku.ui.view.RollingNumberTextView
+                            android:id="@+id/tvDailyRemainingForTarget"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Rp 0"
+                            android:fontFamily="@font/nunito_black"
+                            android:textStyle="bold"
+                            android:textSize="16sp"
+                            android:textColor="@color/ks_sun" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSaveDailyToTarget"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_marginTop="8dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingHorizontal="14dp"
+                            android:text="Simpan Sisa"
+                            android:textAllCaps="false"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textStyle="bold"
+                            android:textSize="11.5sp"
+                            android:textColor="@color/ks_on_sun"
+                            app:backgroundTint="@color/ks_sun"
+                            app:cornerRadius="999dp" />
+                    </LinearLayout>
+                </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvPocketListTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Sisa jatah hari ini"
+                    android:paddingHorizontal="@dimen/ks_margin_screen"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="8dp"
+                    android:text="Daftar kantongmu"
                     android:fontFamily="@font/nunito_semibold"
                     android:textStyle="bold"
-                    android:textSize="11sp"
-                    android:textColor="@color/on_surface"
-                    android:background="@drawable/bg_wondr_promo_lime_pill"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="3.5dp" />
-
-                <TextView
-                    android:id="@+id/tvDailyRemainingForTarget"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rp 0"
-                    android:fontFamily="@font/nunito_black"
-                    android:textStyle="bold"
-                    android:textSize="22sp"
-                    android:letterSpacing="-0.02"
-                    android:textColor="@color/on_surface"
-                    android:layout_marginTop="10dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSaveDailyToTarget"
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="12dp"
-                    android:text="Simpan Sisa"
-                    android:textSize="12.5sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/white"
-                    app:backgroundTint="@color/primary"
-                    app:cornerRadius="999dp" />
-            </LinearLayout>
-
-            <!-- Right Column: Target List -->
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
+                    android:textSize="15sp"
+                    android:textColor="@color/on_surface" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvTargets"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:paddingStart="@dimen/ks_pane_gutter_half"
-                    android:paddingEnd="@dimen/ks_margin_screen"
-                    android:paddingTop="16dp"
-                    android:clipToPadding="false"
-                    android:paddingBottom="@dimen/ks_nav_clearance_with_fab" />
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    android:paddingHorizontal="11dp"
+                    android:clipToPadding="false" />
 
                 <LinearLayout
                     android:id="@+id/layoutEmptyTargets"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:gravity="center"
+                    android:gravity="center_horizontal"
                     android:paddingHorizontal="28dp"
+                    android:paddingVertical="24dp"
                     android:visibility="gone">
 
                     <TextView
@@ -132,30 +215,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:text="Belum ada target tabungan.\nYuk buat barang impian atau dana tujuan pertamamu!"
+                        android:text="Belum ada kantong uang.\nKetuk tombol Buat kantong di bawah untuk memisahkan uangmu sesuai kebutuhan."
                         android:textAlignment="center"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp"
-                        android:lineSpacingExtra="3dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnEmptyAddTarget"
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="12dp"
-                        android:text="+ Buat Target Pertama"
-                        android:textAllCaps="false"
-                        android:fontFamily="@font/nunito_semibold"
-                        android:textStyle="bold"
-                        android:textSize="12sp"
-                        android:textColor="@color/white"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        app:backgroundTint="@color/primary"
-                        app:cornerRadius="999dp" />
+                        android:lineSpacingExtra="4dp" />
                 </LinearLayout>
-            </FrameLayout>
-        </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
@@ -166,8 +233,8 @@
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="@dimen/ks_nav_fab_margin_bottom"
-        android:text="Tambah target"
-        android:contentDescription="Tambah target"
+        android:text="Buat kantong"
+        android:contentDescription="Buat kantong baru"
         android:fontFamily="@font/nunito_semibold"
         android:textStyle="bold"
         android:textSize="12.5sp"

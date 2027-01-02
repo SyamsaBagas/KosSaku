@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="24dp">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_drag_handle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Filter Menu Hemat"
+                android:fontFamily="@font/nunito_semibold"
+                android:textStyle="bold"
+                android:textSize="18sp"
+                android:textColor="@color/on_surface" />
+
+            <ImageButton
+                android:id="@+id/btnCloseMenuFilter"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_close"
+                app:tint="@color/text_secondary"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/batal" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_soft" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="14dp">
+
+            <!-- Kategori -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Kategori"
+                android:fontFamily="@font/nunito_semibold"
+                android:textSize="13sp"
+                android:textColor="@color/text_secondary"
+                android:layout_marginBottom="6dp" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupFilterMenuCat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:chipSpacingHorizontal="6dp"
+                app:chipSpacingVertical="2dp"
+                android:layout_marginBottom="14dp">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMenuFilterCatAll"
+                    style="@style/Widget.KosSaku.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Semua" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMenuFilterCatSarapan"
+                    style="@style/Widget.KosSaku.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sarapan" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMenuFilterCatSiang"
+                    style="@style/Widget.KosSaku.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Makan Siang" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMenuFilterCatMalam"
+                    style="@style/Widget.KosSaku.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Makan Malam" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMenuFilterCatSnack"
+                    style="@style/Widget.KosSaku.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Snack" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Rentang Harga -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Rentang Harga"
+                android:fontFamily="@font/nunito_semibold"
+                android:textSize="13sp"
+                android:textColor="@color/text_secondary"
+                android:layout_marginBottom="6dp" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupFilterMenuPrice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:chipSpacingHorizontal="6dp"
+                app:chipSpacingVertical="2dp"
+                android:layout_marginBottom="14dp">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMenuFilterPriceAll"
+                    style="@style/Widget.KosSaku.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Semua Harga" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMenuFilterPrice5k"
+                    style="@style/Widget.KosSaku.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="≤ Rp 5rb" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMenuFilterPrice10k"
+                    style="@style/Widget.KosSaku.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="≤ Rp 10rb" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMenuFilterPrice15k"
+                    style="@style/Widget.KosSaku.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="≤ Rp 15rb" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Tipe Menu -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tipe Menu"
+                android:fontFamily="@font/nunito_semibold"
+                android:textSize="13sp"
+                android:textColor="@color/text_secondary"
+                android:layout_marginBottom="6dp" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupFilterMenuType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:chipSpacingHorizontal="6dp"
+                app:chipSpacingVertical="2dp"
+                android:layout_marginBottom="14dp">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMenuFilterTypeAll"
+                    style="@style/Widget.KosSaku.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Semua" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMenuFilterTypeResep"
+                    style="@style/Widget.KosSaku.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ada Resep" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipMenuFilterTypeRekomendasi"
+                    style="@style/Widget.KosSaku.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Rekomendasi Beli" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Sesuai Jatah Hari Ini Switch -->
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchFilterMenuAffordable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tampilkan hanya yang sesuai jatah hari ini"
+                android:fontFamily="@font/nunito_semibold"
+                android:textSize="13sp"
+                android:textColor="@color/on_surface"
+                android:layout_marginBottom="18dp"
+                app:thumbTint="@color/switch_thumb_selector"
+                app:trackTint="@color/switch_track_selector" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnResetMenuFilterSheet"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="Reset"
+                    android:textAllCaps="false"
+                    android:fontFamily="@font/nunito_semibold"
+                    android:textColor="@color/text_secondary"
+                    app:backgroundTint="@color/surface"
+                    app:strokeColor="@color/border_soft"
+                    app:cornerRadius="999dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnApplyMenuFilterSheet"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1.5"
+                    android:layout_marginStart="10dp"
+                    android:text="Terapkan Filter"
+                    android:textAllCaps="false"
+                    android:fontFamily="@font/nunito_semibold"
+                    android:textStyle="bold"
+                    android:textColor="@color/white"
+                    app:backgroundTint="@color/primary"
+                    app:cornerRadius="999dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

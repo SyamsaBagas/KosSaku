@@ -5,8 +5,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.Toast
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.bumbuhabang.kossaku.ui.KosSakuDialog
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.button.MaterialButton
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -143,15 +147,21 @@ class BrankasFragment : Fragment() {
         }
 
         if (budget.isBrankasLocked) {
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Buka Kunci Brankas")
-                .setMessage("Brankas ini dikunci agar aman sampai kiriman berikutnya. Buka kunci sekarang?")
-                .setPositiveButton("Buka Kunci") { _, _ ->
+            KosSakuDialog.showConfirm(
+                context = requireContext(),
+                title = "Buka Kunci Brankas?",
+                message = "Brankas ini dikunci agar dana wajib dan darurat tetap aman sampai kiriman berikutnya. Buka kunci sekarang?",
+                iconRes = R.drawable.ic_lock_open,
+                tone = KosSakuDialog.Tone.WARNING,
+                highlightLabel = "Saldo Diamankan",
+                highlightValue = CurrencyFormatter.format(budget.brankasAmount),
+                positiveText = "Buka Kunci",
+                onPositive = {
                     dashboardViewModel.toggleBrankasLock(budget)
                     Toast.makeText(requireContext(), "Brankas dibuka", Toast.LENGTH_SHORT).show()
-                }
-                .setNegativeButton(R.string.batal, null)
-                .show()
+                },
+                negativeText = getString(R.string.batal)
+            )
         } else {
             dashboardViewModel.toggleBrankasLock(budget)
             Toast.makeText(requireContext(), "Brankas dikunci kembali", Toast.LENGTH_SHORT).show()
@@ -176,11 +186,18 @@ class BrankasFragment : Fragment() {
             return
         }
 
+        val sheet = BottomSheetDialog(requireContext(), R.style.ThemeOverlay_KosSaku_BottomSheetDialog)
         val dialogView = LayoutInflater.from(requireContext())
             .inflate(R.layout.dialog_edit_brankas, null)
+        sheet.setContentView(dialogView)
+        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        sheet.behavior.skipCollapsed = true
 
         val etBrankas = dialogView.findViewById<EditText>(R.id.etBrankasAmount)
         val etFixedCost = dialogView.findViewById<EditText>(R.id.etFixedCostAmount)
+        val btnClose = dialogView.findViewById<ImageButton>(R.id.btnCloseEditBrankas)
+        val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnCancelEditBrankas)
+        val btnSave = dialogView.findViewById<MaterialButton>(R.id.btnSaveEditBrankas)
 
         val draft = restoringDraft ?: UiDraftViewModel.EditBrankasDraft(
             brankasText = CurrencyFormatter.formatPlainNumber(budget.brankasAmount),
@@ -204,37 +221,37 @@ class BrankasFragment : Fragment() {
             draft.fixedCostText = etFixedCost.text?.toString().orEmpty()
         }
 
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setView(dialogView)
-            .setPositiveButton(R.string.simpan) { _, _ ->
-                val brankas = CurrencyFormatter.parsePlainNumber(etBrankas.text?.toString()) ?: 0.0
-                val fixedCost = CurrencyFormatter.parsePlainNumber(etFixedCost.text?.toString()) ?: 0.0
-                val maxAvailable = dashboardViewModel.liveTotalMoney.value ?: budget.currentBalance
+        UiMotion.attachPressBounce(btnCancel, btnSave)
+        btnClose.setOnClickListener { UiMotion.dismissDialogWithExit(sheet, dialogView) }
+        btnCancel.setOnClickListener { UiMotion.dismissDialogWithExit(sheet, dialogView) }
+        btnSave.setOnClickListener {
+            val brankas = CurrencyFormatter.parsePlainNumber(etBrankas.text?.toString()) ?: 0.0
+            val fixedCost = CurrencyFormatter.parsePlainNumber(etFixedCost.text?.toString()) ?: 0.0
+            val maxAvailable = dashboardViewModel.liveTotalMoney.value ?: budget.currentBalance
 
-                if (brankas >= 0 && fixedCost >= 0) {
-                    if (brankas + fixedCost > maxAvailable) {
-                        Toast.makeText(
-                            requireContext(),
-                            "Brankas + biaya tetap melebihi sisa uang saat ini (${CurrencyFormatter.format(maxAvailable)})",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        return@setPositiveButton
-                    }
-                    dashboardViewModel.updateBrankas(budget, brankas, fixedCost)
-                    Toast.makeText(requireContext(), "Brankas diperbarui", Toast.LENGTH_SHORT).show()
+            if (brankas >= 0 && fixedCost >= 0) {
+                if (brankas + fixedCost > maxAvailable) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Brankas + biaya tetap melebihi sisa uang saat ini (${CurrencyFormatter.format(maxAvailable)})",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return@setOnClickListener
                 }
+                dashboardViewModel.updateBrankas(budget, brankas, fixedCost)
+                Toast.makeText(requireContext(), "Brankas diperbarui", Toast.LENGTH_SHORT).show()
+                sheet.dismiss()
             }
-            .setNegativeButton(R.string.batal, null)
-            .create()
+        }
 
         captureActiveDialogDraft = {
             draft.brankasText = etBrankas.text?.toString().orEmpty()
             draft.fixedCostText = etFixedCost.text?.toString().orEmpty()
         }
-        activeDialog = dialog
+        activeDialog = sheet
 
-        dialog.setOnDismissListener {
-            if (activeDialog === dialog) {
+        sheet.setOnDismissListener {
+            if (activeDialog === sheet) {
                 activeDialog = null
                 captureActiveDialogDraft = null
             }
@@ -242,7 +259,7 @@ class BrankasFragment : Fragment() {
                 uiDraftViewModel.activeEditBrankasDraft = null
             }
         }
-        dialog.show()
+        sheet.show()
     }
 
     private fun handleMoveToTarget() {
@@ -262,25 +279,36 @@ class BrankasFragment : Fragment() {
 
         val activeTargets = targetViewModel.allTargets.value?.filter { !it.isCompleted }.orEmpty()
         if (activeTargets.isEmpty()) {
-            Toast.makeText(requireContext(), "Buat target tabungan terlebih dahulu di tab Target", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Buat kantong uang terlebih dahulu di tab Kantong", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val names = activeTargets.map { it.name }.toTypedArray()
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Pindahkan ${CurrencyFormatter.format(budget.brankasAmount)} ke Target")
-            .setItems(names) { _, which ->
-                val target = activeTargets[which]
-                targetViewModel.addSaving(target, budget.brankasAmount, deductFromDailyBudget = false)
-                dashboardViewModel.transferBrankasToTarget(budget)
-                Toast.makeText(
-                    requireContext(),
-                    "Dana brankas dipindahkan ke ${target.name}",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-            .setNegativeButton(R.string.batal, null)
-            .show()
+        val options = activeTargets.map { target ->
+            val purpose = target.iconEmoji.ifBlank { "Kantong Saku" }
+            KosSakuDialog.PickerOption(
+                title = target.name,
+                subtitle = purpose,
+                badgeText = CurrencyFormatter.format(target.savedAmount),
+                iconRes = R.drawable.ic_target,
+                tone = KosSakuDialog.Tone.PRIMARY,
+                onClick = {
+                    targetViewModel.addSaving(target, budget.brankasAmount, deductFromDailyBudget = false)
+                    dashboardViewModel.transferBrankasToTarget(budget)
+                    Toast.makeText(
+                        requireContext(),
+                        "Dana brankas dipindahkan ke ${target.name}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            )
+        }
+        KosSakuDialog.showPicker(
+            context = requireContext(),
+            title = "Pindahkan ke Kantong",
+            subtitle = "Pilih kantong tujuan untuk dana ${CurrencyFormatter.format(budget.brankasAmount)}",
+            headerIconRes = R.drawable.ic_swap_horiz,
+            options = options
+        )
     }
 
     private fun handleUseBrankasToSaku() {

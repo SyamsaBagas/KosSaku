@@ -82,18 +82,20 @@ class UiDraftViewModel : ViewModel() {
 
     var activeAddCustomMenuDraft: AddCustomMenuDraft? = null
 
-    // Target screen dialog drafts
+    // Target / Kantong screen dialog drafts
     data class AddTargetDraft(
         var editingTargetId: Long? = null,
         var nameText: String = "",
         var amountText: String = "",
         var savedAmountText: String = "",
-        var selectedTag: String = "Elektronik"
+        var selectedTag: String = ""
     )
 
     data class AddSavingDraft(
         var targetId: Long,
-        var amountText: String = ""
+        var amountText: String = "",
+        var isWithdraw: Boolean = false,
+        var affectDailyOrExpense: Boolean = false
     )
 
     var activeAddTargetDraft: AddTargetDraft? = null

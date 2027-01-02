@@ -5,7 +5,7 @@
     <string name="nav_dashboard">Ringkasan</string>
     <string name="nav_riwayat">Riwayat</string>
     <string name="nav_menu">Menu Hemat</string>
-    <string name="nav_target">Target</string>
+    <string name="nav_target">Kantong</string>
     <string name="nav_brankas">Brankas</string>
 
     <string name="sisa_uang">Sisa Uang</string>
@@ -15,7 +15,7 @@
     <string name="total_pengeluaran">Pengeluaran Siklus Ini</string>
     <string name="pengeluaran_hari_ini">Hari Ini</string>
     <string name="tambah_pengeluaran">Catat Pengeluaran</string>
-    <string name="tambah_target">Target Baru</string>
+    <string name="tambah_target">Buat Kantong Baru</string>
     <string name="atur_budget">Atur Uang &amp; Siklus</string>
     <string name="edit_budget">Atur Uang</string>
     <string name="simpan">Simpan</string>
@@ -28,15 +28,15 @@
     <string name="hint_uang_sekarang">Uang yang ada sekarang</string>
     <string name="hint_brankas">Brankas dana darurat</string>
     <string name="hint_biaya_tetap">Biaya tetap belum dibayar (kos/listrik)</string>
-    <string name="hint_nama_target">Nama target (cth: Laptop, Sepatu)</string>
-    <string name="hint_target_amount">Target nominal</string>
-    <string name="hint_tabung">Nominal tabungan</string>
+    <string name="hint_nama_target">Nama kantong (cth: Jajan, Tabungan, Kos)</string>
+    <string name="hint_target_amount">Target alokasi dana</string>
+    <string name="hint_tabung">Nominal dana</string>
 
     <string name="rekomendasi_menu">Menu Hemat</string>
     <string name="menu_sesuai_budget">Rekomendasi makan sesuai jatah harian tersisa</string>
     <string name="brankas_title">Brankas Dana</string>
     <string name="brankas_desc">Pisahkan dana darurat dan biaya tetap dari uang harian</string>
-    <string name="target_title">Target Tabungan</string>
+    <string name="target_title">Kantong Saku</string>
     <string name="belum_ada_data">Belum ada catatan pengeluaran.\nKetuk tombol + untuk mulai mencatat.</string>
     <string name="belum_atur_budget">Atur nominal uang dan jadwal kiriman untuk melihat jatah harian.</string>
 

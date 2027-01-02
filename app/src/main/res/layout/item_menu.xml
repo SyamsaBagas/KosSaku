@@ -78,48 +78,18 @@
         android:orientation="vertical"
         android:layout_marginStart="12dp">
 
-        <!-- Row 1: Title + Optional Custom Edit/Delete -->
-        <LinearLayout
+        <!-- Row 1: Clean Menu Title (Edit/Delete available cleanly inside Detail Sheet) -->
+        <TextView
+            android:id="@+id/tvMenuName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-
-            <TextView
-                android:id="@+id/tvMenuName"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Nasi Goreng"
-                android:fontFamily="@font/nunito_semibold"
-                android:textStyle="bold"
-                android:textSize="15sp"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:textColor="@color/on_surface" />
-
-            <ImageButton
-                android:id="@+id/btnEditCustomMenu"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:padding="5dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_edit"
-                app:tint="@color/text_secondary"
-                android:visibility="gone"
-                android:contentDescription="Edit menu" />
-
-            <ImageButton
-                android:id="@+id/btnDeleteCustomMenu"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:padding="5dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_delete"
-                app:tint="@color/text_tertiary"
-                android:visibility="gone"
-                android:contentDescription="@string/hapus" />
-        </LinearLayout>
+            android:text="Nasi Goreng"
+            android:fontFamily="@font/nunito_semibold"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/on_surface" />
 
         <!-- Row 2: Simple Category & Content Type -->
         <TextView

@@ -158,4 +158,18 @@
     <color name="ks_menu_search_bg">#16261E</color>
     <color name="ks_menu_tab_active">#4ADE80</color>
     <color name="ks_menu_divider">@color/ks_border</color>
+
+    <!-- Kantong Saku (Krom Bank-style Pocket Accents - Dark Mode) -->
+    <color name="ks_pocket_jajan_bg">#362A12</color>
+    <color name="ks_pocket_jajan_fg">#FBBF24</color>
+    <color name="ks_pocket_nabung_bg">#163624</color>
+    <color name="ks_pocket_nabung_fg">#4ADE80</color>
+    <color name="ks_pocket_kebutuhan_bg">#142E3D</color>
+    <color name="ks_pocket_kebutuhan_fg">#38BDF8</color>
+    <color name="ks_pocket_darurat_bg">#3A1B1B</color>
+    <color name="ks_pocket_darurat_fg">#F87171</color>
+    <color name="ks_pocket_hiburan_bg">#291E40</color>
+    <color name="ks_pocket_hiburan_fg">#C084FC</color>
+    <color name="ks_pocket_lainnya_bg">#1B3326</color>
+    <color name="ks_pocket_lainnya_fg">#6EE7B7</color>
 </resources>

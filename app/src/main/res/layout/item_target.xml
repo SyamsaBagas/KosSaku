@@ -1,157 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardPocketRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_pocket_card"
+    android:padding="14dp"
+    android:layout_marginHorizontal="5dp"
+    android:layout_marginBottom="10dp"
     android:clickable="true"
-    android:focusable="true"
-    app:rippleColor="@color/ks_shadow"
-    app:cardCornerRadius="20dp"
-    app:cardElevation="0dp"
-    app:cardBackgroundColor="@color/surface"
-    app:strokeWidth="1dp"
-    app:strokeColor="@color/border_soft"
-    android:layout_marginBottom="12dp">
+    android:focusable="true">
 
+    <!-- Top Row: Colored Icon + Progress Pill -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <FrameLayout
+            android:id="@+id/layoutTargetIcon"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_wondr_squircle"
+            android:backgroundTint="@color/ks_pocket_nabung_bg">
+
+            <ImageView
+                android:id="@+id/ivTargetIcon"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_wallet"
+                app:tint="@color/ks_pocket_nabung_fg"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tvTargetPercent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-
-            <!-- Category Icon Squircle (48dp M3 leading visual) -->
-            <FrameLayout
-                android:id="@+id/layoutTargetIcon"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_wondr_squircle"
-                android:backgroundTint="@color/tile_purple">
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_target"
-                    app:tint="@color/on_surface"
-                    android:importantForAccessibility="no" />
-            </FrameLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="8dp">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-
-                    <TextView
-                        android:id="@+id/tvTargetName"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Laptop"
-                        android:fontFamily="@font/nunito_semibold"
-                        android:textStyle="bold"
-                        android:textSize="15.5sp"
-                        android:textColor="@color/on_surface" />
-
-                    <TextView
-                        android:id="@+id/tvTargetCategory"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Elektronik"
-                        android:fontFamily="@font/nunito_semibold"
-                        android:textSize="11sp"
-                        android:textColor="@color/text_secondary"
-                        android:background="@drawable/bg_wondr_search_pill"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="2dp"
-                        android:layout_marginStart="8dp" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tvTargetProgress"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rp 500.000 / Rp 5.000.000"
-                    android:textSize="12.5sp"
-                    android:textColor="@color/text_secondary"
-                    android:layout_marginTop="3dp" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvTargetPercent"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="10%"
-                android:fontFamily="@font/nunito_semibold"
-                android:textStyle="bold"
-                android:textSize="14sp"
-                android:textColor="@color/income_green" />
-        </LinearLayout>
-
-        <ProgressBar
-            android:id="@+id/progressTarget"
-            style="@android:style/Widget.ProgressBar.Horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_marginTop="16dp"
-            android:max="100"
-            android:progress="10"
-            android:progressDrawable="@drawable/bg_progress_bar" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginTop="12dp">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAddSaving"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_weight="1"
-                android:text="Tambah Tabungan"
-                android:textSize="12.5sp"
-                android:textStyle="bold"
-                android:textColor="@color/ks_on_sun"
-                app:backgroundTint="@color/wondr_lime"
-                app:cornerRadius="999dp"
-                android:layout_marginEnd="8dp" />
-
-            <ImageButton
-                android:id="@+id/btnEditTarget"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:padding="13dp"
-                android:src="@drawable/ic_edit"
-                app:tint="@color/text_secondary"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Edit target" />
-
-            <ImageButton
-                android:id="@+id/btnDeleteTarget"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:padding="13dp"
-                android:src="@drawable/ic_delete"
-                app:tint="@color/text_tertiary"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/hapus" />
-        </LinearLayout>
+            android:text="50%"
+            android:fontFamily="@font/nunito_semibold"
+            android:textStyle="bold"
+            android:textSize="10.5sp"
+            android:textColor="@color/ks_pocket_nabung_fg"
+            android:background="@drawable/bg_category_chip"
+            android:paddingHorizontal="7dp"
+            android:paddingVertical="2.5dp" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+    <!-- Pocket Name & Manual Purpose Subtitle -->
+    <TextView
+        android:id="@+id/tvTargetName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="11dp"
+        android:text="Kantong Jajan"
+        android:fontFamily="@font/nunito_semibold"
+        android:textStyle="bold"
+        android:textSize="14.5sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="@color/on_surface" />
+
+    <TextView
+        android:id="@+id/tvTargetCategory"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="Untuk jajan &amp; kopi"
+        android:fontFamily="@font/nunito"
+        android:textSize="11sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="@color/text_secondary" />
+
+    <!-- Current Balance (Hero Number on Pocket Card) -->
+    <TextView
+        android:id="@+id/tvTargetSaved"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Rp 95.000"
+        android:fontFamily="@font/nunito_black"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="@color/on_surface" />
+
+    <TextView
+        android:id="@+id/tvTargetGoal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
+        android:text="Target Rp 150.000"
+        android:textSize="10.5sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="@color/text_tertiary" />
+
+    <!-- Slim Progress Bar -->
+    <ProgressBar
+        android:id="@+id/progressTarget"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="10dp"
+        android:max="100"
+        android:progress="63"
+        android:progressDrawable="@drawable/bg_progress_bar" />
+
+</LinearLayout>

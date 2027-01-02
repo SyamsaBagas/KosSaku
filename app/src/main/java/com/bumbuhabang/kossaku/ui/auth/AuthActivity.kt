@@ -17,13 +17,13 @@ import com.bumbuhabang.kossaku.R
 import com.bumbuhabang.kossaku.data.model.UserAccount
 import com.bumbuhabang.kossaku.data.model.UserPersonaType
 import com.bumbuhabang.kossaku.databinding.ActivityAuthBinding
+import com.bumbuhabang.kossaku.ui.KosSakuDialog
 import com.bumbuhabang.kossaku.ui.MainActivity
 import com.bumbuhabang.kossaku.ui.UiMotion
 import com.bumbuhabang.kossaku.util.AppPreferences
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.UUID
 import kotlinx.coroutines.launch
 
@@ -206,16 +206,17 @@ class AuthActivity : AppCompatActivity() {
     private fun launchGoogleSignInApi() {
         val webClientId = getString(R.string.google_web_client_id).trim()
         if (webClientId.isBlank() || !webClientId.endsWith(".apps.googleusercontent.com")) {
-            MaterialAlertDialogBuilder(this)
-                .setTitle("Google Client ID Belum Dipasang")
-                .setMessage(
-                    "Untuk mengaktifkan login Gmail asli lewat Google Sign-In API:\n\n" +
-                        "1. Buat OAuth Client ID (Android & Web) di Google Cloud Console untuk package:\n" +
-                        "   com.bumbuhabang.kossaku\n\n" +
-                        "2. Tempel Web Client ID (*.apps.googleusercontent.com) ke string 'google_web_client_id' di res/values/strings.xml lalu jalankan ulang aplikasi."
-                )
-                .setPositiveButton("Mengerti", null)
-                .show()
+            KosSakuDialog.showConfirm(
+                context = this,
+                title = "Google Client ID Belum Dipasang",
+                message = "Untuk mengaktifkan login Gmail asli lewat Google Sign-In API:\n\n" +
+                    "1. Buat OAuth Client ID (Android & Web) di Google Cloud Console untuk package com.bumbuhabang.kossaku\n\n" +
+                    "2. Tempel Web Client ID (*.apps.googleusercontent.com) ke string 'google_web_client_id' di res/values/strings.xml lalu jalankan ulang aplikasi.",
+                iconRes = R.drawable.ic_info_circle,
+                tone = KosSakuDialog.Tone.INFO,
+                positiveText = "Mengerti",
+                negativeText = null
+            )
             return
         }
 

@@ -1,20 +1,23 @@
 package com.bumbuhabang.kossaku.ui.brankas
 
 import android.content.Context
-import android.text.InputType
-import android.widget.HorizontalScrollView
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import com.bumbuhabang.kossaku.R
+import com.bumbuhabang.kossaku.ui.KosSakuDialog
+import com.bumbuhabang.kossaku.ui.UiMotion
 import com.bumbuhabang.kossaku.util.BudgetCalculator
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
-import com.google.android.material.chip.ChipGroup
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 
 object BrankasEmergencyDialog {
 
@@ -37,31 +40,36 @@ object BrankasEmergencyDialog {
         val coverAmount = minOf(shortfall, availableBrankas)
 
         val title = if (safeSpendable <= 0.0) {
-            "Uang Saku Habis (Rp 0)"
+            "Uang Saku Habis"
         } else {
             "Uang Saku Tidak Cukup"
         }
 
+        val highlightLabel = if (safeSpendable <= 0.0) {
+            "Saldo Brankas Tersedia"
+        } else {
+            "Kekurangan untuk \"$expenseDesc\""
+        }
+        val highlightValue = if (safeSpendable <= 0.0) {
+            CurrencyFormatter.format(availableBrankas)
+        } else {
+            CurrencyFormatter.format(shortfall)
+        }
+
         val message = buildString {
             if (safeSpendable <= 0.0) {
-                append("Uang sakumu saat ini sudah habis, tapi masih ada ")
-                append(CurrencyFormatter.format(availableBrankas))
-                append(" di Brankas.\n\n")
+                append("Uang sakumu saat ini Rp 0, tapi masih ada dana cadangan di Brankas.\n\n")
             } else {
                 append("Sisa uang sakumu tinggal ")
                 append(CurrencyFormatter.format(safeSpendable))
-                append(", kurang ")
-                append(CurrencyFormatter.format(shortfall))
-                append(" untuk \"")
-                append(expenseDesc)
-                append("\" (")
+                append(" untuk pengeluaran ")
                 append(CurrencyFormatter.format(expenseAmount))
-                append(").\n\n")
+                append(".\n\n")
             }
             if (availableBrankas >= shortfall) {
                 append("Ambil ")
                 append(CurrencyFormatter.format(coverAmount))
-                append(" dari Brankas untuk membayar pengeluaran ini?")
+                append(" dari Brankas untuk menutup pengeluaran ini?")
             } else {
                 append("Dana Brankas (")
                 append(CurrencyFormatter.format(availableBrankas))
@@ -69,23 +77,26 @@ object BrankasEmergencyDialog {
             }
         }
 
-        MaterialAlertDialogBuilder(context)
-            .setTitle(title)
-            .setMessage(message)
-            .setPositiveButton("Pakai Brankas (${CurrencyFormatter.format(coverAmount)})") { _, _ ->
-                onCoverFromBrankas(coverAmount)
-            }
-            .setNeutralButton("Cairkan Lebih") { _, _ ->
-                onOpenCustomDisburse(shortfall)
-            }
-            .setNegativeButton("Tanpa Brankas") { _, _ ->
-                onRecordAnyway()
-            }
-            .show()
+        KosSakuDialog.showConfirm(
+            context = context,
+            title = title,
+            message = message,
+            iconRes = R.drawable.ic_warning_triangle,
+            tone = KosSakuDialog.Tone.WARNING,
+            highlightLabel = highlightLabel,
+            highlightValue = highlightValue,
+            positiveText = "Pakai Brankas (${CurrencyFormatter.format(coverAmount)})",
+            onPositive = { onCoverFromBrankas(coverAmount) },
+            neutralText = "Cairkan Nominal Lain",
+            onNeutral = { onOpenCustomDisburse(shortfall) },
+            negativeText = "Catat Tanpa Brankas",
+            onNegative = { onRecordAnyway() },
+            forceStacked = true
+        )
     }
 
     /**
-     * Dialog untuk mencairkan sejumlah dana dari Brankas kembali ke Saku Utama
+     * Bottom sheet untuk mencairkan sejumlah dana dari Brankas kembali ke Saku Utama
      * (bisa dialokasikan penuh ke jatah hari ini atau dibagi rata ke sisa hari siklus).
      */
     fun showDisburseDialog(
@@ -100,44 +111,29 @@ object BrankasEmergencyDialog {
             return
         }
 
-        val density = context.resources.displayMetrics.density
-        val padH = (22 * density).toInt()
-        val padTop = (8 * density).toInt()
+        val sheet = BottomSheetDialog(context, R.style.ThemeOverlay_KosSaku_BottomSheetDialog)
+        val view = LayoutInflater.from(context).inflate(R.layout.dialog_brankas_disburse, null)
+        sheet.setContentView(view)
+        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        sheet.behavior.skipCollapsed = true
 
-        val root = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(padH, padTop, padH, 0)
-        }
+        val tvBalance = view.findViewById<TextView>(R.id.tvDisburseAvailableBalance)
+        val tvLockNotice = view.findViewById<TextView>(R.id.tvDisburseLockNotice)
+        val etAmount = view.findViewById<TextInputEditText>(R.id.etDisburseAmount)
+        val chip25k = view.findViewById<Chip>(R.id.chipDisburse25k)
+        val chip50k = view.findViewById<Chip>(R.id.chipDisburse50k)
+        val chip100k = view.findViewById<Chip>(R.id.chipDisburse100k)
+        val chipAll = view.findViewById<Chip>(R.id.chipDisburseAll)
+        val cardModeToday = view.findViewById<LinearLayout>(R.id.cardModeToday)
+        val cardModeSpread = view.findViewById<LinearLayout>(R.id.cardModeSpread)
+        val ivTodayCheck = view.findViewById<ImageView>(R.id.ivModeTodayCheck)
+        val ivSpreadCheck = view.findViewById<ImageView>(R.id.ivModeSpreadCheck)
+        val btnClose = view.findViewById<ImageButton>(R.id.btnCloseDisburseSheet)
+        val btnCancel = view.findViewById<MaterialButton>(R.id.btnCancelDisburse)
+        val btnConfirm = view.findViewById<MaterialButton>(R.id.btnConfirmDisburse)
 
-        val infoText = TextView(context).apply {
-            text = buildString {
-                append("Saldo Brankas tersedia: ")
-                append(CurrencyFormatter.format(availableBrankas))
-                if (isBrankasLocked) {
-                    append("\n(Brankas sedang terkunci — pencairan darurat akan langsung masuk ke Saku Utama)")
-                }
-            }
-            textSize = 12.5f
-            setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
-        }
-        root.addView(infoText)
-
-        val tilAmount = TextInputLayout(context).apply {
-            hint = "Nominal yang ingin dipakai"
-            prefixText = "Rp "
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            lp.topMargin = (12 * density).toInt()
-            layoutParams = lp
-        }
-        val etAmount = TextInputEditText(tilAmount.context).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER
-            maxLines = 1
-        }
-        tilAmount.addView(etAmount)
-        root.addView(tilAmount)
+        tvBalance.text = CurrencyFormatter.format(availableBrankas)
+        tvLockNotice.visibility = if (isBrankasLocked) View.VISIBLE else View.GONE
 
         val defaultVal = (suggestedAmount?.takeIf { it > 0.0 } ?: minOf(50_000.0, availableBrankas))
             .coerceAtMost(availableBrankas)
@@ -146,109 +142,71 @@ object BrankasEmergencyDialog {
         etAmount.setSelection(formattedDefault.length)
         CurrencyFormatter.attachThousandSeparator(etAmount)
 
-        // Quick-pick nominal chips
-        val quickScroll = HorizontalScrollView(context).apply {
-            isHorizontalScrollBarEnabled = false
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
+        fun setInputValue(value: Double) {
+            val txt = CurrencyFormatter.formatPlainNumber(value)
+            etAmount.setText(txt)
+            etAmount.setSelection(txt.length)
+        }
+
+        chip25k.visibility = if (25_000.0 < availableBrankas) View.VISIBLE else View.GONE
+        chip50k.visibility = if (50_000.0 < availableBrankas) View.VISIBLE else View.GONE
+        chip100k.visibility = if (100_000.0 < availableBrankas) View.VISIBLE else View.GONE
+        chipAll.text = "Semua (${CurrencyFormatter.format(availableBrankas)})"
+
+        chip25k.setOnClickListener { setInputValue(25_000.0) }
+        chip50k.setOnClickListener { setInputValue(50_000.0) }
+        chip100k.setOnClickListener { setInputValue(100_000.0) }
+        chipAll.setOnClickListener { setInputValue(availableBrankas) }
+
+        var selectedMode = BudgetCalculator.BrankasDisbursementMode.FOR_TODAY
+        fun renderModeSelection() {
+            val isToday = selectedMode == BudgetCalculator.BrankasDisbursementMode.FOR_TODAY
+            cardModeToday.setBackgroundResource(
+                if (isToday) R.drawable.bg_ks_picker_item_selected else R.drawable.bg_ks_picker_item
             )
-            lp.topMargin = (6 * density).toInt()
-            layoutParams = lp
+            cardModeSpread.setBackgroundResource(
+                if (!isToday) R.drawable.bg_ks_picker_item_selected else R.drawable.bg_ks_picker_item
+            )
+            ivTodayCheck.visibility = if (isToday) View.VISIBLE else View.INVISIBLE
+            ivSpreadCheck.visibility = if (!isToday) View.VISIBLE else View.INVISIBLE
         }
-        val quickChipGroup = ChipGroup(context).apply {
-            isSingleLine = true
+        renderModeSelection()
+
+        cardModeToday.setOnClickListener {
+            selectedMode = BudgetCalculator.BrankasDisbursementMode.FOR_TODAY
+            renderModeSelection()
+            UiMotion.popIcon(ivTodayCheck)
         }
-        val presets = listOf(25_000.0 to "25 Rb", 50_000.0 to "50 Rb", 100_000.0 to "100 Rb")
-            .filter { it.first < availableBrankas }
-        presets.forEach { (nom, label) ->
-            val chip = Chip(context).apply {
-                text = label
-                setOnClickListener {
-                    val txt = CurrencyFormatter.formatPlainNumber(nom)
-                    etAmount.setText(txt)
-                    etAmount.setSelection(txt.length)
+        cardModeSpread.setOnClickListener {
+            selectedMode = BudgetCalculator.BrankasDisbursementMode.SPREAD_EVENLY
+            renderModeSelection()
+            UiMotion.popIcon(ivSpreadCheck)
+        }
+
+        UiMotion.attachPressBounce(cardModeToday, cardModeSpread, btnCancel, btnConfirm)
+        btnClose.setOnClickListener { UiMotion.dismissDialogWithExit(sheet, view) }
+        btnCancel.setOnClickListener { UiMotion.dismissDialogWithExit(sheet, view) }
+
+        btnConfirm.setOnClickListener {
+            val amount = CurrencyFormatter.parsePlainNumber(etAmount.text?.toString()) ?: 0.0
+            when {
+                amount <= 0.0 -> {
+                    Toast.makeText(context, "Masukkan nominal yang valid", Toast.LENGTH_SHORT).show()
+                }
+                amount > availableBrankas -> {
+                    Toast.makeText(
+                        context,
+                        "Nominal melebihi saldo Brankas (${CurrencyFormatter.format(availableBrankas)})",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                else -> {
+                    sheet.dismiss()
+                    onConfirm(amount, selectedMode)
                 }
             }
-            quickChipGroup.addView(chip)
         }
-        val chipAll = Chip(context).apply {
-            text = "Semua (${CurrencyFormatter.format(availableBrankas)})"
-            setOnClickListener {
-                val txt = CurrencyFormatter.formatPlainNumber(availableBrankas)
-                etAmount.setText(txt)
-                etAmount.setSelection(txt.length)
-            }
-        }
-        quickChipGroup.addView(chipAll)
-        quickScroll.addView(quickChipGroup)
-        root.addView(quickScroll)
 
-        val modeLabel = TextView(context).apply {
-            text = "Alokasikan dana ke:"
-            textSize = 12f
-            setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            lp.topMargin = (12 * density).toInt()
-            layoutParams = lp
-        }
-        root.addView(modeLabel)
-
-        val modeGroup = ChipGroup(context).apply {
-            isSingleSelection = true
-            isSelectionRequired = true
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            lp.topMargin = (4 * density).toInt()
-            layoutParams = lp
-        }
-        val chipToday = Chip(context).apply {
-            id = android.view.View.generateViewId()
-            text = "Jatah Hari Ini"
-            isCheckable = true
-            isChecked = true
-        }
-        val chipSpread = Chip(context).apply {
-            id = android.view.View.generateViewId()
-            text = "Bagi Rata Sisa Hari"
-            isCheckable = true
-        }
-        modeGroup.addView(chipToday)
-        modeGroup.addView(chipSpread)
-        root.addView(modeGroup)
-
-        MaterialAlertDialogBuilder(context)
-            .setTitle("Pakai Dana Brankas")
-            .setView(root)
-            .setNegativeButton(R.string.batal, null)
-            .setPositiveButton("Cairkan ke Saku") { _, _ ->
-                val amount = CurrencyFormatter.parsePlainNumber(etAmount.text?.toString()) ?: 0.0
-                when {
-                    amount <= 0.0 -> {
-                        Toast.makeText(context, "Masukkan nominal yang valid", Toast.LENGTH_SHORT).show()
-                    }
-                    amount > availableBrankas -> {
-                        Toast.makeText(
-                            context,
-                            "Nominal melebihi saldo Brankas (${CurrencyFormatter.format(availableBrankas)})",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                    else -> {
-                        val mode = if (modeGroup.checkedChipId == chipSpread.id) {
-                            BudgetCalculator.BrankasDisbursementMode.SPREAD_EVENLY
-                        } else {
-                            BudgetCalculator.BrankasDisbursementMode.FOR_TODAY
-                        }
-                        onConfirm(amount, mode)
-                    }
-                }
-            }
-            .show()
+        sheet.show()
     }
 }

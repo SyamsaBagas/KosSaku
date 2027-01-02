@@ -6,6 +6,7 @@ import com.bumbuhabang.kossaku.data.model.FinancialStatus
 import com.bumbuhabang.kossaku.data.model.MenuContentType
 import com.bumbuhabang.kossaku.data.model.MenuItem
 import com.bumbuhabang.kossaku.data.model.MonthlyBudget
+import com.bumbuhabang.kossaku.ui.target.PocketGroup
 import com.bumbuhabang.kossaku.util.BudgetCalculator
 import com.bumbuhabang.kossaku.util.DateUtils
 import com.bumbuhabang.kossaku.util.MenuDataProvider
@@ -691,5 +692,17 @@ class KosSakuLogicTest {
         val related = MenuDataProvider.getRelatedMenus(sample, listOf(customRecipe), limit = 4)
         assertEquals(4, related.size)
         assertTrue(related.none { it.name == sample.name && it.customId == sample.customId })
+    }
+
+    @Test
+    fun pocketGroup_infersVisualStyleAndCategoryFromManualPurpose() {
+        assertEquals(PocketGroup.JAJAN, PocketGroup.inferVisualStyle("Jajan kopi harian"))
+        assertEquals(PocketGroup.NABUNG, PocketGroup.inferVisualStyle("Nabung beli laptop"))
+        assertEquals(PocketGroup.KEBUTUHAN, PocketGroup.inferVisualStyle("Bayar listrik & kos"))
+        assertEquals(PocketGroup.DARURAT, PocketGroup.inferVisualStyle("Dana jaga-jaga darurat"))
+        assertEquals(PocketGroup.HIBURAN, PocketGroup.inferVisualStyle("Liburan akhir semester"))
+        assertEquals(PocketGroup.LAINNYA, PocketGroup.inferVisualStyle("Kado ulang tahun"))
+        assertEquals("jajan", PocketGroup.toTransactionCategory("Jajan sore"))
+        assertEquals("makan", PocketGroup.toTransactionCategory("Kebutuhan kos"))
     }
 }
