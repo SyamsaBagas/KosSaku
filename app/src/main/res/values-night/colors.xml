@@ -139,4 +139,23 @@
     <color name="ks_tile_icon_green">#4ADE80</color>
     <color name="ks_tile_icon_pink">#F472B6</color>
     <color name="ks_tile_icon_neutral">#B5CCC0</color>
+
+    <!-- Menu Hemat (ShopeeFood-style Layout with KosSaku Green Theme - Dark Mode) -->
+    <color name="ks_menu_ribbon_hemat_bg">@color/ks_sun</color>
+    <color name="ks_menu_ribbon_hemat_text">@color/ks_on_sun</color>
+    <color name="ks_menu_ribbon_custom_bg">@color/ks_green_500</color>
+    <color name="ks_menu_ribbon_custom_text">@color/ks_on_sun</color>
+    <color name="ks_menu_tag_green">#4ADE80</color>
+    <color name="ks_menu_tag_green_border">#25633E</color>
+    <color name="ks_menu_tag_danger">@color/ks_danger</color>
+    <color name="ks_menu_tag_danger_border">#7A3232</color>
+    <color name="ks_menu_tag_hemat_text">#A3E635</color>
+    <color name="ks_menu_tag_hemat_border">#365E2B</color>
+    <color name="ks_menu_price_strip_bg">@color/ks_green_50</color>
+    <color name="ks_menu_price_accent">#4ADE80</color>
+    <color name="ks_menu_filter_bg">#16261E</color>
+    <color name="ks_menu_filter_active_bg">#1F3D2B</color>
+    <color name="ks_menu_search_bg">#16261E</color>
+    <color name="ks_menu_tab_active">#4ADE80</color>
+    <color name="ks_menu_divider">@color/ks_border</color>
 </resources>

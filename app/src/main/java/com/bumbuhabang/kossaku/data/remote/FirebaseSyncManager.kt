@@ -247,13 +247,18 @@ class FirebaseSyncManager(context: Context) {
     suspend fun upsertCustomMenu(uid: String, item: CustomMenuItem) {
         val db = firestore ?: return
         val docId = item.remoteId.ifBlank { return }
+        val remoteImageUrl = item.imageUrl.takeIf { it.startsWith("http", ignoreCase = true) }.orEmpty()
         val payload = hashMapOf<String, Any?>(
             "remoteId" to docId,
             "name" to item.name,
             "price" to item.price,
             "category" to item.category,
             "isTanggalTua" to item.isTanggalTua,
-            "imageUrl" to item.imageUrl,
+            "imageUrl" to remoteImageUrl,
+            "contentType" to item.contentType,
+            "ingredients" to item.ingredients,
+            "recipeSteps" to item.recipeSteps,
+            "recommendationNote" to item.recommendationNote,
             "createdAt" to item.createdAt,
             "updatedAt" to System.currentTimeMillis()
         )
@@ -405,6 +410,10 @@ class FirebaseSyncManager(context: Context) {
             category = getString("category") ?: "makan_siang",
             isTanggalTua = getBoolean("isTanggalTua") ?: false,
             imageUrl = getString("imageUrl").orEmpty(),
+            contentType = getString("contentType") ?: com.bumbuhabang.kossaku.data.model.MenuContentType.REKOMENDASI,
+            ingredients = getString("ingredients").orEmpty(),
+            recipeSteps = getString("recipeSteps").orEmpty(),
+            recommendationNote = getString("recommendationNote").orEmpty(),
             createdAt = getLong("createdAt") ?: System.currentTimeMillis(),
             remoteId = getString("remoteId").orEmpty().ifBlank { id }
         )

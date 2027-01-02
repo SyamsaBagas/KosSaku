@@ -7,7 +7,8 @@ import androidx.navigation.NavOptions
 import com.bumbuhabang.kossaku.R
 
 /**
- * Centralized top-level page navigation with subtle directional slide + crossfade transitions.
+ * Centralized top-level page navigation with subtle directional slide + crossfade transitions,
+ * automatically honoring KosSaku & system Reduced Motion settings.
  */
 object PageTransitionNavigator {
 
@@ -32,25 +33,29 @@ object PageTransitionNavigator {
             }
         }
 
-        val currentIndex = tabOrder.indexOf(currentDestId)
-        val targetIndex = tabOrder.indexOf(destinationId)
-        val movingForward = currentIndex == -1 || targetIndex == -1 || targetIndex >= currentIndex
-
-        val enterAnim = if (movingForward) R.anim.ks_page_enter_right else R.anim.ks_page_enter_left
-        val exitAnim = if (movingForward) R.anim.ks_page_exit_left else R.anim.ks_page_exit_right
-
-        val options = NavOptions.Builder()
+        val reduced = UiMotion.isReducedMotion(navController.context)
+        val optionsBuilder = NavOptions.Builder()
             .setLaunchSingleTop(true)
             .setRestoreState(true)
             .setPopUpTo(startDestId, inclusive = false, saveState = true)
-            .setEnterAnim(enterAnim)
-            .setExitAnim(exitAnim)
-            .setPopEnterAnim(R.anim.ks_page_enter_left)
-            .setPopExitAnim(R.anim.ks_page_exit_right)
-            .build()
+
+        if (!reduced) {
+            val currentIndex = tabOrder.indexOf(currentDestId)
+            val targetIndex = tabOrder.indexOf(destinationId)
+            val movingForward = currentIndex == -1 || targetIndex == -1 || targetIndex >= currentIndex
+
+            val enterAnim = if (movingForward) R.anim.ks_page_enter_right else R.anim.ks_page_enter_left
+            val exitAnim = if (movingForward) R.anim.ks_page_exit_left else R.anim.ks_page_exit_right
+
+            optionsBuilder
+                .setEnterAnim(enterAnim)
+                .setExitAnim(exitAnim)
+                .setPopEnterAnim(R.anim.ks_page_enter_left)
+                .setPopExitAnim(R.anim.ks_page_exit_right)
+        }
 
         runCatching {
-            navController.navigate(destinationId, null, options)
+            navController.navigate(destinationId, null, optionsBuilder.build())
         }
     }
 }

@@ -10,15 +10,19 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
 import com.bumbuhabang.kossaku.R
+import com.bumbuhabang.kossaku.data.model.MenuContentType
 import com.bumbuhabang.kossaku.data.model.MenuItem
 import com.bumbuhabang.kossaku.databinding.ItemMenuBinding
 import com.bumbuhabang.kossaku.ui.UiMotion
 import com.bumbuhabang.kossaku.util.CurrencyFormatter
 import com.bumbuhabang.kossaku.util.MenuDataProvider
+import java.io.File
 
 class MenuAdapter(
+    private val onOpenMenuDetail: (MenuItem, View) -> Unit,
     private val onLogMenu: (MenuItem) -> Unit,
-    private val onDeleteCustomMenu: (MenuItem) -> Unit = {}
+    private val onEditCustomMenu: (MenuItem) -> Unit = {},
+    private val onDeleteCustomMenu: (MenuItem, View) -> Unit = { _, _ -> }
 ) : ListAdapter<MenuItem, MenuAdapter.ViewHolder>(DiffCallback) {
 
     private var lastAnimatedPosition = -1
@@ -43,7 +47,13 @@ class MenuAdapter(
         val binding = ItemMenuBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
-        UiMotion.attachPressBounce(binding.btnLogMenu, binding.btnDeleteCustomMenu, pressedScale = 0.94f)
+        UiMotion.attachPressBounce(binding.cardMenuRoot, pressedScale = 0.98f)
+        UiMotion.attachPressBounce(
+            binding.btnLogMenu,
+            binding.btnEditCustomMenu,
+            binding.btnDeleteCustomMenu,
+            pressedScale = 0.92f
+        )
         return ViewHolder(binding)
     }
 
@@ -60,60 +70,121 @@ class MenuAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(menu: MenuItem) {
+            val ctx = binding.root.context
+
+            // Reset recycled view transforms in case previous item played an exit animation
+            binding.cardMenuRoot.animate().cancel()
+            binding.cardMenuRoot.alpha = 1f
+            binding.cardMenuRoot.translationX = 0f
+            binding.cardMenuRoot.translationY = 0f
+            binding.cardMenuRoot.scaleX = 1f
+            binding.cardMenuRoot.scaleY = 1f
+
             binding.tvMenuName.text = menu.name
             val catLabel = MenuDataProvider.getCategoryLabel(menu.category)
-            binding.tvMenuCategory.text = if (menu.customId != null) "$catLabel · Custom" else catLabel
+            binding.tvMenuCategory.text = buildString {
+                append(catLabel)
+                if (menu.customId != null) {
+                    append(" · Custom")
+                } else {
+                    append(" · ${MenuContentType.label(menu.contentType)}")
+                }
+            }
             binding.tvMenuPrice.text = CurrencyFormatter.format(menu.price)
             binding.ivMenuPhoto.contentDescription = menu.name
 
+            // Photo loading: supports both remote URLs and local file paths
             if (menu.imageUrl.isNotBlank()) {
-                binding.ivMenuPhoto.load(menu.imageUrl) {
+                val source: Any = if (menu.imageUrl.startsWith("http", ignoreCase = true)) {
+                    menu.imageUrl
+                } else {
+                    File(menu.imageUrl)
+                }
+                binding.ivMenuPhoto.load(source) {
                     crossfade(200)
-                    size(256, 256)
+                    size(320, 320)
                 }
             } else {
                 binding.ivMenuPhoto.dispose()
                 binding.ivMenuPhoto.setImageDrawable(null)
             }
 
-            if (menu.isTanggalTua) {
-                binding.tvMenuTag.visibility = View.VISIBLE
-                binding.tvMenuTag.text = "Hemat"
-            } else {
-                binding.tvMenuTag.visibility = View.GONE
+            // Single clean badge on photo (Menu Kamu / Hemat)
+            when {
+                menu.customId != null -> {
+                    binding.tvPhotoRibbon.visibility = View.VISIBLE
+                    binding.tvPhotoRibbon.text = "Menu Kamu"
+                    binding.tvPhotoRibbon.setBackgroundResource(R.drawable.bg_menu_ribbon_green)
+                    binding.tvPhotoRibbon.setTextColor(
+                        ContextCompat.getColor(ctx, R.color.ks_menu_ribbon_custom_text)
+                    )
+                }
+                menu.isTanggalTua -> {
+                    binding.tvPhotoRibbon.visibility = View.VISIBLE
+                    binding.tvPhotoRibbon.text = "Hemat"
+                    binding.tvPhotoRibbon.setBackgroundResource(R.drawable.bg_menu_ribbon_hemat)
+                    binding.tvPhotoRibbon.setTextColor(
+                        ContextCompat.getColor(ctx, R.color.ks_menu_ribbon_hemat_text)
+                    )
+                }
+                else -> {
+                    binding.tvPhotoRibbon.visibility = View.GONE
+                }
             }
 
+            // Outlined Budget Fit Tag
             if (hasBudgetConfigured) {
                 binding.tvMenuFitBadge.visibility = View.VISIBLE
-                val ctx = binding.root.context
                 if (menu.price <= remainingAllowance) {
                     binding.tvMenuFitBadge.text = "Muat jatah"
-                    binding.tvMenuFitBadge.setBackgroundResource(R.drawable.bg_category_chip)
+                    binding.tvMenuFitBadge.setBackgroundResource(R.drawable.bg_menu_tag_outline_green)
                     binding.tvMenuFitBadge.setTextColor(
-                        ContextCompat.getColor(ctx, R.color.income_green)
+                        ContextCompat.getColor(ctx, R.color.ks_menu_tag_green)
                     )
                 } else {
                     binding.tvMenuFitBadge.text = "Lewat jatah"
-                    binding.tvMenuFitBadge.setBackgroundResource(R.drawable.bg_warning_banner)
+                    binding.tvMenuFitBadge.setBackgroundResource(R.drawable.bg_menu_tag_outline_danger)
                     binding.tvMenuFitBadge.setTextColor(
-                        ContextCompat.getColor(ctx, R.color.expense_red)
+                        ContextCompat.getColor(ctx, R.color.ks_menu_tag_danger)
                     )
                 }
             } else {
                 binding.tvMenuFitBadge.visibility = View.GONE
             }
 
+            // Detail cue
+            binding.tvSeeDetailHint.text = when {
+                menu.hasRecipe && menu.hasRecommendation -> "Lihat resep & tips ›"
+                menu.hasRecipe -> "Lihat resep ›"
+                menu.hasRecommendation -> "Lihat rekomendasi ›"
+                else -> "Lihat detail ›"
+            }
+
+            // Custom menu actions
             if (menu.customId != null) {
+                binding.btnEditCustomMenu.visibility = View.VISIBLE
                 binding.btnDeleteCustomMenu.visibility = View.VISIBLE
+                binding.btnEditCustomMenu.setOnClickListener {
+                    onEditCustomMenu(menu)
+                }
                 binding.btnDeleteCustomMenu.setOnClickListener {
-                    onDeleteCustomMenu(menu)
+                    onDeleteCustomMenu(menu, binding.cardMenuRoot)
                 }
             } else {
+                binding.btnEditCustomMenu.visibility = View.GONE
                 binding.btnDeleteCustomMenu.visibility = View.GONE
+                binding.btnEditCustomMenu.setOnClickListener(null)
                 binding.btnDeleteCustomMenu.setOnClickListener(null)
             }
 
+            // Tap card to open recipe & recommendation sheet with Shared Element photo transition
+            binding.cardMenuRoot.setOnClickListener {
+                onOpenMenuDetail(menu, binding.cardMenuPhotoContainer)
+            }
+
+            // Quick log expense button
             binding.btnLogMenu.setOnClickListener {
+                UiMotion.popIcon(binding.btnLogMenu)
                 onLogMenu(menu)
             }
         }

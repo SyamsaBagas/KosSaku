@@ -192,6 +192,25 @@
     <color name="ks_tile_icon_pink">#EC4899</color>
     <color name="ks_tile_icon_neutral">#4F6B5B</color>
 
+    <!-- Menu Hemat (ShopeeFood-style Layout with KosSaku Green Theme - Light Mode) -->
+    <color name="ks_menu_ribbon_hemat_bg">@color/ks_sun</color>
+    <color name="ks_menu_ribbon_hemat_text">@color/ks_on_sun</color>
+    <color name="ks_menu_ribbon_custom_bg">@color/ks_green_700</color>
+    <color name="ks_menu_ribbon_custom_text">@color/white</color>
+    <color name="ks_menu_tag_green">@color/ks_green_700</color>
+    <color name="ks_menu_tag_green_border">@color/ks_green_400</color>
+    <color name="ks_menu_tag_danger">@color/ks_danger</color>
+    <color name="ks_menu_tag_danger_border">#F3A6A0</color>
+    <color name="ks_menu_tag_hemat_text">@color/ks_green_900</color>
+    <color name="ks_menu_tag_hemat_border">@color/ks_lime_400</color>
+    <color name="ks_menu_price_strip_bg">@color/ks_green_50</color>
+    <color name="ks_menu_price_accent">@color/ks_green_700</color>
+    <color name="ks_menu_filter_bg">@color/ks_green_25</color>
+    <color name="ks_menu_filter_active_bg">@color/ks_green_100</color>
+    <color name="ks_menu_search_bg">@color/surface</color>
+    <color name="ks_menu_tab_active">@color/ks_green_700</color>
+    <color name="ks_menu_divider">@color/ks_border</color>
+
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 </resources>

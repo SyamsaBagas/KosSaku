@@ -2,23 +2,28 @@
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardMenuRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/bg_menu_card"
+    android:padding="12dp"
+    android:layout_marginBottom="10dp"
+    android:clickable="true"
+    android:focusable="true">
 
-    <!-- M3 List Item Row (8dp grid, 16dp leading spacing, >=48dp row height) -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="72dp"
-        android:orientation="horizontal"
-        android:paddingVertical="12dp"
-        android:gravity="center_vertical">
+    <!-- Left: Crisp Rounded Square Food Photo + Optional Badge -->
+    <FrameLayout
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:layout_gravity="top">
 
         <com.google.android.material.card.MaterialCardView
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            app:cardCornerRadius="24dp"
+            android:id="@+id/cardMenuPhotoContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
             app:cardBackgroundColor="@color/tile_gray"
             app:strokeWidth="0dp">
@@ -29,11 +34,11 @@
 
                 <ImageView
                     android:id="@+id/ivMenuFallback"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_menu_food"
-                    app:tint="@color/text_secondary"
+                    app:tint="@color/text_tertiary"
                     android:importantForAccessibility="no" />
 
                 <ImageView
@@ -45,132 +50,184 @@
             </FrameLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <LinearLayout
-            android:layout_width="0dp"
+        <!-- Single Clean Badge on Photo (Hemat / Menu Kamu) -->
+        <TextView
+            android:id="@+id/tvPhotoRibbon"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="12dp">
+            android:layout_gravity="top|start"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_menu_ribbon_hemat"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="2dp"
+            android:text="Hemat"
+            android:fontFamily="@font/nunito_semibold"
+            android:textStyle="bold"
+            android:textSize="9.5sp"
+            android:textColor="@color/ks_menu_ribbon_hemat_text"
+            android:elevation="2dp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Right: Clean Balanced Info Column aligned to Photo Height -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:minHeight="96dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:layout_marginStart="12dp">
+
+        <!-- Row 1: Title + Optional Custom Edit/Delete -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
             <TextView
                 android:id="@+id/tvMenuName"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:text="Nasi Goreng"
-                android:fontFamily="@font/nunito"
+                android:fontFamily="@font/nunito_semibold"
+                android:textStyle="bold"
                 android:textSize="15sp"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:textColor="@color/on_surface" />
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="3dp">
+            <ImageButton
+                android:id="@+id/btnEditCustomMenu"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:padding="5dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_edit"
+                app:tint="@color/text_secondary"
+                android:visibility="gone"
+                android:contentDescription="Edit menu" />
 
-                <TextView
-                    android:id="@+id/tvMenuCategory"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="MAKAN SIANG"
-                    android:textSize="12.5sp"
-                    android:textColor="@color/text_secondary" />
-
-                <TextView
-                    android:id="@+id/tvMenuTag"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Hemat"
-                    android:fontFamily="@font/nunito_semibold"
-                    android:textStyle="bold"
-                    android:textSize="10.5sp"
-                    android:textColor="@color/on_surface"
-                    android:background="@drawable/bg_wondr_lime_pill"
-                    android:paddingHorizontal="7dp"
-                    android:paddingVertical="1.5dp"
-                    android:layout_marginStart="7dp"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tvMenuFitBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Muat jatah"
-                    android:fontFamily="@font/nunito_semibold"
-                    android:textStyle="bold"
-                    android:textSize="10.5sp"
-                    android:textColor="@color/income_green"
-                    android:background="@drawable/bg_category_chip"
-                    android:paddingHorizontal="7dp"
-                    android:paddingVertical="1.5dp"
-                    android:layout_marginStart="6dp"
-                    android:visibility="gone" />
-            </LinearLayout>
+            <ImageButton
+                android:id="@+id/btnDeleteCustomMenu"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:padding="5dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_delete"
+                app:tint="@color/text_tertiary"
+                android:visibility="gone"
+                android:contentDescription="@string/hapus" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="wrap_content"
+        <!-- Row 2: Simple Category & Content Type -->
+        <TextView
+            android:id="@+id/tvMenuCategory"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="end">
+            android:layout_marginTop="2dp"
+            android:text="Makan Siang · Resep &amp; Tips"
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/text_secondary" />
+
+        <!-- Row 3: Compact Status Chips (Max 2, Never Cluttered) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="6dp">
 
             <TextView
-                android:id="@+id/tvMenuPrice"
+                android:id="@+id/tvMenuFitBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Rp 10.000"
+                android:text="Muat jatah"
                 android:fontFamily="@font/nunito_semibold"
                 android:textStyle="bold"
-                android:textSize="13.5sp"
-                android:textColor="@color/on_surface" />
+                android:textSize="10sp"
+                android:textColor="@color/ks_menu_tag_green"
+                android:background="@drawable/bg_menu_tag_outline_green"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="1.5dp"
+                android:layout_marginEnd="6dp"
+                android:visibility="gone" />
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/tvSeeDetailHint"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:text="Lihat resep &amp; tips ›"
+                android:fontFamily="@font/nunito_semibold"
+                android:textSize="11sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="@color/text_secondary" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Row 4: Unified Bottom Price Strip + Quick Catat Pill -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp">
+
+            <LinearLayout
+                android:id="@+id/layoutDealStrip"
+                android:layout_width="0dp"
+                android:layout_height="32dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="3dp">
+                android:background="@drawable/bg_menu_deal_strip"
+                android:paddingHorizontal="10dp">
 
-                <ImageButton
-                    android:id="@+id/btnDeleteCustomMenu"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:padding="9dp"
-                    android:layout_marginEnd="8dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/ic_delete"
-                    app:tint="@color/text_tertiary"
-                    android:visibility="gone"
-                    android:contentDescription="@string/hapus" />
-
-                <!-- Friendly Tactile Pill Action Button -->
                 <TextView
-                    android:id="@+id/btnLogMenu"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/tvMenuPrice"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:minHeight="36dp"
-                    android:gravity="center"
-                    android:text="+ Catat"
-                    android:fontFamily="@font/nunito_semibold"
+                    android:layout_weight="1"
+                    android:text="Rp 10.000"
+                    android:fontFamily="@font/nunito_black"
                     android:textStyle="bold"
-                    android:textSize="12sp"
-                    android:textColor="@color/primary"
-                    android:background="@drawable/bg_category_chip"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingVertical="6dp"
-                    android:paddingHorizontal="14dp" />
+                    android:textSize="13sp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textColor="@color/ks_menu_price_accent" />
+
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/ks_menu_price_accent"
+                    android:importantForAccessibility="no" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnLogMenu"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:gravity="center"
+                android:text="+ Catat"
+                android:fontFamily="@font/nunito_semibold"
+                android:textStyle="bold"
+                android:textSize="11.5sp"
+                android:textColor="@color/white"
+                android:background="@drawable/bg_round_button"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingHorizontal="13dp" />
         </LinearLayout>
     </LinearLayout>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/border_soft" />
-
 </LinearLayout>
-

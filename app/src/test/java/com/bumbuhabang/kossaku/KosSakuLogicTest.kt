@@ -1,7 +1,9 @@
 package com.bumbuhabang.kossaku
 
+import com.bumbuhabang.kossaku.data.model.CustomMenuItem
 import com.bumbuhabang.kossaku.data.model.CycleType
 import com.bumbuhabang.kossaku.data.model.FinancialStatus
+import com.bumbuhabang.kossaku.data.model.MenuContentType
 import com.bumbuhabang.kossaku.data.model.MenuItem
 import com.bumbuhabang.kossaku.data.model.MonthlyBudget
 import com.bumbuhabang.kossaku.util.BudgetCalculator
@@ -621,5 +623,73 @@ class KosSakuLogicTest {
         )
         assertEquals(0.0, afterExpense.remainingToday, 0.01)
         assertEquals(0.0, afterExpense.sisaUang, 0.01)
+    }
+
+    @Test
+    fun menuFilter_supportsTabsPriceRangeContentTypeAndRelatedMenus() {
+        val customRecipe = CustomMenuItem(
+            id = 42L,
+            name = "Omelet Mie Kos",
+            price = 6000.0,
+            category = "makan_malam",
+            isTanggalTua = true,
+            contentType = MenuContentType.RESEP,
+            ingredients = "1 bungkus mie\n1 butir telur",
+            recipeSteps = "Rebus mie\nCampur telur lalu goreng"
+        ).toMenuItem()
+
+        assertTrue(customRecipe.hasRecipe)
+
+        // Tab Termurah -> sorted by price ascending
+        val cheapest = MenuDataProvider.filterMenus(
+            category = "semua",
+            maxBudget = 0.0,
+            affordableOnly = false,
+            customMenus = listOf(customRecipe),
+            hasBudgetConfigured = false,
+            tabMode = MenuDataProvider.TAB_TERMURAH
+        )
+        assertTrue(cheapest.zipWithNext().all { (a, b) -> a.price <= b.price })
+
+        // Tab Tanggal Tua -> all items must be isTanggalTua
+        val tanggalTua = MenuDataProvider.filterMenus(
+            category = "semua",
+            maxBudget = 0.0,
+            affordableOnly = false,
+            customMenus = listOf(customRecipe),
+            hasBudgetConfigured = false,
+            tabMode = MenuDataProvider.TAB_TANGGAL_TUA
+        )
+        assertTrue(tanggalTua.isNotEmpty())
+        assertTrue(tanggalTua.all { it.isTanggalTua })
+
+        // Filter by price range <= 5rb
+        val under5k = MenuDataProvider.filterMenus(
+            category = "semua",
+            maxBudget = 0.0,
+            affordableOnly = false,
+            hasBudgetConfigured = false,
+            priceFilter = MenuDataProvider.PRICE_UNDER_5K
+        )
+        assertTrue(under5k.isNotEmpty())
+        assertTrue(under5k.all { it.price <= 5000.0 })
+
+        // Tab Menu Saya -> custom menus only
+        val onlyCustom = MenuDataProvider.filterMenus(
+            category = "semua",
+            maxBudget = 0.0,
+            affordableOnly = false,
+            customMenus = listOf(customRecipe),
+            hasBudgetConfigured = false,
+            tabMode = MenuDataProvider.TAB_MENU_SAYA
+        )
+        assertEquals(1, onlyCustom.size)
+        assertEquals(42L, onlyCustom.first().customId)
+
+        // Related menu recommendations exclude current item and respect limit
+        val sample = MenuDataProvider.getAllMenus().first()
+        val related = MenuDataProvider.getRelatedMenus(sample, listOf(customRecipe), limit = 4)
+        assertEquals(4, related.size)
+        assertTrue(related.none { it.name == sample.name && it.customId == sample.customId })
     }
 }

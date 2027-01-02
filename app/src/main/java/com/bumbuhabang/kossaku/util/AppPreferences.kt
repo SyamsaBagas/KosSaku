@@ -9,6 +9,7 @@ object AppPreferences {
 
     private const val PREFS_NAME = "kossaku_app_prefs"
     private const val KEY_DARK_MODE = "dark_mode_enabled"
+    private const val KEY_REDUCED_MOTION = "reduced_motion_enabled"
     private const val KEY_CURRENT_USER_ID = "logged_in_user_id"
     private const val KEY_CURRENT_USER_EMAIL = "logged_in_user_email"
     private const val KEY_CURRENT_USER_PROVIDER = "logged_in_user_provider"
@@ -102,6 +103,18 @@ object AppPreferences {
     fun isDarkMode(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_DARK_MODE, false)
+    }
+
+    fun isReducedMotion(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_REDUCED_MOTION, false)
+    }
+
+    fun setReducedMotion(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_REDUCED_MOTION, enabled)
+            .apply()
     }
 
     fun setDarkMode(context: Context, enabled: Boolean) {

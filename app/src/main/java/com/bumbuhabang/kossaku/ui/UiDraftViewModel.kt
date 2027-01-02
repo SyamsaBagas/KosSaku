@@ -59,14 +59,24 @@ class UiDraftViewModel : ViewModel() {
 
     // Menu screen state & dialog draft
     var menuSelectedCategory: String = "semua"
+    var menuTabMode: String = "semua"           // "semua", "termurah", "tanggal_tua", "menu_saya"
+    var menuPriceFilter: String = "all"         // "all", "under_5k", "under_10k", "under_15k"
+    var menuContentTypeFilter: String = "all"   // "all", "resep", "rekomendasi"
     var menuSearchQuery: String = ""
-    var isMenuSearchVisible: Boolean = false
-    var menuAffordableOnly: Boolean = true
+    var isMenuSearchVisible: Boolean = true
+    var menuAffordableOnly: Boolean = false
 
     data class AddCustomMenuDraft(
+        var editingMenuId: Long? = null,
         var nameText: String = "",
         var priceText: String = "",
         var category: String = "makan_siang",
+        var contentType: String = "keduanya",
+        var ingredientsText: String = "",
+        var recipeStepsText: String = "",
+        var recommendationNoteText: String = "",
+        var imagePath: String = "",
+        var originalImagePath: String = "",
         var isTanggalTua: Boolean = true
     )
 

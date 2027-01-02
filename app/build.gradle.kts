@@ -70,6 +70,10 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.cardview:cardview:1.0.0")
 
+    // Motion: Spring Physics & Morph Transitions
+    implementation("androidx.dynamicanimation:dynamicanimation:1.0.0")
+    implementation("androidx.transition:transition:1.4.1")
+
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 

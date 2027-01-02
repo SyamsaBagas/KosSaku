@@ -1311,6 +1311,17 @@ class DashboardFragment : Fragment() {
             }
         }
 
+        sheetBinding.switchReducedMotion.isChecked = AppPreferences.isReducedMotion(ctx)
+        sheetBinding.switchReducedMotion.setOnCheckedChangeListener { _, isChecked ->
+            AppPreferences.setReducedMotion(ctx, isChecked)
+            val msg = if (isChecked) {
+                "Mode Kurangi Gerakan aktif"
+            } else {
+                "Animasi gerakan diaktifkan kembali"
+            }
+            Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+        }
+
         sheetBinding.rowSettingsBudget.setOnClickListener {
             sheet.dismiss()
             showSetupBudgetDialog()

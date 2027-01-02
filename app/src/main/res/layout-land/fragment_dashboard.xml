@@ -264,7 +264,7 @@
                                     android:layout_marginStart="2dp"
                                     android:contentDescription="Sembunyikan saldo" />
 
-                                <TextView
+                                <com.bumbuhabang.kossaku.ui.view.RollingNumberTextView
                                     android:id="@+id/tvSisaUang"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
@@ -551,7 +551,7 @@
                                     android:textColor="@color/white"
                                     android:layout_marginStart="6dp" />
 
-                                <TextView
+                                <com.bumbuhabang.kossaku.ui.view.RollingNumberTextView
                                     android:id="@+id/tvJatahHarian"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"

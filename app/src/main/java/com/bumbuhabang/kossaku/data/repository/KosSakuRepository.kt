@@ -681,13 +681,33 @@ class KosSakuRepository(
         }
     }
 
-    suspend fun deleteCustomMenuById(id: Long) {
-        val existingRemoteId = dao.getCustomMenuByIdSync(id, activeUserId)?.remoteId.orEmpty()
+    suspend fun updateCustomMenu(item: CustomMenuItem) {
+        val existing = dao.getCustomMenuByIdSync(item.id, activeUserId)
+        val prepared = item.copy(
+            userId = activeUserId,
+            createdAt = existing?.createdAt ?: item.createdAt,
+            remoteId = item.remoteId.ifBlank { existing?.remoteId.orEmpty().ifBlank { newRemoteId() } }
+        )
+        dao.updateCustomMenu(prepared)
+        val fbUid = resolveActiveFirebaseUid()
+        if (fbUid != null) {
+            syncScope.launch { firebaseSync?.upsertCustomMenu(fbUid, prepared) }
+        }
+    }
+
+    suspend fun getCustomMenuByIdSync(id: Long): CustomMenuItem? =
+        dao.getCustomMenuByIdSync(id, activeUserId)
+
+    suspend fun deleteCustomMenuById(id: Long): String? {
+        val existing = dao.getCustomMenuByIdSync(id, activeUserId)
+        val existingRemoteId = existing?.remoteId.orEmpty()
+        val localImage = existing?.imageUrl?.takeIf { it.isNotBlank() && !it.startsWith("http", ignoreCase = true) }
         dao.deleteCustomMenuById(id, activeUserId)
         val fbUid = resolveActiveFirebaseUid()
         if (fbUid != null && existingRemoteId.isNotBlank()) {
             syncScope.launch { firebaseSync?.deleteCustomMenu(fbUid, existingRemoteId) }
         }
+        return localImage
     }
 
     // === Reset all user financial records safely ===

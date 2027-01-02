@@ -341,9 +341,24 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun updateCustomMenu(item: CustomMenuItem) {
+        viewModelScope.launch {
+            val existing = repository.getCustomMenuByIdSync(item.id)
+            if (existing != null &&
+                existing.imageUrl.isNotBlank() &&
+                existing.imageUrl != item.imageUrl &&
+                !existing.imageUrl.startsWith("http", ignoreCase = true)
+            ) {
+                ImageStorageHelper.deleteImageIfExists(existing.imageUrl)
+            }
+            repository.updateCustomMenu(item)
+        }
+    }
+
     fun deleteCustomMenu(id: Long) {
         viewModelScope.launch {
-            repository.deleteCustomMenuById(id)
+            val localImagePath = repository.deleteCustomMenuById(id)
+            ImageStorageHelper.deleteImageIfExists(localImagePath)
         }
     }
 
@@ -654,7 +669,9 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                     name = "Nasi Ayam Bakar Warung Pojok",
                     price = 13_000.0,
                     category = "makan_malam",
-                    isTanggalTua = false
+                    isTanggalTua = false,
+                    contentType = com.bumbuhabang.kossaku.data.model.MenuContentType.REKOMENDASI,
+                    recommendationNote = "Langganan dekat gerbang kos. Minta sambal tomat terpisah + lalapan gratis, datang sebelum jam 20.00 biar masih hangat."
                 )
             )
 

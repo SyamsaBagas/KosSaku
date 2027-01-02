@@ -20,7 +20,7 @@ import com.bumbuhabang.kossaku.data.model.UserAccount
         SavingsTarget::class,
         CustomMenuItem::class
     ],
-    version = 8,
+    version = 10,
     exportSchema = false
 )
 abstract class KosSakuDatabase : RoomDatabase() {
@@ -112,6 +112,55 @@ abstract class KosSakuDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `custom_menu_items` ADD COLUMN `contentType` TEXT NOT NULL DEFAULT 'rekomendasi'")
+                db.execSQL("ALTER TABLE `custom_menu_items` ADD COLUMN `ingredients` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `custom_menu_items` ADD COLUMN `recipeSteps` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `custom_menu_items` ADD COLUMN `recommendationNote` TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `custom_menu_items_new` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `userId` INTEGER NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `price` REAL NOT NULL,
+                        `category` TEXT NOT NULL,
+                        `isTanggalTua` INTEGER NOT NULL,
+                        `imageUrl` TEXT NOT NULL,
+                        `contentType` TEXT NOT NULL,
+                        `ingredients` TEXT NOT NULL,
+                        `recipeSteps` TEXT NOT NULL,
+                        `recommendationNote` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        `remoteId` TEXT NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    INSERT INTO `custom_menu_items_new` (
+                        `id`, `userId`, `name`, `price`, `category`, `isTanggalTua`,
+                        `imageUrl`, `contentType`, `ingredients`, `recipeSteps`,
+                        `recommendationNote`, `createdAt`, `remoteId`
+                    )
+                    SELECT
+                        `id`, `userId`, `name`, `price`, `category`, `isTanggalTua`,
+                        `imageUrl`, `contentType`, `ingredients`, `recipeSteps`,
+                        `recommendationNote`, `createdAt`, `remoteId`
+                    FROM `custom_menu_items`
+                    """.trimIndent()
+                )
+                db.execSQL("DROP TABLE `custom_menu_items`")
+                db.execSQL("ALTER TABLE `custom_menu_items_new` RENAME TO `custom_menu_items`")
+            }
+        }
+
         fun getDatabase(context: Context): KosSakuDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -125,7 +174,9 @@ abstract class KosSakuDatabase : RoomDatabase() {
                         MIGRATION_4_5,
                         MIGRATION_5_6,
                         MIGRATION_6_7,
-                        MIGRATION_7_8
+                        MIGRATION_7_8,
+                        MIGRATION_8_9,
+                        MIGRATION_9_10
                     )
                     .fallbackToDestructiveMigration()
                     .build()
